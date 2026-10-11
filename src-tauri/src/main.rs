@@ -85,6 +85,11 @@ fn get_mini_mode() -> bool {
 
 fn main() {
     tauri::Builder::default()
+        // second launch focuses the running instance instead of stacking
+        // a second radio on top (must be the first registered plugin)
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            show_main(app);
+        }))
         .manage(AppState {
             close_to_tray: Mutex::new(None),
             saved_geom: Mutex::new(None),
