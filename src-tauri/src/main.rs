@@ -1,0 +1,165 @@
+// Prevents an extra console window on Windows in release builds.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
+use tauri::{
+    menu::{CheckMenuItem, Menu, MenuItem},
+    tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
+    Emitter, Manager, WindowEvent,
+};
+
+static MINI_MODE: AtomicBool = AtomicBool::new(false);
+
+/// Geometry saved when the window shrinks to mini size, so RESTORE can put
+/// it back exactly where it was (including maximized state).
+#[derive(Clone, Copy)]
+struct SavedGeom {
+    maximized: bool,
+    x: i32,
+    y: i32,
+    w: u32,
+    h: u32,
+}
+
+struct AppState {
+    close_to_tray: Mutex<Option<CheckMenuItem<tauri::Wry>>>,
+    saved_geom: Mutex<Option<SavedGeom>>,
+}
+
+fn show_main(app: &tauri::AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.show();
+        let _ = w.unminimize();
+        let _ = w.set_focus();
+    }
+}
+
+fn apply_mini(app: &tauri::AppHandle, on: bool) {
+    if let Some(w) = app.get_webview_window("main") {
+        let state = app.state::<AppState>();
+        let mut geom = state.saved_geom.lock().unwrap();
+        if on {
+            let was_max = w.is_maximized().unwrap_or(false);
+            if was_max {
+                let _ = w.unmaximize();
+            }
+            if geom.is_none() {
+                if let (Ok(p), Ok(s)) = (w.outer_position(), w.inner_size()) {
+                    *geom = Some(SavedGeom {
+                        maximized: was_max,
+                        x: p.x,
+                        y: p.y,
+                        w: s.width,
+                        h: s.height,
+                    });
+                }
+            }
+            let _ = w.set_resizable(false);
+            let _ = w.set_size(tauri::LogicalSize::new(400.0, 205.0));
+        } else {
+            let _ = w.set_resizable(true);
+            if let Some(g) = geom.take() {
+                let _ = w.set_size(tauri::PhysicalSize::new(g.w, g.h));
+                let _ = w.set_position(tauri::PhysicalPosition::new(g.x, g.y));
+                if g.maximized {
+                    let _ = w.maximize();
+                }
+            }
+        }
+    }
+}
+
+#[tauri::command]
+fn toggle_mini_mode(app: tauri::AppHandle) {
+    let on = !MINI_MODE.load(Ordering::Relaxed);
+    MINI_MODE.store(on, Ordering::Relaxed);
+    apply_mini(&app, on);
+    let _ = app.emit_to("main", "mini-mode", on);
+}
+
+#[tauri::command]
+fn get_mini_mode() -> bool {
+    MINI_MODE.load(Ordering::Relaxed)
+}
+
+fn main() {
+    tauri::Builder::default()
+        .manage(AppState {
+            close_to_tray: Mutex::new(None),
+            saved_geom: Mutex::new(None),
+        })
+        .setup(|app| {
+            let show = MenuItem::with_id(app, "show", "Show RADIO-TRON", true, None::<&str>)?;
+            let playpause = MenuItem::with_id(app, "playpause", "Play / Pause", true, None::<&str>)?;
+            let mini = MenuItem::with_id(app, "mini", "Toggle mini size", true, None::<&str>)?;
+            let close_to_tray = CheckMenuItem::with_id(
+                app,
+                "closetotray",
+                "Close button hides to tray",
+                true,
+                true,
+                None::<&str>,
+            )?;
+            let quit = MenuItem::with_id(app, "quit", "Quit RADIO-TRON", true, None::<&str>)?;
+
+            *app.state::<AppState>().close_to_tray.lock().unwrap() = Some(close_to_tray.clone());
+
+            let menu = Menu::with_items(app, &[&show, &playpause, &mini, &close_to_tray, &quit])?;
+
+            TrayIconBuilder::with_id("main")
+                .icon(app.default_window_icon().unwrap().clone())
+                .tooltip("RADIO-TRON 3000 - worldwide radio")
+                .menu(&menu)
+                .show_menu_on_left_click(false)
+                .on_menu_event(|app, event| match event.id.as_ref() {
+                    "show" => show_main(app),
+                    "playpause" => {
+                        let _ = app.emit_to("main", "tray-playpause", ());
+                    }
+                    "mini" => {
+                        let _ = app.emit_to("main", "tray-toggle-mini", ());
+                    }
+                    "quit" => app.exit(0),
+                    _ => {}
+                })
+                .on_tray_icon_event(|tray, event| {
+                    if let TrayIconEvent::Click {
+                        button: MouseButton::Left,
+                        button_state: MouseButtonState::Up,
+                        ..
+                    } = event
+                    {
+                        show_main(tray.app_handle());
+                    }
+                })
+                .build(app)?;
+
+            if MINI_MODE.load(Ordering::Relaxed) {
+                apply_mini(app.handle(), true);
+            }
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                if window.label() == "main" {
+                    let hide = window
+                        .app_handle()
+                        .state::<AppState>()
+                        .close_to_tray
+                        .lock()
+                        .unwrap()
+                        .as_ref()
+                        .and_then(|item| item.is_checked().ok())
+                        .unwrap_or(true);
+                    if hide {
+                        api.prevent_close();
+                        let _ = window.hide();
+                    }
+                }
+            }
+        })
+        .invoke_handler(tauri::generate_handler![toggle_mini_mode, get_mini_mode])
+        .run(tauri::generate_context!())
+        .expect("error while running RADIO-TRON 3000");
+}

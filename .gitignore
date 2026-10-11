@@ -1,0 +1,12 @@
+# dependencies
+node_modules/
+
+# rust build artifacts
+src-tauri/target/
+
+# security-scan session artifacts
+.mimosa/
+
+# os junk
+Thumbs.db
+desktop.ini
