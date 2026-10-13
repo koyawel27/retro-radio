@@ -56,14 +56,27 @@ fn apply_mini(app: &tauri::AppHandle, on: bool) {
                 }
             }
             let _ = w.set_resizable(false);
+            let _ = w.set_maximizable(false); // a maximized mini window is a broken state
             let _ = w.set_size(tauri::LogicalSize::new(400.0, 205.0));
         } else {
             let _ = w.set_resizable(true);
-            if let Some(g) = geom.take() {
-                let _ = w.set_size(tauri::PhysicalSize::new(g.w, g.h));
-                let _ = w.set_position(tauri::PhysicalPosition::new(g.x, g.y));
-                if g.maximized {
-                    let _ = w.maximize();
+            let _ = w.set_maximizable(true);
+            // set_size is a no-op on a maximized window — leave that state first
+            if w.is_maximized().unwrap_or(false) {
+                let _ = w.unmaximize();
+            }
+            match geom.take() {
+                Some(g) => {
+                    let _ = w.set_size(tauri::PhysicalSize::new(g.w, g.h));
+                    let _ = w.set_position(tauri::PhysicalPosition::new(g.x, g.y));
+                    if g.maximized {
+                        let _ = w.maximize();
+                    }
+                }
+                // nothing saved (unexpected): fall back to the default geometry
+                None => {
+                    let _ = w.set_size(tauri::LogicalSize::new(430.0, 660.0));
+                    let _ = w.center();
                 }
             }
         }
@@ -71,11 +84,12 @@ fn apply_mini(app: &tauri::AppHandle, on: bool) {
 }
 
 #[tauri::command]
-fn toggle_mini_mode(app: tauri::AppHandle) {
+fn toggle_mini_mode(app: tauri::AppHandle) -> bool {
     let on = !MINI_MODE.load(Ordering::Relaxed);
     MINI_MODE.store(on, Ordering::Relaxed);
     apply_mini(&app, on);
     let _ = app.emit_to("main", "mini-mode", on);
+    on
 }
 
 #[tauri::command]

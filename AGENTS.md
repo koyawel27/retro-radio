@@ -70,8 +70,9 @@ api → ∅                             state → ∅
 
 7. **`body.mini` couples CSS and Rust.** `main.rs` shrinks the window to
    400×205 and `style.css` (`body.mini …`) hides masthead/screen. The JS side
-   (`bridge.js`) only toggles the class and listens for the `mini-mode`
-   event. Don't resize mini from CSS.
+   (`bridge.js`) applies the class from the `toggle_mini_mode` RETURN VALUE
+   (authoritative) and keeps the `mini-mode` event as an idempotent fallback —
+   don't rely on the event alone. Don't resize mini from CSS.
 
 8. **CSP** (`index.html` meta): `media-src *` and `connect-src *` are
    required (arbitrary station stream hosts + API mirrors). Station logos

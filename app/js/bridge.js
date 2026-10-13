@@ -17,8 +17,15 @@ function applyMiniUI(on) {
 export function initBridge() {
   if (!TAURI) return;
   TAURI.event.listen('tray-playpause', () => togglePlay());
-  TAURI.event.listen('tray-toggle-mini', () => TAURI.core.invoke('toggle_mini_mode'));
+  TAURI.event.listen('tray-toggle-mini', () => requestMiniToggle());
+  // fallback only — the authoritative state comes from the invoke return
   TAURI.event.listen('mini-mode', e => applyMiniUI(e.payload));
   TAURI.core.invoke('get_mini_mode').then(applyMiniUI).catch(() => {});
-  $('btnMini').addEventListener('click', () => TAURI.core.invoke('toggle_mini_mode'));
+  $('btnMini').addEventListener('click', () => requestMiniToggle());
+}
+
+/* toggle_mini_mode returns the new state; applying it from the return value
+   keeps body.mini correct even if the event emission is ever lost */
+function requestMiniToggle() {
+  TAURI.core.invoke('toggle_mini_mode').then(applyMiniUI).catch(() => {});
 }
