@@ -6,7 +6,7 @@
 import { el } from './dom.js';
 import { store, search, addHistory, save, LS } from './state.js';
 import { refreshActiveRows, renderHistory } from './render.js';
-import { proxiedUrl, setTrayTooltip, listenMeta } from './proxy.js';
+import { proxiedUrl, setTrayTooltip, listenMeta, getLastTitle } from './proxy.js';
 import { initVisualizer } from './visualizer.js';
 
 const audio = new Audio();
@@ -177,21 +177,27 @@ function toggleMute() {
 /* ---- wiring ---- */
 
 export function initAudio() {
+  // attach (hidden) so tests/devtools can inspect the element's state
+  audio.style.display = 'none';
+  document.body.appendChild(audio);
   el.vol.addEventListener('input', () => setVolume(Number(el.vol.value)));
   el.btnMute.addEventListener('click', toggleMute);
   el.btnPlay.addEventListener('click', togglePlay);
   el.btnStop.addEventListener('click', stopRadio);
   // rows/presets request playback through this event (dispatched by render.js)
   document.addEventListener('rr:play', e => playStation(e.detail));
-  // song titles from the stream proxy (proxy.js re-dispatches them as rr:meta)
-  listenMeta(title => {
-    if (!store.current || !title) return;
+  // song titles: the proxy's event is the instant path, polling the Rust
+  // state is the authority (Tauri event delivery proved lossy in the field)
+  const applyTitle = title => {
+    if (!store.current || !title || title === songTitle) return;
     songTitle = title;
     showSong = true;
     if (!audio.paused) setMarquee(marqueeText());
     pushMediaSession();
     setTrayTooltip(store.current.name + ' \u266A ' + title);
-  });
+  };
+  listenMeta(applyTitle);
+  setInterval(() => { getLastTitle().then(applyTitle); }, 3000);
   // alternate station name / song title on the LCD while playing
   setInterval(() => {
     if (!store.current || !songTitle || audio.paused) return;

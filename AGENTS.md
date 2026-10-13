@@ -96,11 +96,20 @@ api → ∅                      state → ∅
 
 11. **Visualizer fails safe.** `visualizer.js` builds its AudioContext chain
    (analyser → destination BEFORE createMediaElementSource) inside one try
-   block; on any error it disables itself and hides the canvas — playback
-   must never be sacrificed for the bars. Colors come from `--lcd-fg` /
-   `--lcd-dim` via getComputedStyle, refreshed on `body[data-theme]`
-   mutations. Tray tooltip: owned by `audio.js` (station name, then
-   `station ♪ song` when metadata arrives).
+   block; on any error it disables itself and draws a flat baseline —
+   playback must never be sacrificed for the bars. Colors come from
+   `--lcd-fg` / `--lcd-dim` via getComputedStyle, refreshed on
+   `body[data-theme]` mutations. Tray tooltip: owned by `audio.js`
+   (station name, then `station ♪ song` when metadata arrives).
+
+12. **Tauri events are lossy here — poll, don't trust.** Field incidents
+   (stuck mini-restore, missing song titles) showed `emit_to` deliveries
+   never arriving in WebView2. Anything that MUST happen goes through
+   polled commands: tray Play/Pause bumps `PLAYPAUSE_REQS` in Rust and
+   `bridge.js` polls `get_playpause_count` every 500 ms; mini state is
+   polled via `get_mini_mode`; song titles via `get_last_title` every 3 s
+   (`stream-meta` events remain only as a best-effort instant path).
+   Don't add new must-work behavior on events alone.
 
 ## Conventions
 

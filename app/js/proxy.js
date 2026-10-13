@@ -33,3 +33,9 @@ export function listenMeta(handler) {
   if (!TAURI) return;
   TAURI.event.listen('stream-meta', e => handler(e.payload));
 }
+
+/* polled by audio.js — the authoritative title path (events are lossy) */
+export function getLastTitle() {
+  if (!TAURI) return Promise.resolve(null);
+  return TAURI.core.invoke('get_last_title').catch(() => null);
+}

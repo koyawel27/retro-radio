@@ -25,7 +25,16 @@ struct ProxyState {
     last_title: Arc<Mutex<Option<String>>>,
 }
 
-pub fn start_proxy(app: AppHandle) -> u16 {
+/// What start_proxy hands back to the app state: the bound port and a handle
+/// onto the last parsed ICY title (polled by the frontend — Tauri event
+/// delivery proved unreliable, see AGENTS.md invariant #12).
+pub struct ProxyHandle {
+    pub port: u16,
+    pub last_title: Arc<Mutex<Option<String>>>,
+}
+
+pub fn start_proxy(app: AppHandle) -> ProxyHandle {
+    let last_title = Arc::new(Mutex::new(None));
     let state = Arc::new(ProxyState {
         app,
         http: reqwest::Client::builder()
@@ -33,7 +42,7 @@ pub fn start_proxy(app: AppHandle) -> u16 {
             .user_agent("RADIO-TRON 3000/1.3")
             .build()
             .expect("reqwest client"),
-        last_title: Arc::new(Mutex::new(None)),
+        last_title: Arc::clone(&last_title),
     });
 
     let (port_tx, port_rx) = std::sync::mpsc::channel();
@@ -50,7 +59,8 @@ pub fn start_proxy(app: AppHandle) -> u16 {
             eprintln!("proxy server ended: {e}");
         }
     });
-    port_rx.recv().expect("proxy port")
+    let port = port_rx.recv().expect("proxy port");
+    ProxyHandle { port, last_title }
 }
 
 async fn stream_handler(

@@ -10,7 +10,11 @@
 import { el } from './dom.js';
 
 const BARS = 32;
+/* prefers-reduced-motion: the user asked for the bars, so they still run —
+   just at a calm 2 fps instead of 60 (flat-line-only made the feature
+   vanish entirely on Windows boxes with "animation effects" off) */
 const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const REDUCED_INTERVAL = 500;
 
 let ctx2d = null;
 let audioCtx = null;
@@ -56,7 +60,7 @@ function drawLevel(level) {
 function loop() {
   if (analyser) {
     analyser.getByteFrequencyData(spectrum);
-    // 64 bins -> 32 bars: average each pair, slight low-end bias by pairing
+    // 64 bins -> 32 bars: average each pair
     const levels = new Float32Array(BARS);
     const bins = spectrum.length / BARS || 1;
     for (let i = 0; i < BARS; i++) {
@@ -68,7 +72,11 @@ function loop() {
   } else {
     drawLevel(zeros());
   }
-  raf = requestAnimationFrame(loop);
+  if (REDUCED) {
+    setTimeout(() => { raf = requestAnimationFrame(loop); }, REDUCED_INTERVAL);
+  } else {
+    raf = requestAnimationFrame(loop);
+  }
 }
 
 function zeros() {
@@ -106,7 +114,7 @@ function ensureChain(audio) {
     if (audioCtx) { try { audioCtx.close(); } catch { /* already dead */ } }
     audioCtx = null;
     analyser = null;
-    if (el.viz) el.viz.style.display = 'none';
+    drawLevel(zeros());   // stay visible: honest flat baseline, no bars
   }
 }
 
@@ -127,10 +135,10 @@ export function initVisualizer(audio) {
 
   audio.addEventListener('playing', () => {
     ensureChain(audio);
-    if (disabled || REDUCED) return;
+    if (disabled) return;
     if (!raf) raf = requestAnimationFrame(loop);
   });
   audio.addEventListener('pause', stop);
   audio.addEventListener('error', stop);
-  if (REDUCED) drawLevel(zeros());   // honor reduced motion: flat baseline only
+  drawLevel(zeros());   // visible flat baseline before the first play
 }

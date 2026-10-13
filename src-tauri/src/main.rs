@@ -3,8 +3,8 @@
 
 mod proxy;
 
-use std::sync::atomic::{AtomicBool, AtomicU16, Ordering};
-use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, AtomicU16, AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
 use tauri::{
     menu::{CheckMenuItem, Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
@@ -12,6 +12,8 @@ use tauri::{
 };
 
 static MINI_MODE: AtomicBool = AtomicBool::new(false);
+// tray Play/Pause requests, consumed by the frontend poll (events are lossy)
+static PLAYPAUSE_REQS: AtomicU64 = AtomicU64::new(0);
 
 /// Geometry saved when the window shrinks to mini size, so RESTORE can put
 /// it back exactly where it was (including maximized state).
@@ -28,6 +30,7 @@ struct AppState {
     close_to_tray: Mutex<Option<CheckMenuItem<tauri::Wry>>>,
     saved_geom: Mutex<Option<SavedGeom>>,
     proxy_port: AtomicU16,
+    last_title: Arc<Mutex<Option<String>>>,
 }
 
 fn show_main(app: &tauri::AppHandle) {
@@ -86,13 +89,17 @@ fn apply_mini(app: &tauri::AppHandle, on: bool) {
     }
 }
 
-#[tauri::command]
-fn toggle_mini_mode(app: tauri::AppHandle) -> bool {
+fn toggle_mini(app: &tauri::AppHandle) -> bool {
     let on = !MINI_MODE.load(Ordering::Relaxed);
     MINI_MODE.store(on, Ordering::Relaxed);
-    apply_mini(&app, on);
-    let _ = app.emit_to("main", "mini-mode", on);
+    apply_mini(app, on);
+    let _ = app.emit_to("main", "mini-mode", on); // best-effort fast path; JS polls too
     on
+}
+
+#[tauri::command]
+fn toggle_mini_mode(app: tauri::AppHandle) -> bool {
+    toggle_mini(&app)
 }
 
 #[tauri::command]
@@ -103,6 +110,16 @@ fn get_mini_mode() -> bool {
 #[tauri::command]
 fn get_proxy_port(state: tauri::State<'_, AppState>) -> u16 {
     state.proxy_port.load(Ordering::Relaxed)
+}
+
+#[tauri::command]
+fn get_last_title(state: tauri::State<'_, AppState>) -> Option<String> {
+    state.last_title.lock().unwrap().clone()
+}
+
+#[tauri::command]
+fn get_playpause_count() -> u64 {
+    PLAYPAUSE_REQS.load(Ordering::Relaxed)
 }
 
 #[tauri::command]
@@ -119,16 +136,14 @@ fn main() {
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             show_main(app);
         }))
-        .manage(AppState {
-            close_to_tray: Mutex::new(None),
-            saved_geom: Mutex::new(None),
-            proxy_port: AtomicU16::new(0),
-        })
         .setup(|app| {
-            let port = proxy::start_proxy(app.handle().clone());
-            app.state::<AppState>()
-                .proxy_port
-                .store(port, Ordering::Relaxed);
+            let handle = proxy::start_proxy(app.handle().clone());
+            app.manage(AppState {
+                close_to_tray: Mutex::new(None),
+                saved_geom: Mutex::new(None),
+                proxy_port: AtomicU16::new(handle.port),
+                last_title: handle.last_title,
+            });
 
             let show = MenuItem::with_id(app, "show", "Show RADIO-TRON", true, None::<&str>)?;
             let playpause = MenuItem::with_id(app, "playpause", "Play / Pause", true, None::<&str>)?;
@@ -154,11 +169,12 @@ fn main() {
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "show" => show_main(app),
+                    // events proved lossy — the frontend polls these instead
                     "playpause" => {
-                        let _ = app.emit_to("main", "tray-playpause", ());
+                        PLAYPAUSE_REQS.fetch_add(1, Ordering::Relaxed);
                     }
                     "mini" => {
-                        let _ = app.emit_to("main", "tray-toggle-mini", ());
+                        toggle_mini(app);
                     }
                     "quit" => app.exit(0),
                     _ => {}
@@ -203,6 +219,8 @@ fn main() {
             toggle_mini_mode,
             get_mini_mode,
             get_proxy_port,
+            get_last_title,
+            get_playpause_count,
             set_tray_tooltip
         ])
         .run(tauri::generate_context!())
