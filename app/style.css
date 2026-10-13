@@ -241,7 +241,7 @@ body {
 /* ---------- transport ---------- */
 
 .transport {
-  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px;
+  display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 10px;
   padding: 12px 14px; flex: 0 0 auto;
 }
 .btn {
@@ -447,7 +447,7 @@ select option { background: var(--field-bg); color: var(--field-text); }
 .status-item { display: flex; align-items: center; gap: 5px; white-space: nowrap; flex: 0 0 auto; }
 .status-item.credit { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; }
 .status-item.right { margin-left: auto; }
-.status-mini { margin-left: auto; font-size: 8px; padding: 5px 7px 4px; }
+.status-mini { margin-left: auto; font-size: 8px; padding: 5px 7px 4px; order: 9; } /* always the right-most status item */
 .led {
   width: 8px; height: 8px; background: var(--led-off); border: 1px solid #000;
 }
@@ -457,8 +457,7 @@ select option { background: var(--field-bg); color: var(--field-text); }
 /* ---------- mini mode (same window, compact) ---------- */
 
 body.mini .masthead,
-body.mini .screen,
-body.mini #btnMute { display: none; }
+body.mini .screen { display: none; }
 
 body.mini .lcd { margin: 10px 12px 0; }
 body.mini .lcd-title { font-size: 24px; }
