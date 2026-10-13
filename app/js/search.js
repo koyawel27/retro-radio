@@ -8,6 +8,8 @@ import { api, EMERGENCY } from './api.js';
 import { search } from './state.js';
 import { renderList } from './render.js';
 
+// search.bitrate lives in state.js's `search` object alongside the rest
+
 const PAGE_SIZE = 30;
 let searchSeq = 0;
 
@@ -20,6 +22,7 @@ export function buildQuery(offset) {
   if (search.query) p.set('name', search.query);
   if (search.country) p.set('countrycode', search.country);
   if (search.tag) p.set('tag', search.tag);
+  if (search.bitrate) p.set('bitrateMin', search.bitrate);
   if (search.sort === 'clickcount') { p.set('order', 'clickcount'); p.set('reverse', 'true'); }
   else if (search.sort === 'votes') { p.set('order', 'votes'); p.set('reverse', 'true'); }
   else if (search.sort === 'name_asc') { p.set('order', 'name'); p.set('reverse', 'false'); }
@@ -123,6 +126,7 @@ export function initSearch() {
   el.selCountry.addEventListener('change', () => { search.country = el.selCountry.value; doSearch(true); });
   el.selTag.addEventListener('change', () => { search.tag = el.selTag.value; doSearch(true); });
   el.selSort.addEventListener('change', () => { search.sort = el.selSort.value; doSearch(true); });
+  el.selBitrate.addEventListener('change', () => { search.bitrate = el.selBitrate.value; doSearch(true); });
   el.btnMore.addEventListener('click', () => doSearch(false));
 
   // clear-search button appears only when the box has text

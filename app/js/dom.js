@@ -7,12 +7,12 @@ export const $ = id => document.getElementById(id);
 
 export const el = {
   lcdTitle: $('lcdTitle'), lcdText: $('lcdText'), lcdStatus: $('lcdStatus'),
-  lcdMeta: $('lcdMeta'), clock: $('clock'),
+  lcdMeta: $('lcdMeta'), clock: $('clock'), viz: $('viz'),
   btnPlay: $('btnPlay'), btnStop: $('btnStop'), btnMute: $('btnMute'),
   vol: $('vol'), volPct: $('volPct'),
   tabs: $('tabs'),
   searchInput: $('searchInput'), btnGo: $('btnGo'),
-  selCountry: $('selCountry'), selTag: $('selTag'), selSort: $('selSort'),
+  selCountry: $('selCountry'), selTag: $('selTag'), selSort: $('selSort'), selBitrate: $('selBitrate'),
   list: $('list'), hits: $('hits'), btnMore: $('btnMore'),
   presetGrid: $('presetGrid'), presetCount: $('presetCount'),
   historyList: $('historyList'), btnClearHist: $('btnClearHist'),

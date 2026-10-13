@@ -18,21 +18,25 @@ app/
     api.js        radio-browser.info fetch: mirror failover + 8s timeout, EMERGENCY list
     state.js      localStorage persistence, store/search state, uuidOf/isFav/mini/toggleFavorite/addHistory
     audio.js      the single <audio>, transport state machine, LCD status/marquee, volume
+    proxy.js      local Rust stream proxy access: proxiedUrl, tray tooltip, rr:meta events
+    visualizer.js WebAudio spectrum bars on the LCD (theme-reactive, fail-safe)
     render.js     browse rows, presets, history, tabs (all user content via textContent)
     search.js     browse query building, latest-query-wins fetching, filter dropdowns
     themes.js     ALL 5 skin palettes as data; generates the CSS variables at boot
     bridge.js     Tauri IPC only (tray events, mini mode); no-op in plain browser
-src-tauri/        Rust shell: tray, close-to-tray, mini window geometry, single-instance
+src-tauri/        Rust shell: tray, close-to-tray, mini geometry, single-instance,
+                  stream proxy (src/proxy.rs: ICY metadata + CORS for WebAudio)
 tests/            Playwright smoke test (npm run test) — run after ANY frontend change
 ```
 
 Module dependency graph (keep it acyclic):
 
 ```
-main → {dom, audio, render, search, themes, bridge}
-audio → {dom, state, render}        render → {dom, state}
-search → {dom, api, state, render}  themes → {dom, state}   bridge → {dom, audio}
-api → ∅                             state → ∅
+main → {dom, audio, render, search, themes, bridge, proxy}
+audio → {dom, state, render, proxy, visualizer}   render → {dom, state}
+search → {dom, api, state, render}                themes → {dom, state}
+bridge → {dom, audio}        visualizer → {dom}   proxy → ∅
+api → ∅                      state → ∅
 ```
 
 ## Hard invariants (breaking these caused past bugs)
@@ -81,6 +85,22 @@ api → ∅                             state → ∅
 
 9. **HITS counter** has one owner: `render.js updateHits()` (reads whether
    MORE is hidden to decide the `+` suffix). Don't set `el.hits` elsewhere.
+
+10. **Streams go through the local proxy under Tauri.** `audio.js` plays
+   `proxiedUrl(st.url_resolved)` with `audio.crossOrigin = 'anonymous'`;
+   `src-tauri/src/proxy.rs` relays bytes and adds CORS + parses ICY song
+   titles (re-dispatched to the DOM as `rr:meta`). Direct station URLs must
+   NOT get `crossOrigin` (most streams lack CORS headers → load failure),
+   and without the proxy + crossOrigin the visualizer gets tainted silence.
+   Plain-browser builds/tests: direct URLs, no crossOrigin, flat bars.
+
+11. **Visualizer fails safe.** `visualizer.js` builds its AudioContext chain
+   (analyser → destination BEFORE createMediaElementSource) inside one try
+   block; on any error it disables itself and hides the canvas — playback
+   must never be sacrificed for the bars. Colors come from `--lcd-fg` /
+   `--lcd-dim` via getComputedStyle, refreshed on `body[data-theme]`
+   mutations. Tray tooltip: owned by `audio.js` (station name, then
+   `station ♪ song` when metadata arrives).
 
 ## Conventions
 

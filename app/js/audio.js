@@ -6,11 +6,23 @@
 import { el } from './dom.js';
 import { store, search, addHistory, save, LS } from './state.js';
 import { refreshActiveRows, renderHistory } from './render.js';
+import { proxiedUrl, setTrayTooltip, listenMeta } from './proxy.js';
+import { initVisualizer } from './visualizer.js';
 
 const audio = new Audio();
 audio.preload = 'none';
 audio.volume = store.volume / 100;
 let bufTimer = null;
+
+/* now-playing: song title arrives via 'rr:meta' (proxy.js); the LCD marquee
+   alternates between the station name and the song while playing */
+let songTitle = null;
+let showSong = false;
+
+function marqueeText() {
+  if (showSong && songTitle && store.current) return '\u266A ' + songTitle.toUpperCase();
+  return store.current ? store.current.name.toUpperCase() : 'NO STATION LOADED';
+}
 
 /* ---- LCD status + marquee ---- */
 
@@ -40,13 +52,24 @@ function playStation(st) {
   if (!st || !st.url_resolved) return;
   store.current = st;
   store.wantPlay = true;
-  setMarquee(st.name.toUpperCase());
+  songTitle = null;
+  showSong = false;
+  setMarquee(marqueeText());
   el.lcdMeta.textContent =
     (st.codec ? st.codec.toUpperCase() : 'RADIO') +
     (st.bitrate ? ' ' + st.bitrate + 'K' : '') +
     (st.countrycode ? ' \u00B7 ' + st.countrycode : '');
   setStatus('buf', 'TUNING...');
-  audio.src = st.url_resolved;
+  // under Tauri the stream flows through the local proxy (CORS + ICY
+  // metadata + WebAudio); elsewhere directly to the station host
+  const proxied = proxiedUrl(st.url_resolved);
+  if (proxied) {
+    audio.crossOrigin = 'anonymous';
+    audio.src = proxied;
+  } else {
+    audio.removeAttribute('crossorigin');
+    audio.src = st.url_resolved;
+  }
   audio.play().catch(() => {
     if (store.wantPlay) setStatus('err', 'NO SIGNAL');
   });
@@ -55,6 +78,7 @@ function playStation(st) {
     if (store.wantPlay && audio.paused) setStatus('err', 'NO SIGNAL');
   }, 15000);
   pushMediaSession();
+  setTrayTooltip(st.name);
   addHistory(st);
   renderHistory();
   refreshActiveRows();
@@ -66,8 +90,8 @@ function pushMediaSession() {
   if (!('mediaSession' in navigator) || !store.current) return;
   try {
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: store.current.name,
-      artist: store.current.country || 'INTERNET RADIO',
+      title: songTitle || store.current.name,
+      artist: store.current.name,
       album: 'RADIO-TRON 3000',
     });
   } catch { /* ignore */ }
@@ -93,13 +117,16 @@ function togglePlay() {
 function stopRadio() {
   store.wantPlay = false;
   store.current = null;
+  songTitle = null;
+  showSong = false;
   clearTimeout(bufTimer);
   audio.pause();
   audio.removeAttribute('src');
   audio.load();
   setStatus('off', 'OFF');
   el.lcdMeta.textContent = '';
-  setMarquee('NO STATION LOADED');
+  setMarquee(marqueeText());
+  setTrayTooltip('RADIO-TRON 3000');
   refreshActiveRows();
   syncTransport();
 }
@@ -156,12 +183,28 @@ export function initAudio() {
   el.btnStop.addEventListener('click', stopRadio);
   // rows/presets request playback through this event (dispatched by render.js)
   document.addEventListener('rr:play', e => playStation(e.detail));
+  // song titles from the stream proxy (proxy.js re-dispatches them as rr:meta)
+  listenMeta(title => {
+    if (!store.current || !title) return;
+    songTitle = title;
+    showSong = true;
+    if (!audio.paused) setMarquee(marqueeText());
+    pushMediaSession();
+    setTrayTooltip(store.current.name + ' \u266A ' + title);
+  });
+  // alternate station name / song title on the LCD while playing
+  setInterval(() => {
+    if (!store.current || !songTitle || audio.paused) return;
+    showSong = !showSong;
+    setMarquee(marqueeText());
+  }, 8000);
   // hardware media keys / Windows SMTC transport
   if ('mediaSession' in navigator) {
     try { navigator.mediaSession.setActionHandler('play', togglePlay); } catch { /* unsupported key */ }
     try { navigator.mediaSession.setActionHandler('pause', togglePlay); } catch { /* unsupported key */ }
     try { navigator.mediaSession.setActionHandler('stop', stopRadio); } catch { /* unsupported key */ }
   }
+  initVisualizer(audio);
   setVolume(store.volume);
 }
 

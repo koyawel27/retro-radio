@@ -150,6 +150,23 @@ test('F2 cycles skins and swatches apply a theme directly', async ({ page }) => 
   await expect(page.locator('body')).toHaveAttribute('data-theme', 'sunset');
 });
 
+test('bitrate filter issues bitrateMin in the query', async ({ page }) => {
+  await boot(page);
+  const req = page.waitForRequest(r => r.url().includes('bitrateMin=128'));
+  await page.locator('#selBitrate').selectOption('128');
+  await req;
+  await expect(page.locator('#list .row').first()).toBeVisible();
+});
+
+test('visualizer canvas renders in full mode and hides in mini mode', async ({ page }) => {
+  await boot(page);
+  await expect(page.locator('#viz')).toBeVisible();
+  const size = await page.evaluate(() => ({ w: document.getElementById('viz').width, h: document.getElementById('viz').height }));
+  expect(size.w).toBeGreaterThan(0);
+  await page.evaluate(() => document.body.classList.add('mini'));
+  await expect(page.locator('#viz')).toBeHidden();
+});
+
 test('API total failure falls back to the emergency station list', async ({ page }) => {
   await boot(page, { fail: true });
   await expect(page.locator('#list .hint')).toContainText('DATABASE OFFLINE');

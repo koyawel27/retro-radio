@@ -32,6 +32,7 @@
     <div class="lcd-title-wrap">
       <div class="lcd-title" id="lcdTitle"><span id="lcdText">NO STATION LOADED</span></div>
     </div>
+    <canvas id="viz" aria-hidden="true"></canvas>
     <div class="lcd-statusrow">
       <span id="lcdStatus" class="st-off" aria-live="polite">OFF</span>
       <span id="lcdMeta" class="st-meta"></span>
@@ -76,6 +77,13 @@
             <option value="votes">TOP VOTES</option>
             <option value="name_asc">NAME A-Z</option>
             <option value="name_desc">NAME Z-A</option>
+          </select>
+          <select id="selBitrate" title="minimum stream quality">
+            <option value="">ANY BITRATE</option>
+            <option value="64">64K+</option>
+            <option value="96">96K+</option>
+            <option value="128">128K+</option>
+            <option value="192">192K+</option>
           </select>
         </div>
         <div class="tuner-row hidden" id="filterRetryRow">

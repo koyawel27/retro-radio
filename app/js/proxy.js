@@ -1,0 +1,35 @@
+/* proxy.js — local Rust stream proxy access.
+   CONTRACT: under Tauri, ALL audio goes through proxiedUrl() with
+   crossOrigin='anonymous' on the <audio> element — the visualizer's WebAudio
+   graph only works because the proxy adds CORS headers to its relay (direct
+   station URLs are cross-origin without CORS and would taint the analyser).
+   In a plain browser (tests, dev without Tauri) proxiedUrl() returns null and
+   callers fall back to the direct URL with no crossOrigin. Song titles from
+   the proxy arrive as 'stream-meta' Tauri events and are re-dispatched as the
+   DOM event 'rr:meta' (detail = title string). */
+
+const TAURI = window.__TAURI__ || null;
+let proxyPort = 0;
+
+export function initProxy() {
+  if (!TAURI) return Promise.resolve(0);
+  return TAURI.core.invoke('get_proxy_port')
+    .then(port => { proxyPort = port; return port; })
+    .catch(() => 0);
+}
+
+/* null when not under Tauri or the port isn't known yet */
+export function proxiedUrl(url) {
+  if (!TAURI || !proxyPort || !url) return null;
+  return `http://127.0.0.1:${proxyPort}/stream?url=${encodeURIComponent(url)}`;
+}
+
+export function setTrayTooltip(text) {
+  if (!TAURI) return;
+  TAURI.core.invoke('set_tray_tooltip', { text }).catch(() => {});
+}
+
+export function listenMeta(handler) {
+  if (!TAURI) return;
+  TAURI.event.listen('stream-meta', e => handler(e.payload));
+}

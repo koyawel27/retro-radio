@@ -1,7 +1,9 @@
 // Prevents an extra console window on Windows in release builds.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use std::sync::atomic::{AtomicBool, Ordering};
+mod proxy;
+
+use std::sync::atomic::{AtomicBool, AtomicU16, Ordering};
 use std::sync::Mutex;
 use tauri::{
     menu::{CheckMenuItem, Menu, MenuItem},
@@ -25,6 +27,7 @@ struct SavedGeom {
 struct AppState {
     close_to_tray: Mutex<Option<CheckMenuItem<tauri::Wry>>>,
     saved_geom: Mutex<Option<SavedGeom>>,
+    proxy_port: AtomicU16,
 }
 
 fn show_main(app: &tauri::AppHandle) {
@@ -97,6 +100,18 @@ fn get_mini_mode() -> bool {
     MINI_MODE.load(Ordering::Relaxed)
 }
 
+#[tauri::command]
+fn get_proxy_port(state: tauri::State<'_, AppState>) -> u16 {
+    state.proxy_port.load(Ordering::Relaxed)
+}
+
+#[tauri::command]
+fn set_tray_tooltip(app: tauri::AppHandle, text: String) {
+    if let Some(tray) = app.tray_by_id("main") {
+        let _ = tray.set_tooltip(Some(text.as_str()));
+    }
+}
+
 fn main() {
     tauri::Builder::default()
         // second launch focuses the running instance instead of stacking
@@ -107,8 +122,14 @@ fn main() {
         .manage(AppState {
             close_to_tray: Mutex::new(None),
             saved_geom: Mutex::new(None),
+            proxy_port: AtomicU16::new(0),
         })
         .setup(|app| {
+            let port = proxy::start_proxy(app.handle().clone());
+            app.state::<AppState>()
+                .proxy_port
+                .store(port, Ordering::Relaxed);
+
             let show = MenuItem::with_id(app, "show", "Show RADIO-TRON", true, None::<&str>)?;
             let playpause = MenuItem::with_id(app, "playpause", "Play / Pause", true, None::<&str>)?;
             let mini = MenuItem::with_id(app, "mini", "Toggle mini size", true, None::<&str>)?;
@@ -178,7 +199,12 @@ fn main() {
                 }
             }
         })
-        .invoke_handler(tauri::generate_handler![toggle_mini_mode, get_mini_mode])
+        .invoke_handler(tauri::generate_handler![
+            toggle_mini_mode,
+            get_mini_mode,
+            get_proxy_port,
+            set_tray_tooltip
+        ])
         .run(tauri::generate_context!())
         .expect("error while running RADIO-TRON 3000");
 }

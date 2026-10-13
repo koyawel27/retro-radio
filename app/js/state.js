@@ -30,6 +30,7 @@ export const search = {
   sort: 'clickcount',
   country: '',
   tag: '',
+  bitrate: '',
   query: '',
 };
 

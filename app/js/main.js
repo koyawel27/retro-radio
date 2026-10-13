@@ -10,6 +10,7 @@ import { renderPresets, renderHistory, initTabs, cursorMove, cursorPlay } from '
 import { initSearch, loadFilters, doSearch } from './search.js';
 import { initThemes, cycleTheme } from './themes.js';
 import { initBridge } from './bridge.js';
+import { initProxy } from './proxy.js';
 
 /* ---- keyboard shortcuts ----
    Skipped while a control is focused so Space/Enter activate the focused
@@ -42,6 +43,7 @@ function initKeyboard() {
 initNet();
 startClock();
 initThemes();
+initProxy();
 initAudio();
 initTabs();
 initSearch();
