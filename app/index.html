@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; media-src * blob:; connect-src *; font-src 'self'; img-src 'self' data:;" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; media-src * blob:; connect-src *; font-src 'self'; img-src 'self' data: https:;" />
   <title>RADIO-TRON 3000</title>
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -33,7 +33,7 @@
       <div class="lcd-title" id="lcdTitle"><span id="lcdText">NO STATION LOADED</span></div>
     </div>
     <div class="lcd-statusrow">
-      <span id="lcdStatus" class="st-off">OFF</span>
+      <span id="lcdStatus" class="st-off" aria-live="polite">OFF</span>
       <span id="lcdMeta" class="st-meta"></span>
       <span id="clock" class="st-meta">--:--:--</span>
     </div>
@@ -60,6 +60,7 @@
       </nav>
       <div class="searchgrp" id="searchGrp">
         <input type="text" id="searchInput" placeholder="SEARCH..." spellcheck="false" autocomplete="off" />
+        <button class="btn btn-tiny hidden" id="btnClearSearch" title="clear search">&times;</button>
         <button class="btn btn-tiny" id="btnGo">GO</button>
       </div>
     </div>
@@ -76,6 +77,9 @@
             <option value="name_asc">NAME A-Z</option>
             <option value="name_desc">NAME Z-A</option>
           </select>
+        </div>
+        <div class="tuner-row hidden" id="filterRetryRow">
+          <button class="btn btn-tiny" id="btnRetryFilters" title="reload country/genre lists">RETRY FILTERS</button>
         </div>
       </div>
       <div class="list" id="list">
@@ -107,7 +111,7 @@
     <span class="status-item"><span class="led" id="ledPower"></span> PWR</span>
     <span class="status-item" id="netStatus">BOOTING...</span>
     <button class="btn btn-tiny status-mini" id="btnMini" title="floating mini player">MINI</button>
-    <span class="status-item">RADIO-BROWSER.INFO &#183; V1.2</span>
+    <span class="status-item credit">RADIO-BROWSER.INFO &#183; V1.2</span>
   </footer>
 
   <script type="module" src="js/main.js"></script>

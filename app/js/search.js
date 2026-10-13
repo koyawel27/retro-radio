@@ -3,7 +3,7 @@
    from an older request is discarded. MORE paging is serialized with
    search.loading. On total failure of a fresh search, EMERGENCY loads. */
 
-import { el, setNet } from './dom.js';
+import { $, el, setNet } from './dom.js';
 import { api, EMERGENCY } from './api.js';
 import { search } from './state.js';
 import { renderList } from './render.js';
@@ -32,7 +32,7 @@ export async function doSearch(reset) {
     search.offset = 0;
     search.stations = [];
     el.btnMore.classList.add('hidden');
-    el.list.innerHTML = '<div class="hint" id="listHint">SCANNING THE AIRWAVES...</div>';
+    el.list.innerHTML = '<div class="hint">SCANNING THE AIRWAVES...</div>';
   } else if (search.loading) {
     return;                    // one MORE-page fetch at a time
   }
@@ -43,7 +43,8 @@ export async function doSearch(reset) {
     if (my !== searchSeq) return;   // a newer query took over while we fetched
     search.stations = search.stations.concat(batch);
     search.offset += batch.length;
-    if (batch.length >= PAGE_SIZE) el.btnMore.classList.remove('hidden');
+    // MORE is offered exactly when the last page came back full
+    el.btnMore.classList.toggle('hidden', batch.length < PAGE_SIZE);
     renderList();
     setNet(true);
   } catch {
@@ -59,6 +60,10 @@ export async function doSearch(reset) {
 }
 
 export async function loadFilters() {
+  // placeholder while fetching; selects stay unusable until lists arrive
+  el.selCountry.innerHTML = '<option value="" disabled selected>LOADING...</option>';
+  el.selTag.innerHTML = '<option value="" disabled selected>LOADING...</option>';
+  $('filterRetryRow').classList.add('hidden');
   try {
     const [countries, tags] = await Promise.all([
       api('/json/countries'),
@@ -68,6 +73,8 @@ export async function loadFilters() {
       .filter(c => c.stationcount > 4)
       .sort((a, b) => b.stationcount - a.stationcount)
       .slice(0, 90);
+    el.selCountry.innerHTML = '<option value="">ALL COUNTRIES</option>';
+    el.selTag.innerHTML = '<option value="">ALL GENRES</option>';
     for (const c of cs) {
       const o = document.createElement('option');
       o.value = c.iso_3166_1;
@@ -82,6 +89,9 @@ export async function loadFilters() {
     }
     setNet(true);
   } catch {
+    el.selCountry.innerHTML = '<option value="" disabled selected>OFFLINE</option>';
+    el.selTag.innerHTML = '<option value="" disabled selected>OFFLINE</option>';
+    $('filterRetryRow').classList.remove('hidden');
     setNet(false);
   }
 }
@@ -114,4 +124,21 @@ export function initSearch() {
   el.selTag.addEventListener('change', () => { search.tag = el.selTag.value; doSearch(true); });
   el.selSort.addEventListener('change', () => { search.sort = el.selSort.value; doSearch(true); });
   el.btnMore.addEventListener('click', () => doSearch(false));
+
+  // clear-search button appears only when the box has text
+  const clearBtn = $('btnClearSearch');
+  clearBtn.addEventListener('click', () => {
+    debouncedSearch.cancel();
+    el.searchInput.value = '';
+    search.query = '';
+    clearBtn.classList.add('hidden');
+    el.searchInput.focus();
+    doSearch(true);
+  });
+  el.searchInput.addEventListener('input', () => {
+    clearBtn.classList.toggle('hidden', !el.searchInput.value);
+  });
+
+  // country/genre lists failed to load → manual retry
+  $('btnRetryFilters').addEventListener('click', () => loadFilters());
 }

@@ -20,6 +20,20 @@ function stationRow(st, i) {
   num.className = 'row-num';
   num.textContent = String(i + 1).padStart(2, '0');
 
+  // station logo (radio-browser `favicon`); fixed 20px slot so layout never
+  // shifts, broken/missing images just leave the slot empty
+  if (st.favicon) {
+    const slot = document.createElement('div');
+    slot.className = 'row-logo';
+    const img = document.createElement('img');
+    img.loading = 'lazy';
+    img.alt = '';
+    img.src = st.favicon;
+    img.addEventListener('error', () => img.remove());
+    slot.appendChild(img);
+    row.appendChild(slot);
+  }
+
   const main = document.createElement('div');
   main.className = 'row-main';
   const name = document.createElement('div');
@@ -50,6 +64,7 @@ function stationRow(st, i) {
 
 export function renderList() {
   el.list.innerHTML = '';
+  cursorIdx = -1;
   if (!search.stations.length) {
     el.list.innerHTML = '<div class="hint">NO SIGNAL \u2014 TRY ANOTHER FREQUENCY</div>';
   } else {
@@ -73,6 +88,25 @@ export function refreshActiveRows() {
   document.querySelectorAll('.preset').forEach(p => {
     p.classList.toggle('active', !!cu && p.dataset.uuid === cu);
   });
+  // tuning from Presets/History brings the station into view in Browse
+  if (cu) el.list.querySelector('.row.active')?.scrollIntoView({ block: 'nearest' });
+}
+
+/* ---- keyboard cursor (ArrowUp/ArrowDown on the Browse tab) ---- */
+
+let cursorIdx = -1;
+
+export function cursorMove(delta) {
+  const rows = [...el.list.querySelectorAll('.row')];
+  if (!rows.length) return;
+  cursorIdx = Math.min(rows.length - 1, Math.max(0, cursorIdx + delta));
+  rows.forEach((r, i) => r.classList.toggle('selected', i === cursorIdx));
+  rows[cursorIdx].scrollIntoView({ block: 'nearest' });
+}
+
+export function cursorPlay() {
+  const st = search.stations[cursorIdx];
+  if (st) play(st);
 }
 
 /* ---- favorites / presets ---- */

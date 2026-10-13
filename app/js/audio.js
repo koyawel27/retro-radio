@@ -117,7 +117,9 @@ audio.addEventListener('playing', () => {
 audio.addEventListener('waiting', () => { if (store.wantPlay) setStatus('buf', 'TUNING...'); });
 audio.addEventListener('stalled', () => { if (store.wantPlay) setStatus('buf', 'TUNING...'); });
 audio.addEventListener('pause', () => {
-  if (store.wantPlay && !audio.ended) setStatus('pause', 'PAUSED');
+  // store.current is already null when stopRadio() paused us — only a real
+  // pause of a loaded station shows PAUSED (user pause OR buffer stall)
+  if (store.current && !audio.ended) setStatus('pause', 'PAUSED');
   syncTransport();
 });
 audio.addEventListener('error', () => {
@@ -154,6 +156,12 @@ export function initAudio() {
   el.btnStop.addEventListener('click', stopRadio);
   // rows/presets request playback through this event (dispatched by render.js)
   document.addEventListener('rr:play', e => playStation(e.detail));
+  // hardware media keys / Windows SMTC transport
+  if ('mediaSession' in navigator) {
+    try { navigator.mediaSession.setActionHandler('play', togglePlay); } catch { /* unsupported key */ }
+    try { navigator.mediaSession.setActionHandler('pause', togglePlay); } catch { /* unsupported key */ }
+    try { navigator.mediaSession.setActionHandler('stop', stopRadio); } catch { /* unsupported key */ }
+  }
   setVolume(store.volume);
 }
 

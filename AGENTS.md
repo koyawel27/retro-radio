@@ -1,0 +1,106 @@
+# AGENTS.md — RADIO-TRON 3000
+
+Guide for AI agents (and humans) editing this codebase. Read this before
+changing anything under `app/`. The app is a Tauri 2 desktop radio with a
+**no-framework, no-bundler** frontend — plain ES modules served straight from
+`app/`. Do not introduce React/Vue/Tailwind/npm runtime deps; the small,
+explicit structure below is intentional.
+
+## Layout
+
+```
+app/
+  index.html      static markup; every id JS references lives here
+  style.css       layout/chrome CSS + CRT palette in :root (first-paint fallback)
+  js/
+    main.js       boot sequence + global keyboard shortcuts
+    dom.js        THE id→element map ($, el), NET LED, clock
+    api.js        radio-browser.info fetch: mirror failover + 8s timeout, EMERGENCY list
+    state.js      localStorage persistence, store/search state, uuidOf/isFav/mini/toggleFavorite/addHistory
+    audio.js      the single <audio>, transport state machine, LCD status/marquee, volume
+    render.js     browse rows, presets, history, tabs (all user content via textContent)
+    search.js     browse query building, latest-query-wins fetching, filter dropdowns
+    themes.js     ALL 5 skin palettes as data; generates the CSS variables at boot
+    bridge.js     Tauri IPC only (tray events, mini mode); no-op in plain browser
+src-tauri/        Rust shell: tray, close-to-tray, mini window geometry, single-instance
+tests/            Playwright smoke test (npm run test) — run after ANY frontend change
+```
+
+Module dependency graph (keep it acyclic):
+
+```
+main → {dom, audio, render, search, themes, bridge}
+audio → {dom, state, render}        render → {dom, state}
+search → {dom, api, state, render}  themes → {dom, state}   bridge → {dom, audio}
+api → ∅                             state → ∅
+```
+
+## Hard invariants (breaking these caused past bugs)
+
+1. **Station ids are `uuid || stationuuid`.** radio-browser payloads use
+   `stationuuid`; favorites/history records use `uuid`. NEVER read `.uuid`
+   off a raw API object — always go through `uuidOf(st)` from `state.js`.
+
+2. **User content never enters via innerHTML.** Station names/tags/countries
+   come from a public database. Render with `textContent`; the only allowed
+   `innerHTML` is the static preset-card skeleton in `render.js` and static
+   hint strings. If you add a field, bind it with `textContent`.
+
+3. **Playback crosses modules via the `rr:play` DOM event.** `render.js`
+   dispatches `new CustomEvent('rr:play', { detail: station })`; `audio.js`
+   listens and owns everything about the audio element. Never import
+   `audio.js` from `render.js` (cycle), never create a second `Audio()`.
+
+4. **Themes are data, not CSS.** All five palettes live in `themes.js`
+   (`THEMES` + `PALETTE_KEYS`). `injectThemeStyles()` generates
+   `body[data-theme="…"]` rules into `<style id="theme-vars">` at boot and
+   throws if a theme is missing a key. `style.css` keeps **only the CRT
+   values** in `:root` as a first-paint fallback — if you change a CRT color
+   in themes.js, mirror it in style.css `:root` (or accept a brief flash).
+   To add a skin: append ONE entry to `THEMES`. Nothing else.
+
+5. **DOM ids are the JS↔HTML contract.** Every id in `dom.js` `el{}` must
+   exist in `index.html`. Renaming an id = edit both files in the same
+   commit. `dom.js` is the only module allowed to call `getElementById`.
+
+6. **Searches are latest-query-wins.** `search.js` bumps `searchSeq`; any
+   response whose sequence is stale is discarded. Fetches have an 8 s
+   AbortController timeout (a hung mirror must never freeze the UI). MORE
+   paging is the only serialized request (`search.loading`).
+
+7. **`body.mini` couples CSS and Rust.** `main.rs` shrinks the window to
+   400×205 and `style.css` (`body.mini …`) hides masthead/screen. The JS side
+   (`bridge.js`) only toggles the class and listens for the `mini-mode`
+   event. Don't resize mini from CSS.
+
+8. **CSP** (`index.html` meta): `media-src *` and `connect-src *` are
+   required (arbitrary station stream hosts + API mirrors). Station logos
+   load from arbitrary hosts — `img-src` must keep `https:`. Inline styles
+   are allowed (`'unsafe-inline'`) because skin swatches use them.
+
+9. **HITS counter** has one owner: `render.js updateHits()` (reads whether
+   MORE is hidden to decide the `+` suffix). Don't set `el.hits` elsewhere.
+
+## Conventions
+
+- Font sizes: 'Press Start 2P' is display-only; never below 8 px (body text
+  uses VT323 ≥ 15 px). The status bar sits at the 8 px floor on purpose.
+- Persisted keys live in `state.js LS` — `rr.favorites`, `rr.history`,
+  `rr.volume`, `rr.theme`. Never write ad-hoc localStorage keys.
+- New browser APIs must be guarded (`'mediaSession' in navigator`) — the
+  same code runs in a plain browser for tests.
+
+## Verify before you commit
+
+```bash
+npm run test        # Playwright smoke test (boots app/, mocks the API)
+```
+
+Rust changed? Also:
+
+```bash
+cd src-tauri && cargo clippy && cargo build
+```
+
+Manual pass for UI-affecting changes: `npm run dev` — play/pause/stop, all
+five skins (F2), mini mode + RESTORE, tray menu, close-to-tray.

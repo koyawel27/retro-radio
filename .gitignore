@@ -10,3 +10,7 @@ src-tauri/target/
 # os junk
 Thumbs.db
 desktop.ini
+
+# test artifacts
+test-results/
+playwright-report/
