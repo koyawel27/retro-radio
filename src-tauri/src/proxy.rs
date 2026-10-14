@@ -39,7 +39,7 @@ pub fn start_proxy(app: AppHandle) -> ProxyHandle {
         app,
         http: reqwest::Client::builder()
             .connect_timeout(std::time::Duration::from_secs(10))
-            .user_agent("RADIO-TRON 3000/1.3")
+            .user_agent("RADIO-TRON 3000/1.4")
             .build()
             .expect("reqwest client"),
         last_title: Arc::clone(&last_title),

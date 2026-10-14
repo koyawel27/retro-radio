@@ -17,6 +17,7 @@ export const el = {
   presetGrid: $('presetGrid'), presetCount: $('presetCount'),
   historyList: $('historyList'), btnClearHist: $('btnClearHist'),
   netLed: $('netLed'), netStatus: $('netStatus'), ledPower: $('ledPower'),
+  btnSleep: $('btnSleep'),
 };
 
 /* ---- network LED (single place that paints NET: ONLINE / OFFLINE) ---- */
@@ -34,8 +35,16 @@ export function initNet() {
 
 /* ---- live clock in the LCD status row ---- */
 
+/* clock slot can be borrowed for other displays (sleep countdown) */
+let clockOverride = null;
+export function setClockDisplay(fn) { clockOverride = fn; }
+
 export function startClock() {
   const tick = () => {
+    if (clockOverride) {
+      const t = clockOverride();
+      if (t !== null) { el.clock.textContent = t; return; }
+    }
     const d = new Date();
     const p = n => String(n).padStart(2, '0');
     el.clock.textContent = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());

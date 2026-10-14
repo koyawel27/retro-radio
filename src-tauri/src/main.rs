@@ -136,6 +136,7 @@ fn main() {
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             show_main(app);
         }))
+        .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             let handle = proxy::start_proxy(app.handle().clone());
             app.manage(AppState {

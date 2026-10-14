@@ -21,6 +21,7 @@ function station(i) {
     codec: 'MP3',
     bitrate: 128,
     favicon: '',
+    homepage: `https://example.example/station${i}`,
     url_resolved: `https://stream.example/${i}.mp3`,
   };
 }
@@ -165,6 +166,34 @@ test('visualizer canvas renders in full mode and hides in mini mode', async ({ p
   expect(size.w).toBeGreaterThan(0);
   await page.evaluate(() => document.body.classList.add('mini'));
   await expect(page.locator('#viz')).toBeHidden();
+});
+
+test('right-click a station: copy URL and open homepage', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__opens = [];
+    window.open = (u, t) => { window.__opens.push(String(u)); return null; };
+  });
+  await boot(page);
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.locator('#list .row').first().click({ button: 'right' });
+  await expect(page.locator('#stationMenu')).toBeVisible();
+  await page.locator('#stationMenu .menu-item', { hasText: 'OPEN HOMEPAGE' }).click();
+  expect(await page.evaluate(() => window.__opens[0])).toBe('https://example.example/station0');
+  await page.locator('#list .row').first().click({ button: 'right' });
+  await page.locator('#stationMenu .menu-item', { hasText: 'COPY STREAM URL' }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('https://stream.example/0.mp3');
+});
+
+test('sleep button cycles 15/30/60/off with an LCD countdown', async ({ page }) => {
+  await boot(page);
+  await page.locator('#btnSleep').click();
+  await expect(page.locator('#clock')).toHaveText(/SLEEP (14|15):/, { timeout: 3000 });
+  await page.locator('#btnSleep').click();
+  await expect(page.locator('#clock')).toHaveText(/SLEEP (29|30):/, { timeout: 3000 });
+  await page.locator('#btnSleep').click();
+  await expect(page.locator('#clock')).toHaveText(/SLEEP (59|60):/, { timeout: 3000 });
+  await page.locator('#btnSleep').click();
+  await expect(page.locator('#clock')).toHaveText(/\d\d:\d\d:\d\d/, { timeout: 3000 });
 });
 
 test('API total failure falls back to the emergency station list', async ({ page }) => {

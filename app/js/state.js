@@ -49,6 +49,7 @@ export const mini = st => ({
   tags: st.tags,
   codec: st.codec,
   bitrate: st.bitrate,
+  homepage: st.homepage || '',
   url_resolved: st.url_resolved || st.url,
 });
 

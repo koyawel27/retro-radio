@@ -22,6 +22,7 @@ app/
     visualizer.js WebAudio spectrum bars on the LCD (theme-reactive, fail-safe)
     render.js     browse rows, presets, history, tabs (all user content via textContent)
     search.js     browse query building, latest-query-wins fetching, filter dropdowns
+    sleep.js      sleep timer: SLEEP button cycles 15/30/60, LCD clock shows countdown
     themes.js     ALL 5 skin palettes as data; generates the CSS variables at boot
     bridge.js     Tauri IPC only (tray events, mini mode); no-op in plain browser
 src-tauri/        Rust shell: tray, close-to-tray, mini geometry, single-instance,
@@ -32,11 +33,11 @@ tests/            Playwright smoke test (npm run test) — run after ANY fronten
 Module dependency graph (keep it acyclic):
 
 ```
-main → {dom, audio, render, search, themes, bridge, proxy}
+main → {dom, audio, render, search, themes, bridge, proxy, sleep}
 audio → {dom, state, render, proxy, visualizer}   render → {dom, state}
 search → {dom, api, state, render}                themes → {dom, state}
 bridge → {dom, audio}        visualizer → {dom}   proxy → ∅
-api → ∅                      state → ∅
+sleep → {dom, audio}         api → ∅              state → ∅
 ```
 
 ## Hard invariants (breaking these caused past bugs)
@@ -119,6 +120,9 @@ api → ∅                      state → ∅
   `rr.volume`, `rr.theme`. Never write ad-hoc localStorage keys.
 - New browser APIs must be guarded (`'mediaSession' in navigator`) — the
   same code runs in a plain browser for tests.
+- Opening external pages: `__TAURI__.opener.openUrl` (tauri-plugin-opener,
+  permission `opener:default`), fallback `window.open` in plain browsers.
+  The right-click station menu lives in `render.js`.
 
 ## Verify before you commit
 

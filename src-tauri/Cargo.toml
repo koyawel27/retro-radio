@@ -1,6 +1,6 @@
 [package]
 name = "retro-radio"
-version = "1.3.0"
+version = "1.4.0"
 description = "RADIO-TRON 3000 — retro pixelated worldwide radio"
 edition = "2021"
 
@@ -10,6 +10,7 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = ["tray-icon", "image-png", "image-ico"] }
 tauri-plugin-single-instance = "2"
+tauri-plugin-opener = "2"
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "query"] }
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream"] }
 futures-util = "0.3"

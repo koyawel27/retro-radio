@@ -11,6 +11,7 @@ import { initSearch, loadFilters, doSearch } from './search.js';
 import { initThemes, cycleTheme } from './themes.js';
 import { initBridge } from './bridge.js';
 import { initProxy } from './proxy.js';
+import { initSleep } from './sleep.js';
 
 /* ---- keyboard shortcuts ----
    Skipped while a control is focused so Space/Enter activate the focused
@@ -48,6 +49,7 @@ initAudio();
 initTabs();
 initSearch();
 initBridge();
+initSleep();
 
 renderPresets();
 renderHistory();

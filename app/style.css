@@ -449,6 +449,22 @@ select option { background: var(--field-bg); color: var(--field-text); }
 .status-item.credit { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; }
 .status-item.right { margin-left: auto; }
 .status-mini { margin-left: auto; font-size: 8px; padding: 5px 7px 4px; order: 9; } /* always the right-most status item */
+.status-sleep { font-size: 8px; padding: 5px 7px 4px; }
+
+/* right-click station menu */
+#stationMenu {
+  position: fixed; z-index: 300; min-width: 170px;
+  display: flex; flex-direction: column; padding: 4px;
+  background: var(--panel-2); border: 2px solid var(--ink);
+  box-shadow: 0 0 0 2px #000, 4px 4px 0 rgba(0, 0, 0, 0.5);
+}
+.menu-item {
+  font-family: 'VT323', monospace; font-size: 18px; text-align: left;
+  color: var(--field-text); background: none; border: 0;
+  padding: 5px 10px; cursor: pointer;
+}
+.menu-item:hover:not(:disabled) { background: var(--hover-bg); }
+.menu-item:disabled { color: var(--faint); cursor: default; }
 .led {
   width: 8px; height: 8px; background: var(--led-off); border: 1px solid #000;
 }

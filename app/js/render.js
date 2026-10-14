@@ -9,6 +9,65 @@ import { store, search, uuidOf, isFav, toggleFavorite, save, LS } from './state.
 
 const play = st => document.dispatchEvent(new CustomEvent('rr:play', { detail: st }));
 
+/* ---- right-click station menu (copy stream URL / open homepage) ---- */
+
+function openHomepage(url) {
+  const u = /^https?:\/\//i.test(url) ? url : 'https://' + url;
+  // Tauri: opener plugin; plain browser (tests/dev): window.open
+  const opener = window.__TAURI__ && window.__TAURI__.opener;
+  if (opener && opener.openUrl) opener.openUrl(u, undefined).catch(() => window.open(u, '_blank'));
+  else window.open(u, '_blank');
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    // insecure-context fallback
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+}
+
+function closeStationMenu() {
+  document.getElementById('stationMenu')?.remove();
+}
+
+function showStationMenu(e, st) {
+  e.preventDefault();
+  e.stopPropagation();
+  closeStationMenu();
+  const url = st.url_resolved || st.url || '';
+  const home = (st.homepage || '').trim();
+  const menu = document.createElement('div');
+  menu.id = 'stationMenu';
+  const item = (label, fn, disabled) => {
+    const b = document.createElement('button');
+    b.className = 'menu-item';
+    b.textContent = label;
+    if (disabled) { b.disabled = true; return b; }
+    b.addEventListener('click', () => { closeStationMenu(); fn(); });
+    return b;
+  };
+  menu.appendChild(item('COPY STREAM URL', () => copyText(url), !url));
+  menu.appendChild(item('OPEN HOMEPAGE', () => openHomepage(home), !home));
+  document.body.appendChild(menu);
+  menu.style.left = Math.max(4, Math.min(e.clientX, innerWidth - menu.offsetWidth - 6)) + 'px';
+  menu.style.top = Math.max(4, Math.min(e.clientY, innerHeight - menu.offsetHeight - 6)) + 'px';
+  // defer so this very event can't close it; any click / Escape dismisses
+  setTimeout(() => {
+    addEventListener('click', closeStationMenu, { once: true });
+    addEventListener('contextmenu', closeStationMenu, { once: true });
+    addEventListener('keydown', ev => { if (ev.key === 'Escape') closeStationMenu(); }, { once: true });
+  }, 0);
+}
+
+const withMenu = st => e => showStationMenu(e, st);
+
 /* ---- browse list ---- */
 
 function stationRow(st, i) {
@@ -59,6 +118,7 @@ function stationRow(st, i) {
 
   row.append(num, main, meta);
   row.addEventListener('click', () => play(st));
+  row.addEventListener('contextmenu', withMenu(st));
   return row;
 }
 
@@ -146,6 +206,7 @@ export function renderPresets() {
       }
       play(st);
     });
+    b.addEventListener('contextmenu', withMenu(st));
     el.presetGrid.appendChild(b);
   });
   for (let i = store.favorites.length; i < 8; i++) {

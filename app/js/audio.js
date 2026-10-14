@@ -214,4 +214,10 @@ export function initAudio() {
   setVolume(store.volume);
 }
 
-export { playStation, togglePlay, stopRadio, setVolume, syncTransport };
+function pausePlayback() {
+  if (!store.current) return;
+  store.wantPlay = false;
+  audio.pause();
+}
+
+export { playStation, togglePlay, stopRadio, pausePlayback, setVolume, syncTransport };
