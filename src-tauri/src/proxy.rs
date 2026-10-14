@@ -110,6 +110,9 @@ async fn stream_handler(
     };
 
     let status = upstream.status();
+    // fresh connection = fresh expectations: a station without metadata must
+    // not keep showing the previous station's song (polled by the frontend)
+    *st.last_title.lock().unwrap() = None;
     let ctype = upstream
         .headers()
         .get(header::CONTENT_TYPE)
