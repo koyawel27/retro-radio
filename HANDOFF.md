@@ -337,4 +337,5 @@ f2290a9 v1.3.0 features (proxy, visualizer, bitrate, tooltip)
 e6398b8 polling architecture after confirmed event loss
 5d7c87a mirrored visualizer v2 + stale-title fix        ← tag v1.3.0
 d6cb5ff sleep timer + right-click station actions       ← tag v1.4.0
+67b898a v1.5.0: feel + native + service batches         ← tag v1.5.0
 ```
