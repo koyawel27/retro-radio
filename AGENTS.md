@@ -149,6 +149,13 @@ sleep → {dom, audio}         scan → {api, state}  api → ∅   state → �
 - Opening external pages: `__TAURI__.opener.openUrl` (tauri-plugin-opener,
   permission `opener:default`), fallback `window.open` in plain browsers.
   The right-click station menu lives in `render.js`.
+- **Wide windows:** all bands live in `<div id="chassis">`; a single
+  `@media (min-width: 1000px)` block in style.css caps it at 920px, centers
+  it and paints the desk on `body`. Below 1000px (default 430px, mini 400px)
+  nothing changes. `<body>` carries `data-tauri-drag-region` so the exposed
+  desk is draggable — don't remove it when editing body attributes. The
+  Playwright suite runs at the default 1280×720 viewport, i.e. it exercises
+  wide mode; a resize spec pins the switch.
 
 ## Verify before you commit
 

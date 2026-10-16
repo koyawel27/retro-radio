@@ -430,3 +430,20 @@ test('LCD meta shows the station\u2019s local time for known countries', async (
   await page.locator('#list .row').first().click();
   await expect(page.locator('#lcdMeta')).toHaveText(/MP3 128K \u00B7 US \u00B7 \d\d:\d\d/);
 });
+
+test('wide window: chassis centers on the desk; narrow window fills it', async ({ page }) => {
+  await boot(page);                       // Playwright default viewport: 1280x720 (wide mode)
+  const wide = await page.evaluate(() => {
+    const c = document.getElementById('chassis').getBoundingClientRect();
+    return { vw: innerWidth, left: c.left, right: c.right, width: c.width };
+  });
+  expect(wide.width).toBeLessThanOrEqual(922);      // capped, not stretched
+  expect(wide.left).toBeGreaterThan(40);            // desk gutters left…
+  expect(wide.right).toBeLessThan(wide.vw - 40);    // …and right (centered)
+  // dropdowns capped too
+  const sel = await page.evaluate(() => document.getElementById('selCountry').getBoundingClientRect().width);
+  expect(sel).toBeLessThanOrEqual(242);
+  await page.setViewportSize({ width: 700, height: 800 });
+  await expect.poll(() => page.evaluate(() => document.getElementById('chassis').getBoundingClientRect().width))
+    .toBe(700);                                      // narrow: full width, no desk
+});
