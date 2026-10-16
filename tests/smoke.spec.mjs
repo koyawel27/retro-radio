@@ -72,6 +72,31 @@ const AUDIO_STUB = `
   };
 `;
 
+/* always-dead stream: play() rejects and fires 'error' every time (A4) */
+const DEAD_STUB = `
+  const proto = HTMLMediaElement.prototype;
+  proto.play = function () {
+    this.dispatchEvent(new Event('error'));
+    return Promise.reject(new Error('dead stream'));
+  };
+`;
+
+/* dead twice, then recovers — proves the retry path lands back on air */
+const FLAKY_STUB = `
+  const proto = HTMLMediaElement.prototype;
+  let fails = 2;
+  proto.play = function () {
+    if (fails > 0) {
+      fails--;
+      this.dispatchEvent(new Event('error'));
+      return Promise.reject(new Error('static'));
+    }
+    Object.defineProperty(this, 'paused', { value: false, configurable: true });
+    this.dispatchEvent(new Event('playing'));
+    return Promise.resolve();
+  };
+`;
+
 async function boot(page, opts) {
   await mockAPI(page, opts);
   await page.addInitScript(AUDIO_STUB);
@@ -82,11 +107,11 @@ async function boot(page, opts) {
 
 /* ---- tests ---- */
 
-test('boots, fetches the API and renders 30 rows with HITS counter', async ({ page }) => {
+test('boots, fetches the API and renders 30 rows with STATIONS counter', async ({ page }) => {
   await boot(page);
   await expect(page.locator('#list .row')).toHaveCount(30);
   await expect(page.locator('#list .row').first()).toContainText('TEST STATION 00');
-  await expect(page.locator('#hits')).toHaveText('HITS: 30+');
+  await expect(page.locator('#hits')).toHaveText('STATIONS: 30+');
   await expect(page.locator('#netStatus')).toHaveText('NET: ONLINE');
   await expect(page.locator('#selCountry')).toContainText(/testland/i);
 });
@@ -95,7 +120,7 @@ test('MORE appends the next page and hides itself on a partial page', async ({ p
   await boot(page, { searchPages: [PAGE_A, PAGE_B] });
   await page.locator('#btnMore').click();
   await expect(page.locator('#list .row')).toHaveCount(42);
-  await expect(page.locator('#hits')).toHaveText('HITS: 42');
+  await expect(page.locator('#hits')).toHaveText('STATIONS: 42');
   await expect(page.locator('#btnMore')).toBeHidden();
 });
 
@@ -120,16 +145,33 @@ test('heart adds a preset; removing it from PRESETS clears the count', async ({ 
 
 test('transport: row click → ON AIR → pause shows PAUSED → STOP → OFF', async ({ page }) => {
   await boot(page);
+  await expect(page.locator('#btnStop')).toBeDisabled();
   await page.locator('#list .row').first().click();
   await expect(page.locator('#lcdStatus')).toHaveText('ON AIR');
   await expect(page.locator('#btnPlay')).toHaveText('PAUSE');
   await expect(page.locator('#lcdText')).toHaveText(/TEST STATION 00/);
+  await expect(page.locator('#btnStop')).toBeEnabled();
   await page.locator('#btnPlay').click();
   await expect(page.locator('#lcdStatus')).toHaveText('PAUSED');
   await expect(page.locator('#btnPlay')).toHaveText('PLAY');
   await page.locator('#btnStop').click();
   await expect(page.locator('#lcdStatus')).toHaveText('OFF');
   await expect(page.locator('#lcdText')).toHaveText('NO STATION LOADED');
+  await expect(page.locator('#btnStop')).toBeDisabled();
+});
+
+test('playing row swaps its rank number for an animated EQ glyph', async ({ page }) => {
+  await boot(page);
+  const row = page.locator('#list .row').first();
+  await row.click();
+  await expect(page.locator('#lcdStatus')).toHaveText('ON AIR');
+  await expect(row).toHaveClass(/playing/);
+  await expect(row.locator('.row-eq')).toBeVisible();
+  await expect(row.locator('.row-num')).toBeHidden();
+  await page.locator('#btnPlay').click();       // pause: number comes back
+  await expect(page.locator('#lcdStatus')).toHaveText('PAUSED');
+  await expect(row.locator('.row-num')).toBeVisible();
+  await expect(row.locator('.row-eq')).toBeHidden();
 });
 
 test('played station lands in HISTORY and re-plays from there', async ({ page }) => {
@@ -168,6 +210,23 @@ test('visualizer canvas renders in full mode and hides in mini mode', async ({ p
   await expect(page.locator('#viz')).toBeHidden();
 });
 
+test('frameless shell: window controls only under Tauri; PIN toggles; CRT warm-up on play', async ({ page }) => {
+  await boot(page);
+  // plain browser: no window chrome to control → custom titlebar buttons hidden
+  await expect(page.locator('#winControls')).toBeHidden();
+  await expect(page.locator('#btnPin')).toBeVisible();
+  // PIN lamp toggles (no window manager in a browser — visual state only)
+  await page.locator('#btnPin').click();
+  await expect(page.locator('#btnPin')).toHaveClass(/pressed/);
+  await page.locator('#btnPin').click();
+  await expect(page.locator('#btnPin')).not.toHaveClass(/pressed/);
+  // LCD flickers on when playback starts, then settles
+  await page.locator('#list .row').first().click();
+  await expect(page.locator('#lcd')).toHaveClass(/warmup/);
+  await expect(page.locator('#lcdStatus')).toHaveText('ON AIR');
+  await expect(page.locator('#lcd')).not.toHaveClass(/warmup/, { timeout: 5000 });
+});
+
 test('right-click a station: copy URL and open homepage', async ({ page }) => {
   await page.addInitScript(() => {
     window.__opens = [];
@@ -196,9 +255,178 @@ test('sleep button cycles 15/30/60/off with an LCD countdown', async ({ page }) 
   await expect(page.locator('#clock')).toHaveText(/\d\d:\d\d:\d\d/, { timeout: 3000 });
 });
 
+test('sleep timer accepts a custom duration from the right-click panel', async ({ page }) => {
+  await boot(page);
+  // SLEEP sits in the right status cluster, immediately left of MINI
+  const order = await page.evaluate(() => {
+    const s = document.getElementById('btnSleep').getBoundingClientRect();
+    const m = document.getElementById('btnMini').getBoundingClientRect();
+    const c = document.querySelector('.statusbar .credit').getBoundingClientRect();
+    return { beforeMini: s.right <= m.left, afterCredit: c.right <= s.left };
+  });
+  expect(order.beforeMini).toBe(true);
+  expect(order.afterCredit).toBe(true);
+  // custom duration: 45 min, then steppers nudge by 5
+  await page.locator('#btnSleep').click({ button: 'right' });
+  await page.locator('#sleepPanel input').fill('40');
+  await page.locator('#sleepPanel .sleep-row button', { hasText: '+5' }).click();
+  await page.locator('#sleepPanel button', { hasText: 'SET' }).click();
+  await expect(page.locator('#clock')).toHaveText(/SLEEP (44|45):/, { timeout: 3000 });
+  // next click advances to the next preset above 45 → 60, then OFF
+  await page.locator('#btnSleep').click();
+  await expect(page.locator('#clock')).toHaveText(/SLEEP (59|60):/, { timeout: 3000 });
+  await page.locator('#btnSleep').click();
+  await expect(page.locator('#clock')).toHaveText(/\d\d:\d\d:\d\d/, { timeout: 3000 });
+});
+
 test('API total failure falls back to the emergency station list', async ({ page }) => {
   await boot(page, { fail: true });
   await expect(page.locator('#list .hint')).toContainText('DATABASE OFFLINE');
   await expect(page.locator('#list .row')).toHaveCount(10);
   await expect(page.locator('#netStatus')).toHaveText('NET: OFFLINE');
+});
+
+test('SCAN tunes a weighted-random station; R does the same', async ({ page }) => {
+  await boot(page);
+  await page.locator('#btnScan').click();
+  await expect(page.locator('#lcdText')).toContainText(/TEST STATION \d\d/, { timeout: 5000 });
+  await page.locator('#btnStop').click();
+  await expect(page.locator('#lcdStatus')).toHaveText('OFF');
+  await page.keyboard.press('r');
+  await expect(page.locator('#lcdText')).toContainText(/TEST STATION \d\d/, { timeout: 5000 });
+  await expect(page.locator('#lcdStatus')).toHaveText('ON AIR');
+});
+
+test('keyboard: M mutes, 1–8 tune presets', async ({ page }) => {
+  await boot(page);
+  await page.keyboard.press('m');
+  await expect(page.locator('#volPct')).toHaveText('---');
+  await page.keyboard.press('m');
+  await expect(page.locator('#volPct')).toHaveText('80');
+  await page.locator('#list .row').first().locator('.heart').click();
+  await page.keyboard.press('1');
+  await expect(page.locator('#lcdStatus')).toHaveText('ON AIR');
+  await expect(page.locator('#lcdText')).toContainText('TEST STATION 00');
+});
+
+test('relaunching resumes the last station in STANDBY until PLAY', async ({ page }) => {
+  await boot(page);
+  await page.locator('#list .row').first().click();
+  await expect(page.locator('#lcdStatus')).toHaveText('ON AIR');
+  await page.reload();
+  await expect(page.locator('#lcdText')).toContainText('TEST STATION 00');
+  await expect(page.locator('#lcdStatus')).toHaveText('STANDBY');
+  await expect(page.locator('#btnStop')).toBeEnabled();
+  await page.locator('#btnPlay').click();
+  await expect(page.locator('#lcdStatus')).toHaveText('ON AIR');
+  // an explicit stop forgets the station for the NEXT launch
+  await page.locator('#btnStop').click();
+  await page.reload();
+  await expect(page.locator('#lcdText')).toHaveText('NO STATION LOADED');
+  await expect(page.locator('#lcdStatus')).toHaveText('OFF');
+});
+
+test('dead stream retries with backoff and recovers', async ({ page }) => {
+  await boot(page);
+  await page.addInitScript(FLAKY_STUB);
+  await page.reload();
+  await expect(page.locator('#list .row').first()).toContainText('TEST STATION 00');
+  await page.locator('#list .row').first().click();
+  await expect(page.locator('#lcdStatus')).toHaveText(/RETRY [12]\/3/, { timeout: 3000 });
+  await expect(page.locator('#lcdStatus')).toHaveText('ON AIR', { timeout: 10000 });
+  await expect(page.locator('#lcdText')).toContainText('TEST STATION 00');
+});
+
+test('permanently dead stream gives up at NO SIGNAL', async ({ page }) => {
+  await boot(page);
+  await page.addInitScript(DEAD_STUB);
+  await page.reload();
+  await expect(page.locator('#list .row').first()).toContainText('TEST STATION 00');
+  await page.locator('#list .row').first().click();
+  await expect(page.locator('#lcdStatus')).toHaveText('NO SIGNAL', { timeout: 15000 });
+  await expect(page.locator('#btnPlay')).toHaveText('PLAY');
+});
+
+test('sleep timer fades the volume over its final minute', async ({ page }) => {
+  await boot(page);
+  await page.locator('#btnSleep').click({ button: 'right' });
+  await page.locator('#sleepPanel input').fill('1');
+  await page.locator('#sleepPanel .sleep-row button', { hasText: 'SET' }).click();
+  await expect(page.locator('#clock')).toHaveText(/SLEEP 00:(59|58)/);
+  await expect.poll(
+    () => page.evaluate(() => document.querySelector('audio').volume),
+    { timeout: 8000 },
+  ).toBeLessThan(0.8);
+  await page.locator('#btnSleep').click({ button: 'right' });
+  await page.locator('#sleepPanel .sleep-row button', { hasText: 'OFF' }).click();
+  await expect.poll(
+    () => page.evaluate(() => document.querySelector('audio').volume),
+  ).toBeCloseTo(0.8);
+  await expect(page.locator('#clock')).toHaveText(/\d\d:\d\d:\d\d/);
+});
+
+test('service panel: toggles persist, LOW BW caps queries, backup export/import', async ({ page }) => {
+  // capture clipboard writes (readText back needs a permission headless denies)
+  await page.addInitScript(() => {
+    window.__copies = [];
+    const orig = navigator.clipboard.writeText.bind(navigator.clipboard);
+    navigator.clipboard.writeText = t => { window.__copies.push(String(t)); return orig(t); };
+  });
+  await boot(page);
+  await page.locator('#btnService').click();
+  const panel = page.locator('#servicePanel');
+  await expect(panel).toBeVisible();
+  // SFX toggle persists
+  await panel.locator('.svc-toggle', { hasText: 'SFX' }).click();
+  expect(await page.evaluate(() => localStorage.getItem('rr.sfx'))).toBe('false');
+  // LOW BW caps the next search at 64 kbps
+  await panel.locator('.svc-toggle', { hasText: 'LOW BW' }).click();
+  expect(await page.evaluate(() => localStorage.getItem('rr.datasaver'))).toBe('true');
+  const reqP = page.waitForRequest(r => r.url().includes('name=jazz'));
+  await page.locator('#searchInput').fill('jazz');
+  expect((await reqP).url()).toContain('bitrateMax=64');
+  // backup export lands on the clipboard as JSON
+  await page.locator('#list .row').first().locator('.heart').click();
+  await panel.locator('button', { hasText: 'COPY BACKUP' }).click();
+  const backup = JSON.parse(await page.evaluate(() => window.__copies[0]));
+  expect(backup.app).toBe('radio-tron-3000');
+  expect(backup.favorites).toHaveLength(1);
+  // import restores favorites from a backup file
+  await page.locator('#list .row').first().locator('.heart').click();   // remove again
+  await page.locator('#servicePanel input[type=file]').setInputFiles({
+    name: 'backup.json', mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(backup)),
+  });
+  await expect(page.locator('#presetCount')).toHaveText('1');
+  // M3U export contains the favorite's stream URL
+  await panel.locator('button', { hasText: 'COPY M3U' }).click();
+  expect(await page.evaluate(() => window.__copies[window.__copies.length - 1])).toContain('https://stream.example/0.mp3');
+});
+
+test('boombox skin spins the cassette reels while playing', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('rr.theme', '"boombox"'));
+  await boot(page);
+  await expect(page.locator('.reels i').first()).toBeVisible();
+  await page.locator('#list .row').first().click();
+  await expect(page.locator('body')).toHaveClass(/playing/);
+  await page.locator('#btnPlay').click();
+  await expect(page.locator('body')).not.toHaveClass(/playing/);
+});
+
+test('Konami code unlocks the secret GAME KID skin', async ({ page }) => {
+  await boot(page);
+  await expect(page.locator('.skin')).toHaveCount(5);
+  for (const key of ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']) {
+    await page.keyboard.press(key);
+  }
+  await expect(page.locator('.skin')).toHaveCount(6);
+  await expect(page.locator('body[data-theme="gg"]')).toBeAttached();
+  expect(await page.evaluate(() => localStorage.getItem('rr.konami'))).toBe('true');
+});
+
+test('LCD meta shows the station\u2019s local time for known countries', async ({ page }) => {
+  const US = [{ ...station(0), countrycode: 'US', country: 'USA' }];
+  await boot(page, { searchPages: [US] });
+  await page.locator('#list .row').first().click();
+  await expect(page.locator('#lcdMeta')).toHaveText(/MP3 128K \u00B7 US \u00B7 \d\d:\d\d/);
 });

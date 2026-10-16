@@ -22,8 +22,16 @@ app/
     visualizer.js WebAudio spectrum bars on the LCD (theme-reactive, fail-safe)
     render.js     browse rows, presets, history, tabs (all user content via textContent)
     search.js     browse query building, latest-query-wins fetching, filter dropdowns
-    sleep.js      sleep timer: SLEEP button cycles 15/30/60, LCD clock shows countdown
-    themes.js     ALL 5 skin palettes as data; generates the CSS variables at boot
+    scan.js       SCAN roulette: weighted-random station honoring browse filters
+    sleep.js      sleep timer: SLEEP click cycles 15/30/60, right-click sets
+                  custom minutes; LCD countdown + final-minute volume fade
+    sfx.js        interface blips + tuning static (C4); own WebAudio graph,
+                  fails silent, gated on store.sfx + sleep lamp
+    service.js    SERVICE panel (B5): SFX/AUTO-PLAY/LOW BW toggles, session
+                  MB estimate, clipboard M3U/JSON backup + import, shortcuts
+    tz.js         countrycode → primary IANA zone (station local time, C7)
+    themes.js     ALL skin palettes as data; generates the CSS variables at
+                  boot; GAME KID (gg) locked behind the Konami code (C10)
     bridge.js     Tauri IPC only (tray events, mini mode); no-op in plain browser
 src-tauri/        Rust shell: tray, close-to-tray, mini geometry, single-instance,
                   stream proxy (src/proxy.rs: ICY metadata + CORS for WebAudio)
@@ -33,11 +41,12 @@ tests/            Playwright smoke test (npm run test) — run after ANY fronten
 Module dependency graph (keep it acyclic):
 
 ```
-main → {dom, audio, render, search, themes, bridge, proxy, sleep}
-audio → {dom, state, render, proxy, visualizer}   render → {dom, state}
-search → {dom, api, state, render}                themes → {dom, state}
+main → {dom, audio, render, search, themes, bridge, proxy, sleep, scan, sfx, service}
+audio → {dom, state, render, proxy, visualizer, tz}   render → {dom, state}
+search → {dom, api, state, render}                    themes → {dom, state}
+service → {dom, state, render}       sfx → {dom, state}       tz → ∅
 bridge → {dom, audio}        visualizer → {dom}   proxy → ∅
-sleep → {dom, audio}         api → ∅              state → ∅
+sleep → {dom, audio}         scan → {api, state}  api → ∅   state → ∅
 ```
 
 ## Hard invariants (breaking these caused past bugs)
@@ -74,17 +83,29 @@ sleep → {dom, audio}         api → ∅              state → ∅
    paging is the only serialized request (`search.loading`).
 
 7. **`body.mini` couples CSS and Rust.** `main.rs` shrinks the window to
-   400×205 and `style.css` (`body.mini …`) hides masthead/screen. The JS side
-   (`bridge.js`) applies the class from the `toggle_mini_mode` RETURN VALUE
-   (authoritative) and keeps the `mini-mode` event as an idempotent fallback —
-   don't rely on the event alone. Don't resize mini from CSS.
+   400×250 (the frameless mini keeps its compact titlebar strip: CSS hides
+   `logo-mark`, tagline and skins) and `style.css` (`body.mini …`) hides
+   screen/viz. The JS side (`bridge.js`) applies the class from the
+   `toggle_mini_mode` RETURN VALUE (authoritative) and keeps the `mini-mode`
+   event as an idempotent fallback — don't rely on the event alone. Don't
+   resize mini from CSS.
+   **Frameless window:** `decorations: false` — the masthead is the drag
+   region (`data-tauri-drag-region` + capability
+   `core:window:allow-start-dragging`). Window ops go through custom Rust
+   commands (`win_minimize` / `win_toggle_maximize` / `win_close` /
+   `win_set_always_on_top`); close goes through the normal close-requested
+   path so close-to-tray keeps working. `.win-controls` is gated on
+   `body.tauri` (set by bridge.js) — hidden in plain browsers/tests. The
+   animated tray EQ is a Rust thread keyed off the `TRAY_EQ` atomic, driven
+   by `set_tray_eq` (called from audio.js via proxy.js on every
+   syncTransport).
 
 8. **CSP** (`index.html` meta): `media-src *` and `connect-src *` are
    required (arbitrary station stream hosts + API mirrors). Station logos
    load from arbitrary hosts — `img-src` must keep `https:`. Inline styles
    are allowed (`'unsafe-inline'`) because skin swatches use them.
 
-9. **HITS counter** has one owner: `render.js updateHits()` (reads whether
+9. **STATIONS counter** has one owner: `render.js updateHits()` (reads whether
    MORE is hidden to decide the `+` suffix). Don't set `el.hits` elsewhere.
 
 10. **Streams go through the local proxy under Tauri.** `audio.js` plays
@@ -117,7 +138,12 @@ sleep → {dom, audio}         api → ∅              state → ∅
 - Font sizes: 'Press Start 2P' is display-only; never below 8 px (body text
   uses VT323 ≥ 15 px). The status bar sits at the 8 px floor on purpose.
 - Persisted keys live in `state.js LS` — `rr.favorites`, `rr.history`,
-  `rr.volume`, `rr.theme`. Never write ad-hoc localStorage keys.
+  `rr.volume`, `rr.theme`, `rr.last` (resume-on-launch station, cleared by an
+  explicit STOP), `rr.sfx`, `rr.autoplay`, `rr.datasaver`, `rr.konami`.
+  Never write ad-hoc localStorage keys.
+- Volume is two-layered: `store.volume` (0–100, the slider's truth) times
+  `audio.js`'s fade factor (sleep-timer fade-out). Never set `audio.volume`
+  directly outside audio.js; sleep.js goes through `setVolumeFade()`.
 - New browser APIs must be guarded (`'mediaSession' in navigator`) — the
   same code runs in a plain browser for tests.
 - Opening external pages: `__TAURI__.opener.openUrl` (tauri-plugin-opener,

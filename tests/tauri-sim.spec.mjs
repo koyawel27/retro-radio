@@ -65,6 +65,8 @@ const STUB = port => `
         if (cmd === 'get_playpause_count') return Promise.resolve(0);
         if (cmd === 'toggle_mini_mode') return Promise.resolve(false);
         if (cmd === 'set_tray_tooltip') return Promise.resolve(null);
+        if (cmd === 'set_tray_eq') return Promise.resolve(null);
+        if (cmd.startsWith('win_')) return Promise.resolve(null);
         return Promise.reject(new Error('unknown cmd ' + cmd));
       },
     },
@@ -91,6 +93,11 @@ test('plays through the proxy, draws real bars, shows the polled song title', as
 
   await page.locator('#list .row').first().click();
   await expect(page.locator('#lcdStatus')).toHaveText('ON AIR');
+
+  // frameless shell is live: custom titlebar visible, tray EQ told we're on air
+  await expect(page.locator('#winControls')).toBeVisible();
+  const eq = await page.evaluate(() => window.__invokes.filter(i => i.cmd === 'set_tray_eq').pop());
+  expect(eq.args.on).toBe(true);
 
   // stream flows through the local proxy with CORS enabled for WebAudio
   const src = await page.evaluate(() => document.querySelector('audio') && document.querySelector('audio').src);

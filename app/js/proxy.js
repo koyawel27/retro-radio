@@ -29,6 +29,12 @@ export function setTrayTooltip(text) {
   TAURI.core.invoke('set_tray_tooltip', { text }).catch(() => {});
 }
 
+/* true while on air — Rust animates the tray icon as a tiny equalizer */
+export function setTrayEq(on) {
+  if (!TAURI) return;
+  TAURI.core.invoke('set_tray_eq', { on }).catch(() => {});
+}
+
 export function listenMeta(handler) {
   if (!TAURI) return;
   TAURI.event.listen('stream-meta', e => handler(e.payload));

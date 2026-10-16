@@ -5,7 +5,7 @@
 
 import { $, el, setNet } from './dom.js';
 import { api, EMERGENCY } from './api.js';
-import { search } from './state.js';
+import { search, store } from './state.js';
 import { renderList } from './render.js';
 
 // search.bitrate lives in state.js's `search` object alongside the rest
@@ -23,6 +23,7 @@ export function buildQuery(offset) {
   if (search.country) p.set('countrycode', search.country);
   if (search.tag) p.set('tag', search.tag);
   if (search.bitrate) p.set('bitrateMin', search.bitrate);
+  if (store.datasaver) p.set('bitrateMax', '64');   // LOW BW (D7)
   if (search.sort === 'clickcount') { p.set('order', 'clickcount'); p.set('reverse', 'true'); }
   else if (search.sort === 'votes') { p.set('order', 'votes'); p.set('reverse', 'true'); }
   else if (search.sort === 'name_asc') { p.set('order', 'name'); p.set('reverse', 'false'); }

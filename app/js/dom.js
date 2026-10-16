@@ -6,6 +6,7 @@
 export const $ = id => document.getElementById(id);
 
 export const el = {
+  lcd: $('lcd'),
   lcdTitle: $('lcdTitle'), lcdText: $('lcdText'), lcdStatus: $('lcdStatus'),
   lcdMeta: $('lcdMeta'), clock: $('clock'), viz: $('viz'),
   btnPlay: $('btnPlay'), btnStop: $('btnStop'), btnMute: $('btnMute'),

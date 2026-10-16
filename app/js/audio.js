@@ -1,18 +1,26 @@
 /* audio.js — the one <audio> element, transport state machine and LCD status.
    CONTRACT: only this module touches audio.src / audio.play / audio.volume.
-   Statuses: st-off / st-buf / st-on / st-err / st-pause (CSS classes on #lcdStatus).
+   Statuses: st-off / st-buf / st-on / st-err / st-pause (CSS classes on #lcdStatus);
+   STANDBY (st-pause) = a resumed station loaded but not yet playing.
    Render modules request playback via the DOM event 'rr:play' (see AGENTS.md). */
 
 import { el } from './dom.js';
-import { store, search, addHistory, save, LS } from './state.js';
+import { store, search, addHistory, save, load, LS, mini } from './state.js';
 import { refreshActiveRows, renderHistory } from './render.js';
-import { proxiedUrl, setTrayTooltip, listenMeta, getLastTitle } from './proxy.js';
+import { proxiedUrl, setTrayTooltip, setTrayEq, listenMeta, getLastTitle } from './proxy.js';
+import { stationLocalTime } from './tz.js';
 import { initVisualizer } from './visualizer.js';
 
 const audio = new Audio();
 audio.preload = 'none';
 audio.volume = store.volume / 100;
 let bufTimer = null;
+
+/* dead-stream recovery: brief pixel static, then auto-retry with backoff;
+   after the last attempt the transport gives up (PLAY retries from scratch) */
+const RETRY_DELAYS = [1000, 2000, 4000];
+let retries = 0;
+let retryTimer = null;
 
 /* now-playing: song title arrives via 'rr:meta' (proxy.js); the LCD marquee
    alternates between the station name and the song while playing */
@@ -29,6 +37,36 @@ function marqueeText() {
 function setStatus(kind, text) {
   el.lcdStatus.className = 'st-' + kind;
   el.lcdStatus.textContent = text;
+}
+
+function metaText(st) {
+  return (st.codec ? st.codec.toUpperCase() : 'RADIO') +
+    (st.bitrate ? ' ' + st.bitrate + 'K' : '') +
+    (st.countrycode ? ' \u00B7 ' + st.countrycode : '');
+}
+
+/* LCD meta = codec/bitrate/country + the station's local time (C7) */
+function updateMeta() {
+  if (!store.current) return;
+  const t = stationLocalTime(store.current.countrycode);
+  el.lcdMeta.textContent = metaText(store.current) + (t ? ' \u00B7 ' + t : '');
+}
+
+/* brief pixel-static burst on the LCD (stream died / retuning) */
+function lcdStatic(ms = 700) {
+  el.lcd.classList.add('static');
+  setTimeout(() => el.lcd.classList.remove('static'), ms);
+}
+
+/* CRT warm-up: a short brightness flicker when the tube comes on */
+function lcdWarmup() {
+  el.lcd.classList.add('warmup');
+  setTimeout(() => el.lcd.classList.remove('warmup'), 750);
+}
+
+function clearRetry() {
+  clearTimeout(retryTimer);
+  retryTimer = null;
 }
 
 function setMarquee(text) {
@@ -48,18 +86,10 @@ function setMarquee(text) {
 
 /* ---- transport ---- */
 
-function playStation(st) {
-  if (!st || !st.url_resolved) return;
-  store.current = st;
-  store.wantPlay = true;
-  songTitle = null;
-  showSong = false;
-  setMarquee(marqueeText());
-  el.lcdMeta.textContent =
-    (st.codec ? st.codec.toUpperCase() : 'RADIO') +
-    (st.bitrate ? ' ' + st.bitrate + 'K' : '') +
-    (st.countrycode ? ' \u00B7 ' + st.countrycode : '');
-  setStatus('buf', 'TUNING...');
+/* the raw tuning step (src + play + buffer watchdog), shared by playStation
+   and the retry path; callers own the status text around it */
+function tune(st) {
+  clearRetry();
   // under Tauri the stream flows through the local proxy (CORS + ICY
   // metadata + WebAudio); elsewhere directly to the station host
   const proxied = proxiedUrl(st.url_resolved);
@@ -70,18 +100,53 @@ function playStation(st) {
     audio.removeAttribute('crossorigin');
     audio.src = st.url_resolved;
   }
-  audio.play().catch(() => {
-    if (store.wantPlay) setStatus('err', 'NO SIGNAL');
-  });
+  audio.play().catch(() => handleStreamDeath());
   clearTimeout(bufTimer);
   bufTimer = setTimeout(() => {
-    if (store.wantPlay && audio.paused) setStatus('err', 'NO SIGNAL');
+    if (store.wantPlay && audio.paused) handleStreamDeath();
   }, 15000);
+}
+
+function playStation(st) {
+  if (!st || !st.url_resolved) return;
+  store.current = st;
+  store.wantPlay = true;
+  retries = 0;
+  songTitle = null;
+  showSong = false;
+  setMarquee(marqueeText());
+  updateMeta();
+  setStatus('buf', 'TUNING...');
+  tune(st);
   pushMediaSession();
   setTrayTooltip(st.name);
   addHistory(st);
+  save(LS.last, mini(st));       // remembered for the next launch (D8)
   renderHistory();
   refreshActiveRows();
+  syncTransport();
+}
+
+/* a stream died mid-tune: static burst, retry with backoff, then give up */
+function handleStreamDeath() {
+  if (!store.current || !store.wantPlay || retryTimer) { syncTransport(); return; }
+  clearTimeout(bufTimer);
+  if (retries < RETRY_DELAYS.length) {
+    retries++;
+    lcdStatic();
+    setStatus('err', 'SIGNAL LOST \u2014 RETRY ' + retries + '/' + RETRY_DELAYS.length);
+    retryTimer = setTimeout(() => {
+      retryTimer = null;
+      if (store.wantPlay && store.current) {
+        setStatus('buf', 'TUNING...');
+        tune(store.current);
+      }
+    }, RETRY_DELAYS[retries - 1]);
+  } else {
+    retries = 0;
+    store.wantPlay = false;      // give up; PLAY retries the station from scratch
+    setStatus('err', 'NO SIGNAL');
+  }
   syncTransport();
 }
 
@@ -93,6 +158,7 @@ function pushMediaSession() {
       title: songTitle || store.current.name,
       artist: store.current.name,
       album: 'RADIO-TRON 3000',
+      artwork: store.current.favicon ? [{ src: store.current.favicon, sizes: 'any' }] : [],
     });
   } catch { /* ignore */ }
 }
@@ -105,9 +171,10 @@ function togglePlay() {
   }
   if (audio.paused) {
     if (!audio.src) { playStation(store.current); return; }
+    retries = 0;
     store.wantPlay = true;
     setStatus('buf', 'TUNING...');
-    audio.play().catch(() => setStatus('err', 'NO SIGNAL'));
+    audio.play().catch(() => handleStreamDeath());
   } else {
     store.wantPlay = false;
     audio.pause();
@@ -119,10 +186,13 @@ function stopRadio() {
   store.current = null;
   songTitle = null;
   showSong = false;
+  retries = 0;
+  clearRetry();
   clearTimeout(bufTimer);
   audio.pause();
   audio.removeAttribute('src');
   audio.load();
+  save(LS.last, null);           // an explicit stop forgets the resume station
   setStatus('off', 'OFF');
   el.lcdMeta.textContent = '';
   setMarquee(marqueeText());
@@ -133,13 +203,24 @@ function stopRadio() {
 
 function syncTransport() {
   const playing = !!store.current && !audio.paused && store.wantPlay;
+  store.playing = playing;
+  document.body.classList.toggle('playing', playing);   // cassette reels (C2)
   el.btnPlay.textContent = playing ? 'PAUSE' : 'PLAY';
   el.btnPlay.classList.toggle('playing', playing);
+  el.btnStop.disabled = !store.current;
+  setTrayEq(playing);
+  refreshActiveRows();
 }
 
 audio.addEventListener('playing', () => {
   clearTimeout(bufTimer);
-  if (store.wantPlay) { setStatus('on', 'ON AIR'); syncTransport(); }
+  clearRetry();
+  retries = 0;
+  if (store.wantPlay) {
+    if (!store.playing) lcdWarmup();   // CRT power-on flicker (cold start only)
+    setStatus('on', 'ON AIR');
+    syncTransport();
+  }
 });
 audio.addEventListener('waiting', () => { if (store.wantPlay) setStatus('buf', 'TUNING...'); });
 audio.addEventListener('stalled', () => { if (store.wantPlay) setStatus('buf', 'TUNING...'); });
@@ -149,18 +230,22 @@ audio.addEventListener('pause', () => {
   if (store.current && !audio.ended) setStatus('pause', 'PAUSED');
   syncTransport();
 });
-audio.addEventListener('error', () => {
-  if (!store.current) return;
-  clearTimeout(bufTimer);
-  if (store.wantPlay) setStatus('err', 'NO SIGNAL');
-  syncTransport();
-});
+audio.addEventListener('error', handleStreamDeath);
 
 /* ---- volume ---- */
 
+/* sleep-timer fade: scales the audible volume without touching store.volume
+   (the slider keeps the user's chosen level; the fade is multiplicative) */
+let fadeFactor = 1;
+
+function setVolumeFade(f) {
+  fadeFactor = Math.min(1, Math.max(0, Number(f) || 0));
+  audio.volume = (store.volume / 100) * fadeFactor;
+}
+
 function setVolume(v, keepMute) {
   store.volume = Math.min(100, Math.max(0, Math.round(v)));
-  audio.volume = store.volume / 100;
+  audio.volume = (store.volume / 100) * fadeFactor;
   if (!keepMute) audio.muted = false;          // nudging volume cancels mute
   el.btnMute.classList.toggle('pressed', audio.muted);
   el.vol.value = store.volume;
@@ -204,6 +289,18 @@ export function initAudio() {
     showSong = !showSong;
     setMarquee(marqueeText());
   }, 8000);
+  // station's local time drifts — refresh the readout every 30 s (C7)
+  setInterval(updateMeta, 30000);
+  // session data estimate: bitrate × seconds on air (D7, display only)
+  setInterval(() => {
+    if (store.playing && store.current && store.current.bitrate) {
+      store.estBytes += (Number(store.current.bitrate) || 0) * 1000 / 8 * 5;
+    }
+  }, 5000);
+  // network came back mid-session: retry a station that hit NO SIGNAL (D12)
+  addEventListener('online', () => {
+    if (store.current && el.lcdStatus.classList.contains('st-err')) playStation(store.current);
+  });
   // hardware media keys / Windows SMTC transport
   if ('mediaSession' in navigator) {
     try { navigator.mediaSession.setActionHandler('play', togglePlay); } catch { /* unsupported key */ }
@@ -211,7 +308,21 @@ export function initAudio() {
     try { navigator.mediaSession.setActionHandler('stop', stopRadio); } catch { /* unsupported key */ }
   }
   initVisualizer(audio);
+  // resume the last session: station loaded and shown on the LCD, paused
+  // (STANDBY) until PLAY — or straight on air when AUTO-PLAY is set (B5)
+  const last = load(LS.last, null);
+  if (last && last.url_resolved) {
+    store.current = last;
+    if (store.autoplay) {
+      playStation(last);
+    } else {
+      updateMeta();
+      setMarquee(marqueeText());
+      setStatus('pause', 'STANDBY');
+    }
+  }
   setVolume(store.volume);
+  syncTransport();
 }
 
 function pausePlayback() {
@@ -220,4 +331,4 @@ function pausePlayback() {
   audio.pause();
 }
 
-export { playStation, togglePlay, stopRadio, pausePlayback, setVolume, syncTransport };
+export { playStation, togglePlay, stopRadio, pausePlayback, setVolume, setVolumeFade, toggleMute, syncTransport };

@@ -3,7 +3,7 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: '.',
-  timeout: 20000,
+  timeout: 45000,   // first test pays browser/server cold start (~18s observed)
   workers: 1,
   reporter: [['list']],
   webServer: {

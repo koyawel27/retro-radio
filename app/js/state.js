@@ -8,6 +8,11 @@ export const LS = {
   hist: 'rr.history',
   vol: 'rr.volume',
   theme: 'rr.theme',
+  last: 'rr.last',
+  sfx: 'rr.sfx',
+  autoplay: 'rr.autoplay',
+  datasaver: 'rr.datasaver',
+  konami: 'rr.konami',
 };
 
 export const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -20,6 +25,13 @@ export const store = {
   volume: Math.min(100, Math.max(0, Number(load(LS.vol, 80)) || 80)),
   current: null,                 // station currently loaded
   wantPlay: false,               // user intent (survives buffering gaps)
+  playing: false,                // mirror of the transport (rows read it for the EQ glyph)
+  /* settings (service panel, B5) */
+  sfx: load(LS.sfx, true) !== false,
+  autoplay: load(LS.autoplay, false) === true,
+  datasaver: load(LS.datasaver, false) === true,
+  konami: load(LS.konami, false) === true,
+  estBytes: 0,                   // session data estimate (D7, not persisted)
 };
 
 /* browse tab query state */
@@ -50,6 +62,7 @@ export const mini = st => ({
   codec: st.codec,
   bitrate: st.bitrate,
   homepage: st.homepage || '',
+  favicon: st.favicon || '',
   url_resolved: st.url_resolved || st.url,
 });
 

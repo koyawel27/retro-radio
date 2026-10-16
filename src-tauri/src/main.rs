@@ -5,6 +5,7 @@ mod proxy;
 
 use std::sync::atomic::{AtomicBool, AtomicU16, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 use tauri::{
     menu::{CheckMenuItem, Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
@@ -14,6 +15,8 @@ use tauri::{
 static MINI_MODE: AtomicBool = AtomicBool::new(false);
 // tray Play/Pause requests, consumed by the frontend poll (events are lossy)
 static PLAYPAUSE_REQS: AtomicU64 = AtomicU64::new(0);
+// while true, the tray thread animates the icon as a tiny equalizer
+static TRAY_EQ: AtomicBool = AtomicBool::new(false);
 
 /// Geometry saved when the window shrinks to mini size, so RESTORE can put
 /// it back exactly where it was (including maximized state).
@@ -63,7 +66,8 @@ fn apply_mini(app: &tauri::AppHandle, on: bool) {
             }
             let _ = w.set_resizable(false);
             let _ = w.set_maximizable(false); // a maximized mini window is a broken state
-            let _ = w.set_size(tauri::LogicalSize::new(400.0, 205.0));
+            // 400x250: the frameless mini keeps its compact titlebar strip
+            let _ = w.set_size(tauri::LogicalSize::new(400.0, 250.0));
         } else {
             let _ = w.set_resizable(true);
             let _ = w.set_maximizable(true);
@@ -127,6 +131,86 @@ fn set_tray_tooltip(app: tauri::AppHandle, text: String) {
     if let Some(tray) = app.tray_by_id("main") {
         let _ = tray.set_tooltip(Some(text.as_str()));
     }
+}
+
+/* ---- frameless-window controls (invoked by the custom pixel titlebar) ---- */
+
+#[tauri::command]
+fn win_minimize(app: tauri::AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.minimize();
+    }
+}
+
+#[tauri::command]
+fn win_toggle_maximize(app: tauri::AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        if w.is_maximized().unwrap_or(false) {
+            let _ = w.unmaximize();
+        } else {
+            let _ = w.maximize();
+        }
+    }
+}
+
+/// goes through the normal close path, so close-to-tray still applies
+#[tauri::command]
+fn win_close(app: tauri::AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.close();
+    }
+}
+
+#[tauri::command]
+fn win_set_always_on_top(app: tauri::AppHandle, on: bool) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.set_always_on_top(on);
+    }
+}
+
+#[tauri::command]
+fn set_tray_eq(app: tauri::AppHandle, on: bool) {
+    TRAY_EQ.store(on, Ordering::Relaxed);
+    if !on {
+        if let Some(tray) = app.tray_by_id("main") {
+            let _ = tray.set_icon(app.default_window_icon().cloned());
+        }
+    }
+}
+
+/* ---- animated tray equalizer: 4 procedural 32x32 pixel frames ---- */
+
+fn eq_frame(i: usize) -> tauri::image::Image<'static> {
+    const W: usize = 32;
+    const H: usize = 32;
+    let mut px = vec![0u8; W * H * 4];
+    let mut put = |x: usize, y: usize, c: [u8; 4]| {
+        let o = (y * W + x) * 4;
+        px[o] = c[0];
+        px[o + 1] = c[1];
+        px[o + 2] = c[2];
+        px[o + 3] = c[3];
+    };
+    for y in 0..H {
+        for x in 0..W {
+            let border = x == 0 || y == 0 || x == W - 1 || y == H - 1;
+            put(x, y, if border { [16, 28, 14, 255] } else { [11, 13, 9, 255] });
+        }
+    }
+    const HEIGHTS: [[usize; 4]; 4] = [
+        [10, 18, 26, 14],
+        [18, 26, 14, 22],
+        [26, 14, 22, 10],
+        [14, 22, 10, 18],
+    ];
+    for (b, bar) in HEIGHTS[i].iter().enumerate() {
+        for dx in 0..4usize {
+            for dy in 0..*bar {
+                put(4 + b * 7 + dx, 27 - dy, [61, 255, 110, 255]);
+            }
+        }
+    }
+    tauri::image::Image::new_owned(px, W as u32, H as u32)
 }
 
 fn main() {
@@ -195,6 +279,22 @@ fn main() {
             if MINI_MODE.load(Ordering::Relaxed) {
                 apply_mini(app.handle(), true);
             }
+
+            // tray equalizer: swaps procedurally-drawn frames while on air
+            let eq_app = app.handle().clone();
+            std::thread::spawn(move || {
+                let mut frame = 0usize;
+                loop {
+                    std::thread::sleep(Duration::from_millis(400));
+                    if !TRAY_EQ.load(Ordering::Relaxed) {
+                        continue;
+                    }
+                    if let Some(tray) = eq_app.tray_by_id("main") {
+                        let _ = tray.set_icon(Some(eq_frame(frame)));
+                    }
+                    frame = (frame + 1) % 4;
+                }
+            });
             Ok(())
         })
         .on_window_event(|window, event| {
@@ -222,7 +322,12 @@ fn main() {
             get_proxy_port,
             get_last_title,
             get_playpause_count,
-            set_tray_tooltip
+            set_tray_tooltip,
+            set_tray_eq,
+            win_minimize,
+            win_toggle_maximize,
+            win_close,
+            win_set_always_on_top
         ])
         .run(tauri::generate_context!())
         .expect("error while running RADIO-TRON 3000");

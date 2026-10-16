@@ -198,6 +198,36 @@ body {
   box-shadow: inset 1px 1px 0 rgba(255,255,255,.4), 0 0 8px var(--glow);
 }
 
+/* frameless-window controls (custom titlebar). Hidden in a plain browser —
+   only the real shell has window chrome to control. */
+.win-controls { display: none; align-items: center; gap: 4px; }
+body.tauri .win-controls { display: flex; }
+.win-btn {
+  width: 22px; height: 18px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--plastic); color: var(--btn-text);
+  border: 0; border-radius: 4px; cursor: pointer;
+  box-shadow: inset -2px -2px 0 var(--plastic-lo), inset 2px 2px 0 var(--plastic-hi),
+              0 0 0 2px #000;
+}
+.win-btn:hover:not(:disabled) { background: var(--hover-bg); }
+.win-btn:active:not(:disabled) {
+  box-shadow: inset 2px 2px 0 var(--plastic-lo), inset -2px -2px 0 var(--plastic-hi),
+              0 0 0 2px #000;
+}
+.win-btn.close:hover:not(:disabled) { background: var(--primary-bg); color: var(--primary-text); }
+.win-btn:disabled { color: var(--faint); background: var(--panel-2); }
+.win-btn i { display: block; pointer-events: none; }
+.g-min { width: 8px; height: 2px; background: currentColor; margin-top: 5px; }
+.g-max { width: 8px; height: 8px; border: 2px solid currentColor; }
+.g-x { width: 10px; height: 10px; position: relative; }
+.g-x::before, .g-x::after {
+  content: ''; position: absolute; left: 4px; top: 0;
+  width: 2px; height: 10px; background: currentColor;
+}
+.g-x::before { transform: rotate(45deg); }
+.g-x::after { transform: rotate(-45deg); }
+
 /* ---------- LCD ---------- */
 
 .lcd {
@@ -210,6 +240,36 @@ body {
   background:
     linear-gradient(115deg, rgba(255,255,255,0.055) 0%, rgba(255,255,255,0.0) 30%),
     repeating-linear-gradient(0deg, rgba(0,0,0,0) 0 3px, rgba(0,0,0,0.24) 3px 6px);
+}
+/* pixel-static burst while a dead stream is being retried */
+.lcd.static::after {
+  content: ''; position: absolute; inset: -4px; z-index: 4; pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.10) 0 2px, rgba(0, 0, 0, 0.12) 2px 5px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0 3px, rgba(0, 0, 0, 0) 3px 7px);
+  animation: static-jitter 0.12s steps(2, end) infinite;
+}
+@keyframes static-jitter {
+  0% { transform: translate(0, 0); }
+  50% { transform: translate(-2px, 1px); }
+  100% { transform: translate(2px, -1px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lcd.static::after { animation: none; }
+}
+/* CRT warm-up: the tube flickers on when playback starts */
+.lcd.warmup { animation: crt-warm 0.7s steps(7, end) 1; }
+@keyframes crt-warm {
+  0% { filter: brightness(0); }
+  15% { filter: brightness(2.2); }
+  30% { filter: brightness(0.25); }
+  45% { filter: brightness(1.6); }
+  65% { filter: brightness(0.7); }
+  85% { filter: brightness(1.2); }
+  100% { filter: brightness(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lcd.warmup { animation: none; }
 }
 .lcd-title-wrap { overflow: hidden; }
 .lcd-title {
@@ -245,6 +305,19 @@ body {
   display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 10px;
   padding: 12px 14px; flex: 0 0 auto;
 }
+/* cassette reels (C2): BOOMBOX skin only; spin while body.playing */
+.reels { display: none; gap: 10px; margin-left: auto; padding-right: 4px; }
+body[data-theme="boombox"] .reels { display: flex; }
+.reels i {
+  width: 20px; height: 20px; border-radius: 50%; box-sizing: border-box;
+  border: 3px dashed var(--red);
+  box-shadow: 0 0 0 2px #000;
+}
+body.playing .reels i { animation: reel-spin 1.4s steps(8) infinite; }
+@keyframes reel-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  body.playing .reels i { animation: none; }
+}
 .btn {
   font-family: 'Press Start 2P', monospace;
   font-size: 10px; color: var(--btn-text); letter-spacing: 1px;
@@ -258,6 +331,12 @@ body {
   box-shadow: inset 3px 3px 0 var(--plastic-lo), inset -3px -3px 0 var(--plastic-hi),
               0 0 0 3px #000;
 }
+.btn:disabled {
+  color: var(--faint); cursor: default; background: var(--panel-2);
+  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.35), inset 2px 2px 0 rgba(255, 255, 255, 0.05),
+              0 0 0 3px #000;
+}
+.btn:disabled:active { transform: none; }
 .btn-primary { background: var(--primary-bg); color: var(--primary-text); }
 .btn-tiny { font-size: 8px; padding: 9px 10px 8px; border-radius: 5px; }
 #btnPlay.playing { background: var(--playing-bg); color: var(--playing-text); }
@@ -267,6 +346,12 @@ body {
   font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--accent);
   min-width: 30px; text-align: right;
 }
+.vol-slider { position: relative; flex: 0 0 auto; }
+.vol-ticks {
+  position: absolute; left: 2px; right: 2px; top: 100%; height: 4px; margin-top: -1px;
+  display: flex; justify-content: space-between; pointer-events: none;
+}
+.vol-ticks i { width: 2px; height: 4px; background: var(--faint); }
 input[type="range"] {
   -webkit-appearance: none; appearance: none;
   width: 120px; height: 12px; flex: 0 0 auto;
@@ -275,11 +360,11 @@ input[type="range"] {
 }
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none; appearance: none;
-  width: 18px; height: 24px; background: var(--accent); cursor: pointer;
+  width: 20px; height: 26px; background: var(--accent); cursor: pointer;
   box-shadow: inset -2px -2px 0 rgba(0,0,0,.45), inset 2px 2px 0 rgba(255,255,255,.35), 0 0 0 2px #000;
 }
 input[type="range"]::-moz-range-thumb {
-  width: 18px; height: 24px; background: var(--accent); border: 2px solid #000; cursor: pointer;
+  width: 20px; height: 26px; background: var(--accent); border: 2px solid #000; cursor: pointer;
 }
 
 /* ---------- tabs ---------- */
@@ -293,7 +378,11 @@ input[type="range"]::-moz-range-thumb {
   box-shadow: inset -2px -2px 0 rgba(0,0,0,.5), inset 2px 2px 0 rgba(255,255,255,.08), 0 0 0 2px #000;
 }
 .tab.active { background: var(--accent); color: var(--accent-contrast); }
-.tab-count { color: inherit; opacity: .75; margin-left: 4px; }
+.tab-count {
+  color: inherit; margin-left: 4px;
+  background: var(--field-bg); padding: 2px 4px 1px; border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--field-edge);
+}
 
 /* ---------- main screen ---------- */
 
@@ -361,6 +450,28 @@ select option { background: var(--field-bg); color: var(--field-text); }
   color: var(--faint); width: 22px; flex: 0 0 auto; text-align: right;
 }
 .row.active .row-num { color: var(--active-bar); }
+/* animated EQ glyph replaces the rank number while the row plays */
+.row-eq {
+  display: none; width: 22px; height: 14px; flex: 0 0 auto;
+  align-items: flex-end; justify-content: flex-end; gap: 2px;
+}
+.row.playing .row-num { display: none; }
+.row.playing .row-eq { display: flex; }
+.row-eq i {
+  width: 4px; background: var(--active-bar);
+  box-shadow: 0 0 5px var(--lcd-glow);
+  animation: eq-bounce 0.9s steps(3, end) infinite;
+}
+.row-eq i:nth-child(1) { height: 60%; }
+.row-eq i:nth-child(2) { height: 100%; animation-delay: 0.3s; }
+.row-eq i:nth-child(3) { height: 40%; animation-delay: 0.6s; }
+@keyframes eq-bounce {
+  0% { height: 25%; } 33% { height: 100%; } 66% { height: 50%; } 100% { height: 25%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .row-eq i { animation: none; }
+  .row-eq i:nth-child(2) { height: 70%; }
+}
 /* keyboard selection cursor (ArrowUp/ArrowDown on the Browse tab) */
 .row.selected { box-shadow: inset 0 0 0 2px var(--accent); }
 .row-main { flex: 1 1 auto; min-width: 0; }
@@ -370,6 +481,8 @@ select option { background: var(--field-bg); color: var(--field-text); }
 }
 .row-logo img {
   width: 20px; height: 20px; object-fit: contain; image-rendering: pixelated;
+  box-sizing: border-box; border: 2px solid var(--ink);
+  filter: saturate(0.7); background: var(--field-bg);
 }
 .row-name {
   font-size: 21px; color: var(--text-strong); line-height: 1.05;
@@ -381,11 +494,12 @@ select option { background: var(--field-bg); color: var(--field-text); }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .row-meta { display: flex; align-items: center; gap: 7px; flex: 0 0 auto; }
+/* bitrate badges stay quiet — the row accent is reserved for "alive" things */
 .badge {
-  font-family: 'Press Start 2P', monospace; font-size: 7px;
-  color: var(--accent); background: var(--field-bg);
-  padding: 4px 5px 3px; box-shadow: 0 0 0 1px var(--field-edge);
+  font-family: 'VT323', monospace; font-size: 15px; line-height: 1;
+  color: var(--text-dim);
 }
+.row.active .badge { color: var(--active-bar); }
 .heart {
   font-size: 21px; line-height: 1; width: 24px; text-align: center;
   color: var(--faint);
@@ -448,8 +562,11 @@ select option { background: var(--field-bg); color: var(--field-text); }
 .status-item { display: flex; align-items: center; gap: 5px; white-space: nowrap; flex: 0 0 auto; }
 .status-item.credit { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; }
 .status-item.right { margin-left: auto; }
-.status-mini { margin-left: auto; font-size: 8px; padding: 5px 7px 4px; order: 9; } /* always the right-most status item */
-.status-sleep { font-size: 8px; padding: 5px 7px 4px; }
+.status-pin { font-size: 8px; padding: 5px 7px 4px; }
+.status-service { font-size: 8px; padding: 5px 7px 4px; }
+body.mini .status-service { display: none; }   /* hatch needs the full screen */
+.status-sleep { margin-left: auto; font-size: 8px; padding: 5px 7px 4px; } /* pins the PIN+SLEEP+MINI cluster right; SLEEP next to MINI */
+.status-mini { font-size: 8px; padding: 5px 7px 4px; } /* DOM-last = always the right-most status item */
 
 /* right-click station menu */
 #stationMenu {
@@ -465,6 +582,42 @@ select option { background: var(--field-bg); color: var(--field-text); }
 }
 .menu-item:hover:not(:disabled) { background: var(--hover-bg); }
 .menu-item:disabled { color: var(--faint); cursor: default; }
+
+/* right-click sleep-timer panel */
+#sleepPanel {  position: fixed; z-index: 300;
+  display: flex; flex-direction: column; gap: 6px; padding: 8px;
+  background: var(--panel-2); border: 2px solid var(--ink);
+  box-shadow: 0 0 0 2px #000, 4px 4px 0 rgba(0, 0, 0, 0.5);
+  font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--field-text);
+}
+.sleep-row { display: flex; gap: 4px; align-items: center; }
+.sleep-num {
+  font-family: 'VT323', monospace; font-size: 18px; color: var(--field-text);
+  background: var(--field-bg); border: 2px solid var(--ink);
+  width: 58px; padding: 3px 4px; text-align: center;
+}
+.sleep-num::-webkit-outer-spin-button, .sleep-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.sleep-num { -moz-appearance: textfield; appearance: textfield; }
+
+/* service panel (B5): flip-open hatch above the status bar */
+#servicePanel {
+  position: fixed; z-index: 300; right: 10px; bottom: 48px; min-width: 300px;
+  display: flex; flex-direction: column; gap: 8px; padding: 10px;
+  background: var(--panel-2); border: 2px solid var(--ink);
+  box-shadow: 0 0 0 2px #000, 4px 4px 0 rgba(0, 0, 0, 0.5);
+  font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--field-text);
+}
+.svc-title { color: var(--accent); letter-spacing: 1px; }
+.svc-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.svc-note {
+  font-family: 'VT323', monospace; font-size: 15px;
+  color: var(--text-dim); line-height: 1.25;
+}
+.svc-keys {
+  font-family: 'VT323', monospace; font-size: 15px;
+  color: var(--field-text); line-height: 1.35;
+  border-top: 2px solid var(--ink); padding-top: 6px;
+}
 .led {
   width: 8px; height: 8px; background: var(--led-off); border: 1px solid #000;
 }
@@ -473,7 +626,18 @@ select option { background: var(--field-bg); color: var(--field-text); }
 
 /* ---------- mini mode (same window, compact) ---------- */
 
-body.mini .masthead,
+body.mini .masthead {
+  /* frameless mini keeps a compact drag strip: logo text + NET + window buttons */
+  display: flex; padding: 5px 8px 4px; border-bottom: 2px solid var(--ink);
+}
+body.mini .logo { gap: 6px; }
+body.mini .logo-mark { display: none; }   /* pixel art is fixed 36px — too big */
+body.mini .logo-text p { display: none; }
+body.mini .logo-text h1 { font-size: 9px; }
+body.mini .skins { display: none; }       /* F2 still cycles themes */
+body.mini .mast-right { gap: 8px; }
+body.mini .win-controls { gap: 3px; }
+body.mini .win-btn { width: 20px; height: 16px; }
 body.mini .screen,
 body.mini #viz { display: none; }
 

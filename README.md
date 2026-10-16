@@ -17,7 +17,8 @@ whole radio — every color lives in one CSS variable set per skin:
 | WALNUT | wooden cabinet, brass knobs, backlit cream dial |
 | FIELD | olive-drab field radio, amber LCD |
 | SUNSET | terracotta wood, big teal screen with mint text |
-| BOOMBOX | yellow plastic on teal, red needle accents |
+| BOOMBOX | yellow plastic on teal, red needle accents, spinning cassette reels |
+| ??? | a secret sixth skin exists. Old gamers know the way. |
 
 A few of them, captured from the live app:
 
@@ -29,11 +30,28 @@ A few of them, captured from the live app:
 
 - **Worldwide stations** — search by name, filter by country or genre, sort by
   popularity / votes / name, endless "MORE" paging
+- **SCAN button** — one click (or press **R**) jumps to a random station,
+  weighted toward the popular head of the dial; honors the current filters
 - **Green phosphor LCD** with scrolling station name, status
-  (`OFF / TUNING... / ON AIR / PAUSED / NO SIGNAL`), codec + bitrate readout and
-  a live clock
-- **8 station presets** — tap the ♥ on any station to memorize it
+  (`OFF / TUNING... / ON AIR / PAUSED / SIGNAL LOST / NO SIGNAL / STANDBY`),
+  codec + bitrate readout and a live clock; a dead stream gets a pixel-static
+  burst and up to three automatic retries before giving up
+- **8 station presets** — tap the ♥ on any station to memorize it; keys
+  **1–8** tune them instantly
 - **History** of the last 12 stations, one click to tune back
+- **Sleep timer** — the SLEEP button (status bar, beside MINI) cycles
+  15/30/60 minutes; right-click it to set any duration. The LCD clock counts
+  down, the volume fades over the final minute and playback pauses at zero.
+- **SERVICE panel** — the status-bar SERVICE button flips open a hatch with
+  settings (interface SFX, auto-play on start, LOW-BW data saver with a
+  session data estimate) and backup: your presets export to the clipboard as
+  M3U or JSON, and a saved JSON backup can be imported back.
+- **Interface SFX** — soft button blips and a static burst when you dial a
+  new station (toggle in SERVICE; silent while the sleep timer runs).
+- **World clock** — the LCD shows the local time at the station's country,
+  so you know if it's prime time over there.
+- **Remembers your station** — reopening the app loads the last station in
+  STANDBY; press PLAY (or Space) to pick it back up. Pressing STOP forgets it.
 - **CRT skin** — scanlines, screen flicker, chunky pixel bevels, blinking LEDs
 - **5 switchable skins** — CRT GREEN, WALNUT, FIELD, SUNSET and BOOMBOX; click
   the swatches in the header or press **F2** to cycle (your choice persists)
@@ -42,12 +60,21 @@ A few of them, captured from the live app:
 - **Compact volume slider** — fixed-size, themed thumb, double-purpose MUTE button
 - **System tray** — closing the window hides it to the notification tray and the
   music keeps playing; left-click the tray icon to bring it back, right-click for
-  Show / Play-Pause / Mini size / Quit. Don't like that behavior? Uncheck
+  Show / Play-Pause / Mini size / Quit. The tray icon becomes a tiny animated
+  equalizer while you're on air. Don't like that behavior? Uncheck
   *"Close button hides to tray"* in the tray menu and X quits for real.
+- **Frameless pixel titlebar** — no native Windows chrome anywhere: the
+  masthead is the drag region (double-click to maximize) with pixel
+  minimize / maximize / close buttons beside the skin swatches.
+- **PIN** — status-bar button keeps the radio floating above other windows.
 - **Mini size** — the MINI button (status bar or tray menu) shrinks the very
-  same window to a compact floating player: LCD + play/stop + volume. It keeps
-  its native titlebar, so you can drag, minimize and close it like always;
-  **RESTORE** puts the window back to exactly the size and position it had.
+  same window to a compact floating player: titlebar strip + LCD + play/stop
+  + volume, draggable, minimizable and closable like always; **RESTORE** puts
+  the window back to exactly the size and position it had.
+- **CRT warm-up** — the LCD flickers on like a tube when playback starts.
+- **Keyboard** — Space = play/pause · ↑/↓ = list navigation (volume when not
+  on Browse) · Enter = tune selected · **1–8** = presets · **M** = mute ·
+  **R** = random station · F2 = cycle skins
 
 ## Run it
 
@@ -55,7 +82,7 @@ The built app lives in `src-tauri/target/release/`:
 
 ```
 src-tauri\target\release\retro-radio.exe        ← portable exe, just run it
-src-tauri\target\release\bundle\nsis\RADIO-TRON 3000_1.0.0_x64-setup.exe   ← installer
+src-tauri\target\release\bundle\nsis\RADIO-TRON 3000_1.5.0_x64-setup.exe   ← installer
 ```
 
 Development (requires [Rust](https://rustup.rs) + Node):

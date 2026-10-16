@@ -21,19 +21,25 @@ see §5).
 
 | Thing | Status |
 |---|---|
-| Version | **1.4.0** (package.json, tauri.conf.json, Cargo.toml in sync) |
-| Tags | `v1.2.0` (14696b0) → `v1.3.0` (5d7c87a) → `v1.4.0` (d6cb5ff) |
-| Tests | **13/13 Playwright specs green** (`npm run test`), `cargo clippy` clean |
+| Version | **1.5.0** (package.json, tauri.conf.json, Cargo.toml in sync) |
+| Tags | `v1.2.0` (14696b0) → `v1.3.0` (5d7c87a) → `v1.4.0` (d6cb5ff) → `v1.5.0` |
+| Tests | **26/26 Playwright specs green** (`npm run test`), `cargo clippy` clean |
 | Deliverables | `src-tauri/target/release/retro-radio.exe` + NSIS installer (2.90 MiB) |
 | Repo | Local git only — **no remote yet** (GitHub push + CI is the main backlog item) |
 | Docs | README (user-facing), AGENTS.md (editing invariants), this file |
 
-Feature completeness: search/filter/sort/paging, favorites (8 presets),
-history, 5 skins, system tray + close-to-tray, mini player, single-instance,
-mirror failover + offline emergency list, **local stream proxy with ICY
-song titles**, **real WebAudio spectrum visualizer**, bitrate filter, sleep
-timer, right-click station menu (copy URL / open homepage), media keys,
-keyboard navigation.
+Feature completeness: search/filter/sort/paging, favorites (8 presets,
+1–8 keys), history, 5 skins + **secret GAME KID**, system tray + close-to-tray
++ **animated tray EQ icon**, **frameless pixel titlebar**, mini player
+(compact titlebar strip), **always-on-top PIN**, single-instance, mirror
+failover + offline emergency list, **local stream proxy with ICY song
+titles**, **real WebAudio spectrum visualizer**, bitrate filter, sleep timer
+(custom minutes + final-minute fade), right-click station menu (copy URL /
+open homepage), **SCAN roulette (R key)**, **dead-stream retry with
+backoff**, **resume-on-launch in STANDBY (optional auto-play)**,
+**playing-row EQ glyph**, **CRT warm-up**, **SERVICE panel (SFX / auto-play /
+LOW BW / backup)**, **interface SFX**, **station world clock**, **network
+recovery retry**, media keys + SMTC artwork, keyboard navigation.
 
 ## 3. What was done, in order (2026-10-13 → 10-14)
 
@@ -111,6 +117,121 @@ things. User approved three workstreams:
   (clipboard API, execCommand fallback) and OPEN HOMEPAGE
   (tauri-plugin-opener, capability `opener:default`, `window.open` fallback).
   `homepage` now persisted into favorites/history records.
+- **Post-handoff follow-up (2026-10-14, user request)**: SLEEP moved from the
+  left status cluster to sit beside MINI on the right (was stranded next to
+  the credit line); right-click SLEEP opens a minutes panel
+  (`-5 / value / +5 / SET / OFF`, 1–480 min). Click still cycles 15/30/60;
+  after a custom value the next click jumps to the next preset above it.
+
+### Round 4 — Feel batch + quick wins (2026-10-15, roadmap A2–A5/B4/C5/D1/D3/D8)
+
+- **A2**: the playing row's rank number is replaced by an animated pixel EQ
+  glyph (3 bars, `steps()` keyframes, theme `--active-bar`); pauses/stop
+  restore the number. Works in Browse and History rows.
+- **A3**: STOP is disabled while nothing is loaded; shared `.btn:disabled`
+  styling (dimmed, sunken).
+- **A4**: dead streams get a pixel-static burst on the LCD
+  (`.lcd.static::after`), status `SIGNAL LOST — RETRY n/3`, auto-retry with
+  1/2/4 s backoff, then `NO SIGNAL` and the transport gives up (PLAY retries
+  the station from scratch). Detected via `error`/`play()`-rejection AND the
+  15 s buffer watchdog (a hung stream with no error event still retries).
+- **A5**: bitrate badges are quiet now (plain VT323, dim, unboxed) — this
+  also fixes a font-floor violation (was Press Start 2P @ 7 px).
+- **B4**: labels `HITS:` → `STATIONS:` and `TOP CLICKS` → `POPULAR`; presets
+  count is a chip; volume slider gained 0/25/50/75/100 tick marks and a
+  chunkier thumb; favicons get a 2 px ink border + slight desaturation;
+  shortcuts **1–8** (presets via `rr:play`), **M** (mute), **R** (scan),
+  all ignored while Ctrl/Alt/Cmd is held.
+- **C5**: `scan.js` — SCAN button (search row) + R fetch the top 500 stations
+  matching the current browse filters and tune to one rank-weighted
+  (`weight = 1/(rank+1)`).
+- **D1**: sleep timer fades `audio.volume` linearly to zero over the final
+  minute (`setVolumeFade()` multiplies `store.volume`; the slider keeps the
+  user's level and any new timer/cancel restores factor 1).
+- **D3**: mediaSession metadata carries `artwork` from the station favicon
+  (`mini()` records now persist `favicon`).
+- **D8**: `rr.last` (state.js LS) saves a mini record on every tune; boot
+  loads it paused with status **STANDBY**; PLAY tunes it; STOP clears it.
+- Test suite grew 13 → 21 specs (EQ glyph, SCAN/R, M/1-8 keys, resume +
+  forget-on-stop, retry-recovery via a fail-twice stub, permanent
+  dead-stream give-up, sleep fade via `expect.poll`); suite `timeout`
+  bumped 20 s → 45 s (first test pays browser/server cold start).
+
+### Round 5 — Native batch (2026-10-15, roadmap B1/B3 + C9)
+
+- **B1 frameless window**: `decorations: false` in tauri.conf.json — the
+  Windows titlebar is gone everywhere. The masthead is the drag region
+  (`data-tauri-drag-region` on every child too, since the drag handler sits
+  per-element; capability `core:window:allow-start-dragging` added) and
+  double-click on it toggles maximize (skipped in mini). Pixel
+  minimize/maximize/close buttons (`.win-controls`, CSS-drawn glyphs) sit
+  beside the skin swatches, revealed by `body.tauri` (bridge.js sets it) so
+  plain browsers/tests don't show dead chrome. Close goes through the normal
+  close-requested path → close-to-tray unchanged. Rust commands:
+  `win_minimize` / `win_toggle_maximize` / `win_close` /
+  `win_set_always_on_top`.
+- **Mini rework**: mini keeps the masthead as a compact titlebar strip
+  (logo text + NET LED + window buttons; `logo-mark`, tagline and skins are
+  hidden) so the frameless mini stays draggable/closable; window height
+  400×205 → **400×250** (Rust `apply_mini` + CSS strip). F2 still cycles
+  skins in mini.
+- **B3 PIN**: status-bar PIN button (left of SLEEP, visible in mini) toggles
+  always-on-top via `win_set_always_on_top`; in a plain browser it only
+  toggles its lamp (no window manager). Session-only, like mini.
+- **B3 tray EQ**: `TRAY_EQ` atomic + `set_tray_eq(on)` command; a Rust
+  thread swaps 4 procedural 32×32 RGBA frames (green pixel bars on the CRT
+  colors) at 400 ms while on air; turning it off restores the default icon.
+  audio.js calls `setTrayEq(playing)` from `syncTransport` (proxy.js passes
+  it through) — no new poll needed, syncTransport fires on every state
+  change and redundant calls are harmless.
+- **C9 CRT warm-up**: `audio.js lcdWarmup()` adds `.warmup` to `#lcd` for
+  750 ms on the first `playing` event of a session (`steps(7)` brightness
+  flicker, disabled under `prefers-reduced-motion`).
+- Tests 21 → 22: smoke asserts win-controls hidden in plain browser, PIN
+  lamp, warm-up class lifecycle; tauri-sim now also asserts win-controls
+  VISIBLE under the stubbed `__TAURI__` and `set_tray_eq(true)` invoked on
+  play (stub gained the `win_*` / `set_tray_eq` commands).
+- Rust: `eq_frame()` builds frames as raw RGBA (`Image::new_owned`, 4 bytes
+  per pixel); the EQ thread sleeps 400 ms and no-ops while `TRAY_EQ` is
+  false. Clippy clean.
+
+### Round 6 — Service panel + Fun/Useful batch (2026-10-16, roadmap B5/C2/C4/C7/C10/D7/D10/D12)
+
+All frontend-only (no Rust changes this round). New modules: `sfx.js`,
+`service.js`, `tz.js` (see AGENTS.md for the updated dependency graph).
+
+- **B5 SERVICE panel**: status-bar SERVICE button (hidden in mini) opens a
+  hatch above the status bar — toggles SFX / AUTO-PLAY / LOW BW (persisted
+  via `rr.sfx`/`rr.autoplay`/`rr.datasaver`), session data estimate,
+  clipboard backup (COPY M3U / COPY BACKUP / IMPORT via validated JSON file),
+  keyboard reference, about + version. Outside click / Escape closes.
+- **C4 SFX**: `sfx.js` keeps its own tiny WebAudio graph (blip on chassis
+  buttons via delegated click, band-passed static burst on every `rr:play`),
+  fails silent, silent while the sleep lamp is lit, toggleable.
+- **C2 cassette reels**: `.reels` in the transport row, BOOMBOX-only
+  (`body[data-theme="boombox"] .reels`), dashed circles spinning on
+  `body.playing` (set by `syncTransport`), reduced-motion safe.
+- **C7 world clock**: `tz.js` maps countrycode → primary IANA zone;
+  `updateMeta()` appends the station's local `HH:MM` to the LCD meta line,
+  refreshed every 30 s. Approximation — one zone per country.
+- **D7 LOW BW**: `bitrateMax=64` added to browse + SCAN queries while the
+  toggle is on; `store.estBytes` accrues bitrate×time and the panel shows
+  the MB estimate.
+- **D10 backup**: M3U export (favorites) and full JSON backup (favorites,
+  history, volume, theme) via the clipboard; IMPORT validates records
+  (`uuid` + `url_resolved`) before replacing state.
+- **D12 network recovery**: `online` event re-tunes a station that ended in
+  `st-err` (NO SIGNAL).
+- **C10 easter egg**: Konami code (↑↑↓↓←→←→BA) unlocks the secret sixth
+  **GAME KID** skin (`gg`, DMG-green palette) and jumps into it; `rr.konami`
+  persists the unlock, swatches/F2 respect the lock.
+- AUTO-PLAY (service panel) makes the resume path tune immediately instead
+  of STANDBY.
+- Tests 22 → 26 (service panel round-trip incl. clipboard stub + import,
+  reels, Konami, station local time; clipboard writes captured by stubbing
+  `writeText` — `readText` needs a permission headless denies).
+- Mimosa hook flagged `Math.random` in sfx.js as weak crypto — false
+  positive (audio noise synthesis), ignored.
 
 ## 4. Architecture map
 
@@ -130,8 +251,9 @@ Frontend (app/, ES modules — graph must stay acyclic)
   bridge    Tauri IPC: 500 ms poll loop (tray actions, mini state)
 
 Rust (src-tauri/src/)
-  main.rs   tray, close-to-tray, mini geometry (+maximize lock), single
-            instance, opener plugin, polling commands
+  main.rs   tray (+animated EQ icon), close-to-tray, mini geometry
+            (+maximize lock), single instance, opener plugin, polling
+            commands, frameless window ops (min/max/close/always-on-top)
   proxy.rs  loopback stream relay: ICY parsing + CORS for WebAudio
 
 Key event (DOM): 'rr:play' {detail: station} — render→audio playback requests.
@@ -145,9 +267,11 @@ goes silent while playback continues.
 
 ## 5. Verification
 
-- `npm run test` — 13 specs: boot/render, paging, search, presets, transport
+- `npm run test` — 21 specs: boot/render, paging, search, presets, transport
   state machine, history, themes, bitrate, visualizer visibility, right-click
-  menu (real clipboard), sleep cycle, emergency fallback, plus
+  menu (real clipboard), sleep cycle + custom minutes, emergency fallback,
+  EQ playing-glyph, SCAN + R, M/1–8 shortcuts, resume/forget on launch,
+  dead-stream retry + give-up (stubbed `play()`), sleep fade, plus
   **tauri-sim.spec.mjs** which runs the real frontend with a stubbed
   `__TAURI__` and a fake proxy serving a real WAV tone — asserts proxied src,
   crossOrigin, polled title on LCD, tooltip, and lit canvas pixels.
@@ -156,8 +280,10 @@ goes silent while playback continues.
   → `curl -D - "http://127.0.0.1:<port>/stream?url=<encoded>"`.
 - **Human-only checks** (no automation possible): audio output, tray menu,
   mini window feel, media keys. The user has verified: layout rounds, mini
-  restore, bars working, single-instance. As of handoff: v1.4.0 features
-  (sleep, right-click) are built+tested but await the user's manual pass.
+  restore, bars working, single-instance, v1.4.0 sleep + right-click menu.
+  As of this round: the Feel batch (EQ glyph, STOP disable, retry static,
+  quiet badges, SCAN, shortcuts, resume) is built+tested but awaits the
+  user's manual pass.
 
 ## 6. Known behaviors & limitations (not bugs)
 

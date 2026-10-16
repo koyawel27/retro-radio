@@ -9,7 +9,7 @@
    entry here + nothing else. */
 
 import { $ } from './dom.js';
-import { load, save, LS } from './state.js';
+import { store, load, save, LS } from './state.js';
 
 export const PALETTE_KEYS = [
   'bg', 'panel', 'panel-2', 'hover-bg', 'edge', 'ink',
@@ -101,6 +101,22 @@ export const THEMES = [
       'lg-out': '#1a1408', 'lg-scr': '#f8f4e0', 'lg-on': '#d8402a', 'lg-spk': '#8a8058', 'lg-knob': '#e8e0c0', 'lg-ant': '#6a5a20', 'lg-tip': '#d8402a',
     },
   },
+  {
+    // secret sixth skin — locked until the Konami code (C10)
+    id: 'gg', label: 'GAME KID', sw: ['#0f380f', '#9bbc0f'],
+    v: {
+      bg: '#16210f', panel: '#2a3c1a', 'panel-2': '#32471e', 'hover-bg': '#3d5724', edge: '#4a6a2c', ink: '#0a1206',
+      text: '#c8d8a0', 'text-dim': '#94a870', faint: '#6a7c4e', 'text-strong': '#dce8b8', title: '#dce8b8',
+      'head-a': '#3a5224', 'head-b': '#2a3c1a', 'foot-bg': '#223016', 'led-off': '#5a6c40', glow: 'rgba(156,196,32,0.7)',
+      'lcd-bg-a': '#9abc10', 'lcd-bg-b': '#8aac0c', 'lcd-fg': '#0f380f', 'lcd-dim': '#306230', 'lcd-frame': '#5a7c1c', 'lcd-glow': 'rgba(140,180,30,0.45)',
+      accent: '#9ccc20', 'accent-contrast': '#1a2a08', red: '#d84a30', 'red-glow': 'rgba(216,74,48,0.6)',
+      plastic: '#3c5424', 'plastic-hi': 'rgba(220,240,180,0.18)', 'plastic-lo': 'rgba(10,25,5,0.55)', 'btn-text': '#e2eec4',
+      'primary-bg': '#7ca410', 'primary-text': '#f2ffd0', 'playing-bg': '#4a7a30', 'playing-text': '#f0ffe0', 'tab-bg': '#2c401a',
+      'field-bg': '#203014', 'field-edge': '#4a6a2c', 'field-text': '#c8d8a0', placeholder: '#6a7c4e',
+      'row-active-bg': '#33481c', 'active-bar': '#9ccc20', scanline: 'rgba(10,25,5,0.18)', 'flicker-c': 'rgba(180,220,80,0.02)', 'heart-hover': '#c08a6a',
+      'lg-out': '#0a1206', 'lg-scr': '#8aac0c', 'lg-on': '#0f380f', 'lg-spk': '#3c5424', 'lg-knob': '#c8d8a0', 'lg-ant': '#94a870', 'lg-tip': '#9ccc20',
+    },
+  },
 ];
 
 function themeCSS(t) {
@@ -124,29 +140,48 @@ export function injectThemeStyles() {
   sheet.textContent = THEMES.map(themeCSS).join('\n');
 }
 
+/* skins the user may pick — GAME KID stays hidden until the Konami code */
+const unlocked = () => THEMES.filter(t => t.id !== 'gg' || store.konami);
+
 export function applyTheme(id) {
-  if (!THEMES.some(t => t.id === id)) id = 'crt';
+  if (!unlocked().some(t => t.id === id)) id = 'crt';
   document.body.dataset.theme = id;
   save(LS.theme, id);
   document.querySelectorAll('.skin').forEach(s => s.classList.toggle('active', s.dataset.id === id));
 }
 
-export function initThemes() {
-  injectThemeStyles();
-  THEMES.forEach(t => {
+function renderSkins() {
+  const box = $('skins');
+  box.innerHTML = '';
+  unlocked().forEach(t => {
     const b = document.createElement('button');
     b.className = 'skin';
     b.dataset.id = t.id;
     b.title = t.label + ' (F2 to cycle)';
     b.style.background = 'linear-gradient(135deg, ' + t.sw[0] + ' 50%, ' + t.sw[1] + ' 50%)';
     b.addEventListener('click', () => applyTheme(t.id));
-    $('skins').appendChild(b);
+    box.appendChild(b);
   });
+}
+
+export function initThemes() {
+  injectThemeStyles();
+  renderSkins();
   applyTheme(load(LS.theme, 'crt'));
 }
 
-/* F2 cycles to the next skin */
+/* Konami (C10): unlock the secret skin and jump straight into it */
+export function unlockGameKid() {
+  if (store.konami) return;
+  store.konami = true;
+  save(LS.konami, true);
+  renderSkins();
+  applyTheme('gg');
+}
+
+/* F2 cycles to the next unlocked skin */
 export function cycleTheme() {
-  const cur = THEMES.findIndex(t => t.id === document.body.dataset.theme);
-  applyTheme(THEMES[(cur + 1) % THEMES.length].id);
+  const list = unlocked();
+  const cur = list.findIndex(t => t.id === document.body.dataset.theme);
+  applyTheme(list[(cur + 1) % list.length].id);
 }

@@ -12,22 +12,28 @@
   <div class="flicker" aria-hidden="true"></div>
   <div id="crt" aria-hidden="true"></div>
 
-  <header class="masthead">
-    <div class="logo">
-      <div class="logo-mark" aria-hidden="true"></div>
-      <div class="logo-text">
-        <h1>RADIO-TRON 3000</h1>
-        <p>WORLDWIDE FREQUENCY DATABASE</p>
+  <!-- MASTHEAD = custom titlebar (frameless window: drag region + window buttons) -->
+  <header class="masthead" id="masthead" data-tauri-drag-region>
+    <div class="logo" data-tauri-drag-region>
+      <div class="logo-mark" aria-hidden="true" data-tauri-drag-region></div>
+      <div class="logo-text" data-tauri-drag-region>
+        <h1 data-tauri-drag-region>RADIO-TRON 3000</h1>
+        <p data-tauri-drag-region>WORLDWIDE FREQUENCY DATABASE</p>
       </div>
     </div>
-    <div class="mast-right">
+    <div class="mast-right" data-tauri-drag-region>
       <div class="skins" id="skins" title="SKIN"></div>
       <div class="power-led" id="netLed" title="network status"></div>
+      <div class="win-controls" id="winControls" title="window">
+        <button class="win-btn" id="btnWinMin" title="minimize"><i class="g-min"></i></button>
+        <button class="win-btn" id="btnWinMax" title="maximize / restore"><i class="g-max"></i></button>
+        <button class="win-btn close" id="btnWinClose" title="close (hides to tray)"><i class="g-x"></i></button>
+      </div>
     </div>
   </header>
 
   <!-- LCD DISPLAY -->
-  <section class="lcd px-inset" aria-label="now playing display">
+  <section class="lcd px-inset" id="lcd" aria-label="now playing display">
     <div class="lcd-sheen" aria-hidden="true"></div>
     <div class="lcd-title-wrap">
       <div class="lcd-title" id="lcdTitle"><span id="lcdText">NO STATION LOADED</span></div>
@@ -46,9 +52,14 @@
     <button class="btn" id="btnStop">STOP</button>
     <div class="vol">
       <button class="btn btn-tiny" id="btnMute" title="mute">MUTE</button>
-      <input type="range" id="vol" min="0" max="100" value="80" />
+      <div class="vol-slider">
+        <input type="range" id="vol" min="0" max="100" value="80" />
+        <div class="vol-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
       <span class="vol-pct" id="volPct">80</span>
     </div>
+    <!-- cassette reels: only the BOOMBOX skin has them (CSS) -->
+    <div class="reels" aria-hidden="true"><i></i><i></i></div>
   </section>
 
   <main class="screen px-inset">
@@ -62,6 +73,7 @@
       <div class="searchgrp" id="searchGrp">
         <input type="text" id="searchInput" placeholder="SEARCH..." spellcheck="false" autocomplete="off" />
         <button class="btn btn-tiny hidden" id="btnClearSearch" title="clear search">&times;</button>
+        <button class="btn btn-tiny" id="btnScan" title="tune to a random station (R)">SCAN</button>
         <button class="btn btn-tiny" id="btnGo">GO</button>
       </div>
     </div>
@@ -73,7 +85,7 @@
           <select id="selCountry"><option value="">ALL COUNTRIES</option></select>
           <select id="selTag"><option value="">ALL GENRES</option></select>
           <select id="selSort">
-            <option value="clickcount">TOP CLICKS</option>
+            <option value="clickcount">POPULAR</option>
             <option value="votes">TOP VOTES</option>
             <option value="name_asc">NAME A-Z</option>
             <option value="name_desc">NAME Z-A</option>
@@ -94,7 +106,7 @@
         <div class="hint">SCANNING THE AIRWAVES...</div>
       </div>
       <div class="list-foot">
-        <span id="hits">HITS: 0</span>
+        <span id="hits">STATIONS: 0</span>
         <button class="btn btn-tiny hidden" id="btnMore">MORE</button>
       </div>
     </section>
@@ -118,9 +130,11 @@
   <footer class="statusbar">
     <span class="status-item"><span class="led" id="ledPower"></span> PWR</span>
     <span class="status-item" id="netStatus">BOOTING...</span>
-    <button class="btn btn-tiny status-sleep" id="btnSleep" title="sleep timer — click: 15 / 30 / 60 min">SLEEP</button>
-    <button class="btn btn-tiny status-mini" id="btnMini" title="floating mini player">MINI</button>
+    <button class="btn btn-tiny status-service" id="btnService" title="settings, backup & shortcuts">SERVICE</button>
     <span class="status-item credit">RADIO-BROWSER.INFO</span>
+    <button class="btn btn-tiny status-pin" id="btnPin" title="keep the radio on top of other windows">PIN</button>
+    <button class="btn btn-tiny status-sleep" id="btnSleep" title="sleep timer — click: 15 / 30 / 60 min, right-click: set minutes">SLEEP</button>
+    <button class="btn btn-tiny status-mini" id="btnMini" title="floating mini player">MINI</button>
   </footer>
 
   <script type="module" src="js/main.js"></script>

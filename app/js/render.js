@@ -19,7 +19,8 @@ function openHomepage(url) {
   else window.open(u, '_blank');
 }
 
-async function copyText(text) {
+/* exported for the service panel's backup export (service.js) */
+export async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);
   } catch {
@@ -79,6 +80,11 @@ function stationRow(st, i) {
   num.className = 'row-num';
   num.textContent = String(i + 1).padStart(2, '0');
 
+  // animated EQ glyph swaps in for the rank number while this row plays
+  const eq = document.createElement('div');
+  eq.className = 'row-eq';
+  for (let b = 0; b < 3; b++) eq.appendChild(document.createElement('i'));
+
   // station logo (radio-browser `favicon`); fixed 20px slot so layout never
   // shifts, broken/missing images just leave the slot empty
   if (st.favicon) {
@@ -116,7 +122,7 @@ function stationRow(st, i) {
   badge.textContent = st.bitrate ? st.bitrate + 'K' : (st.codec || 'RADIO');
   meta.append(badge, heart);
 
-  row.append(num, main, meta);
+  row.append(num, eq, main, meta);
   row.addEventListener('click', () => play(st));
   row.addEventListener('contextmenu', withMenu(st));
   return row;
@@ -134,16 +140,19 @@ export function renderList() {
   refreshActiveRows();
 }
 
-/* single source of truth for the HITS counter; '+' means MORE is available */
+/* single source of truth for the STATIONS counter; '+' means MORE is available */
 export function updateHits() {
   const more = !el.btnMore.classList.contains('hidden');
-  el.hits.textContent = 'HITS: ' + search.stations.length + (more ? '+' : '');
+  el.hits.textContent = 'STATIONS: ' + search.stations.length + (more ? '+' : '');
 }
 
 export function refreshActiveRows() {
   const cu = uuidOf(store.current);
+  const playing = !!cu && store.playing;
   document.querySelectorAll('.row').forEach(r => {
-    r.classList.toggle('active', !!cu && r.dataset.uuid === cu);
+    const active = !!cu && r.dataset.uuid === cu;
+    r.classList.toggle('active', active);
+    r.classList.toggle('playing', active && playing);
   });
   document.querySelectorAll('.preset').forEach(p => {
     p.classList.toggle('active', !!cu && p.dataset.uuid === cu);
