@@ -72,10 +72,6 @@ A few of them, captured from the live app:
   + volume, draggable, minimizable and closable like always; **RESTORE** puts
   the window back to exactly the size and position it had.
 - **CRT warm-up** — the LCD flickers on like a tube when playback starts.
-- **Wide-window chassis** — maximize or drag the window wide and the radio
-  stops stretching: it caps at 920px, centers, and sits on a subtle desk
-  texture with a soft shadow — the radio as an object. Narrow windows (and
-  mini) look exactly the same as always.
 - **Keyboard** — Space = play/pause · ↑/↓ = list navigation (volume when not
   on Browse) · Enter = tune selected · **1–8** = presets · **M** = mute ·
   **R** = random station · F2 = cycle skins

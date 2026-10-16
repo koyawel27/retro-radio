@@ -21,16 +21,15 @@ see §5).
 
 | Thing | Status |
 |---|---|
-| Version | **1.6.0** (package.json, tauri.conf.json, Cargo.toml in sync) |
-| Tags | `v1.2.0` (14696b0) → `v1.3.0` (5d7c87a) → `v1.4.0` (d6cb5ff) → `v1.5.0` (67b898a) → `v1.6.0` |
-| Tests | **27/27 Playwright specs green** (`npm run test`), `cargo clippy` clean |
+| Version | **1.5.0** (package.json, tauri.conf.json, Cargo.toml in sync) |
+| Tags | `v1.2.0` (14696b0) → `v1.3.0` (5d7c87a) → `v1.4.0` (d6cb5ff) → `v1.5.0` |
+| Tests | **26/26 Playwright specs green** (`npm run test`), `cargo clippy` clean |
 | Deliverables | `src-tauri/target/release/retro-radio.exe` + NSIS installer (2.90 MiB) |
 | Repo | Local git only — **no remote yet** (GitHub push + CI is the main backlog item) |
 | Docs | README (user-facing), AGENTS.md (editing invariants), this file |
 
 Feature completeness: search/filter/sort/paging, favorites (8 presets,
-1–8 keys), history, 5 skins + **secret GAME KID**, **wide-window chassis
-(920px object on a desk)**, system tray + close-to-tray
+1–8 keys), history, 5 skins + **secret GAME KID**, system tray + close-to-tray
 + **animated tray EQ icon**, **frameless pixel titlebar**, mini player
 (compact titlebar strip), **always-on-top PIN**, single-instance, mirror
 failover + offline emergency list, **local stream proxy with ICY song
@@ -233,27 +232,6 @@ All frontend-only (no Rust changes this round). New modules: `sfx.js`,
   `writeText` — `readText` needs a permission headless denies).
 - Mimosa hook flagged `Math.random` in sfx.js as weak crypto — false
   positive (audio noise synthesis), ignored.
-
-### Round 7 — Wide-window redesign (2026-10-17, roadmap B2 · Option A)
-
-User picked the **centered chassis** direction over the two-pane (Option B)
-in a plan review; station rows stay single-column. CSS-only, no Rust.
-
-- `index.html`: the five app bands (masthead/LCD/transport/screen/statusbar)
-  now live in `<div id="chassis">`; `<body>` itself carries
-  `data-tauri-drag-region` so the exposed desk is draggable (frameless).
-  Fixed popups still append to `document.body` — unaffected.
-- `style.css`: `#chassis` base (flex column, own `--bg` background so the
-  band gutters stay opaque inside the object) + one `@media (min-width:
-  1000px)` block: chassis capped 920px centered, ink outline + drop shadow,
-  desk background (light pool + 45° pixel hatch over `--bg` — theme-reactive,
-  no new palette keys; the fixed CRT scanlines/vignette cover the desk too),
-  dropdowns capped 240px, presets 4-column, `#viz` 36px.
-- Mini (400px) and the default 430px window never hit the query — layout
-  pixel-identical to before.
-- Tests 26 → 27 (chassis centered ≤920 with desk gutters at the default
-  1280×720 viewport; full-width at 700px; dropdown cap). The whole suite
-  already ran at 1280×720, so it now regression-tests wide mode for free.
 
 ## 4. Architecture map
 

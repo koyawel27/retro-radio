@@ -119,14 +119,17 @@ visible, send a proper User-Agent, and remain a well-behaved API client.
   swatches, and pixel minimize/maximize/close buttons — consistent across
   full and mini.
 
-- [x] **B2 · Full-window layout at wide sizes** `P1 · L` — *shipped v1.6.0 (Option A)*
-  Chose the **centered chassis**: at ≥1000px the radio caps at 920px, centers,
-  and floats on a theme-reactive desk texture (subtle hatch + light pool +
-  the CRT vignette); ink outline + drop shadow make it read as an object.
-  Dropdowns capped at 240px, presets go 4-column, visualizer grows to 36px,
-  station rows stay single-column. Below 1000px (default 430px window and
-  mini) the layout is pixel-identical to before. Option B (two-pane) was
-  considered and deliberately not taken.
+- [ ] **B2 · Full-window layout at wide sizes** `P1 · L`
+  The wide window currently reads as a stretched portrait (large empty row
+  middles, over-wide dropdowns, dead space). Two options — pick one:
+  - **Option A — centered chassis:** cap the UI at ~900–960 px, center it,
+    and give the window background a subtle desk texture/vignette so the
+    radio reads as an object.
+  - **Option B — two-pane:** station list left; "now playing" detail right
+    (large display, spectrum, presets, record button). The visualizer's full
+    mode lives here.
+  Either way: cap dropdown widths; consider a station-card grid instead of
+  full-width rows.
 
 - [ ] **B3 · Mini mode polish** `P1 · S`
   *Already:* system tray icon with menu (Show / Play-Pause / Mini /

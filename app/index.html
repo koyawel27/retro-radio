@@ -7,14 +7,10 @@
   <title>RADIO-TRON 3000</title>
   <link rel="stylesheet" href="style.css" />
 </head>
-<body data-tauri-drag-region>
+<body>
   <!-- CRT overlays -->
   <div class="flicker" aria-hidden="true"></div>
   <div id="crt" aria-hidden="true"></div>
-
-  <!-- CHASSIS: the radio proper. Wide windows center it on a desk (CSS);
-       the exposed desk (the body itself) is also a drag region. -->
-  <div id="chassis">
 
   <!-- MASTHEAD = custom titlebar (frameless window: drag region + window buttons) -->
   <header class="masthead" id="masthead" data-tauri-drag-region>
@@ -140,8 +136,6 @@
     <button class="btn btn-tiny status-sleep" id="btnSleep" title="sleep timer — click: 15 / 30 / 60 min, right-click: set minutes">SLEEP</button>
     <button class="btn btn-tiny status-mini" id="btnMini" title="floating mini player">MINI</button>
   </footer>
-
-  </div><!-- /chassis -->
 
   <script type="module" src="js/main.js"></script>
 </body>

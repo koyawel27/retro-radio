@@ -105,36 +105,6 @@ body {
 
 .hidden { display: none !important; }
 
-/* ---------- chassis (B2) — the radio proper ----------
-   All app bands live inside #chassis. Narrow windows: invisible scaffolding
-   (full width, same layout as before the wrapper existed). Wide windows
-   (media query below) cap it at 920px and float it on a desk background.
-   Own background so the band gutters stay opaque inside the object. */
-
-#chassis {
-  display: flex; flex-direction: column;
-  width: 100%; flex: 1 1 auto; min-height: 0;
-  background: var(--bg);
-}
-
-/* wide window: the radio reads as an object sitting on a desk */
-@media (min-width: 1000px) {
-  body {
-    background:
-      radial-gradient(ellipse at 50% 38%, rgba(255, 255, 255, 0.035), rgba(0, 0, 0, 0) 62%),
-      repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.10) 0 1px, rgba(0, 0, 0, 0) 1px 7px),
-      var(--bg);
-  }
-  #chassis {
-    max-width: 920px;
-    margin: 0 auto;
-    box-shadow: 0 0 0 3px var(--ink), 0 18px 48px rgba(0, 0, 0, 0.5);
-  }
-  .selects select { max-width: 240px; }     /* no stretched portrait dropdowns */
-  .preset-grid { grid-template-columns: repeat(4, 1fr); }
-  #viz { height: 36px; }
-}
-
 /* ---------- CRT overlays ---------- */
 
 #crt {
