@@ -21,12 +21,12 @@ see §5).
 
 | Thing | Status |
 |---|---|
-| Version | **1.5.0** (package.json, tauri.conf.json, Cargo.toml in sync). Direction A Phase 0 targets **v1.7.0** and Phase 1 targets **v1.8.0**; version bumps + tags are deliberately deferred until the user says "bump and tag". |
-| Tags | `v1.2.0` (14696b0) → `v1.3.0` (5d7c87a) → `v1.4.0` (d6cb5ff) → `v1.5.0` → `v1.6.0` (reverted chassis, kept as record) |
+| Version | **2.0.0** (package.json, tauri.conf.json, Cargo.toml in sync) — the Direction A redesign release (Phases 0–4, 2026-10-24) |
+| Tags | `v1.2.0` (14696b0) → `v1.3.0` (5d7c87a) → `v1.4.0` (d6cb5ff) → `v1.5.0` → `v1.6.0` (reverted chassis, kept as record) → **`v2.0.0`** |
 | Tests | **41/41 Playwright specs passed** on 2026-10-24 (40 + Phase 4: B2 wide layout). No Rust changed since the last clippy run. |
-| Deliverables | Release exe and NSIS installer rebuilt successfully on 2026-10-23 (installer 2.92 MiB); version remains 1.5.0. |
+| Deliverables | Release exe and NSIS installer rebuilt 2026-10-24 at **2.0.0**. |
 | Repo | Local git only — **no remote yet** (GitHub push + CI is the main backlog item) |
-| Docs | README (user-facing), AGENTS.md (editing invariants), this file |
+| Docs | README (user-facing, refreshed for 2.0.0), AGENTS.md (editing invariants), this file, docs/design/direction-a/ (design package) |
 
 Feature completeness: search/filter/sort/paging, favorites (8 presets,
 1–8 keys), history, 5 skins + **secret GAME KID**, system tray + close-to-tray
@@ -548,10 +548,12 @@ d6cb5ff sleep timer + right-click station actions       ← tag v1.4.0
 7e116f9 revert centered-chassis redesign; back to v1.5.0 source
 655fffa Round 7: full-width visualizer + compact usability
 9da6f61 Phase 0: contrast/legibility/ids/scan/hover/favicon-slot/
-        auto-play-race fixes + PWR removal + docs refresh (targets v1.7.0)
-(this)  Phase 1: faceplate + layout budget + stable preset slots/FAVES
-        (targets v1.8.0)
-        Phase 2: materials per skin + full-bar contrast (targets v1.9.0)
-        Phase 3: LOG tab + media preset keys (N2 live-resume skipped)
-        Phase 4: B2 wide layout — closes the Direction A plan
+        auto-play-race fixes + PWR removal
+cb449ef Phase 1: faceplate + layout budget + stable preset slots/FAVES
+0098d78 Phase 2: materials per skin + full-bar contrast
+8d7ea31 Phase 3: LOG tab + media preset keys (N2 live-resume skipped)
+2f6eaf2 Phase 4: B2 wide layout — closes the Direction A plan
+0b57c5a docs: Direction A design package + AGENTS notice + README
+c026c5b docs: regenerate theme screenshots
+(this)  v2.0.0 release commit                        ← tag v2.0.0
 ```
