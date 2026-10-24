@@ -39,11 +39,15 @@
 - **The whole Direction A plan is implemented.** Remaining roadmap work
   lives in ROADMAP.md (F1 GitHub + CI is the headline backlog item —
   needs the user's account/public-private decision).
-- Native checks owed by the user on the 2.0.0 exe (one combined pass):
-  N1 AUTO-PLAY relaunch first, N2 long-pause resume (report result — the
-  skipped live-resume hinges on it), N3 hidden CPU, N4 8px legibility,
-  then per-phase passes (P1 faceplate/slots/mini seek, P2 six materials,
-  P3 LOG/media keys, P4 B2 columns at ≥900).
+- Native checks: **PASSED by the user on the final exe, 2026-10-24** (one
+  combined pass over N1 AUTO-PLAY relaunch, N2 long-pause resume — result
+  clean, so the skipped live-resume stays skipped — N3 hidden CPU, N4 8px
+  legibility, plus per-phase passes: P1 faceplate/slots/mini seek, P2 six
+  materials, P3 LOG/media keys, P4 B2 columns at ≥900). Direction A is
+  fully closed.
+- Post-v2.0.0 additions: D9 ADD STATION (custom favorites by stream URL,
+  SERVICE panel) and the RETRY button moved into the status bar; both
+  native-approved.
 - Known deferred: LOG clear button; `rr.songs` excluded from backup v2;
   `<select>` popups native WebView2 chrome.
 - Stations without ICY metadata never show titles (station limitation).

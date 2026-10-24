@@ -430,6 +430,24 @@ wide key-height assertion updated to the spec's 42 px column keys — the
 Phase 1 test expected 44 px row keys). Visual check via 1280 screenshot:
 columns clean, no overlaps. Phase 4 closes the Direction A plan.
 
+### Round 13 — Post-release: D9 custom stations + RETRY relocation + native pass (2026-10-24, v2.0.0 line)
+
+Triggered by the user wanting Monster RX 93.1 (its radio-browser entry is
+an empty-URL husk; its real stream is deliberately unlisted). **D9 ADD
+STATION**: SERVICE panel button opens a name+URL overlay (`#addPanel`);
+validated records carry a synthetic `custom-…` uuid and ride the normal
+favorites pipeline (FAVES, preset slots, backup/M3U, rr:play). Duplicate
+URL / non-http rejected with an inline hint. **RETRY relocation**: the
+filter-retry button (previously under the wide-mode dropdowns) moved into
+the status bar beside `NET: OFFLINE` — label `RETRY`, hidden until the
+database is unreachable. Tests 41 → **43**. Exe rebuilt twice on explicit
+"build" (final: 2026-10-24 19:30, v2.0.0). **User native pass PASSED
+2026-10-24 ("all clean")** — covers N1 auto-play relaunch, N2 long-pause
+resume (clean → the skipped live-resume stays skipped), N3/N4 and the
+per-phase checks, plus D9 (Monster RX added as a CUSTOM favorite) and B2.
+Direction A and the v2.0.0 line are DONE; only the optional backlog
+remains (§8).
+
 ## 4. Architecture map
 
 ```
@@ -556,5 +574,7 @@ cb449ef Phase 1: faceplate + layout budget + stable preset slots/FAVES
 0b57c5a docs: Direction A design package + AGENTS notice + README
 c026c5b docs: regenerate theme screenshots
 7ad7381 v2.0.0: Direction A release commit               ← tag v2.0.0
-(this)  D9 ADD STATION + RETRY moved to the status bar
+b39c90e D9: ADD STATION — custom favorites by stream URL
+3740823 RETRY FILTERS → status bar beside NET
+(this)  docs: native pass passed — Direction A/v2.0.0 closed
 ```
