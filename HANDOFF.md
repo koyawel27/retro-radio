@@ -23,7 +23,7 @@ see §5).
 |---|---|
 | Version | **1.5.0** (package.json, tauri.conf.json, Cargo.toml in sync). Direction A Phase 0 targets **v1.7.0** and Phase 1 targets **v1.8.0**; version bumps + tags are deliberately deferred until the user says "bump and tag". |
 | Tags | `v1.2.0` (14696b0) → `v1.3.0` (5d7c87a) → `v1.4.0` (d6cb5ff) → `v1.5.0` → `v1.6.0` (reverted chassis, kept as record) |
-| Tests | **40/40 Playwright specs passed** on 2026-10-24 (38 + Phase 3: LOG tab, media preset keys). No Rust changed since the last clippy run. |
+| Tests | **41/41 Playwright specs passed** on 2026-10-24 (40 + Phase 4: B2 wide layout). No Rust changed since the last clippy run. |
 | Deliverables | Release exe and NSIS installer rebuilt successfully on 2026-10-23 (installer 2.92 MiB); version remains 1.5.0. |
 | Repo | Local git only — **no remote yet** (GitHub push + CI is the main backlog item) |
 | Docs | README (user-facing), AGENTS.md (editing invariants), this file |
@@ -416,6 +416,20 @@ exe rebuilt afterwards on the user's explicit permission.
 - Tests 38 → **40** (LOG tape + copy + 50-cap; media handlers registered and
   stepping presets; tauri-sim asserts the polled title lands on the tape).
 
+### Round 12 — Direction A Phase 4: B2 wide layout (2026-10-24, final planned phase)
+
+Approved via PHASE-RULES §0.5 (D11). CSS-only: at **≥900 px** the body
+becomes a grid — full-width LCD on top, then a 360 px left column
+(faceplate in COLUMN layout: PLAY/STOP/MUTE stacked + full-width fader;
+presets as a 4×2 grid; **TAPE LOG** aside listing the newest six songs,
+click to copy) beside the browse panel (tabs/search/selects/table) on the
+right → ~9 visible rows at 1280×720 (spec target 8.2). 800–899 keeps the
+Phase 1 row layout; compact and mini unchanged. Piano keys keep a taller
+profile in the column (46 px). Tests 40 → **41** (B2 geometry + tape fill;
+wide key-height assertion updated to the spec's 42 px column keys — the
+Phase 1 test expected 44 px row keys). Visual check via 1280 screenshot:
+columns clean, no overlaps. Phase 4 closes the Direction A plan.
+
 ## 4. Architecture map
 
 ```
@@ -539,4 +553,5 @@ d6cb5ff sleep timer + right-click station actions       ← tag v1.4.0
         (targets v1.8.0)
         Phase 2: materials per skin + full-bar contrast (targets v1.9.0)
         Phase 3: LOG tab + media preset keys (N2 live-resume skipped)
+        Phase 4: B2 wide layout — closes the Direction A plan
 ```

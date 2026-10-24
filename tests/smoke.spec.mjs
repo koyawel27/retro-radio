@@ -324,11 +324,12 @@ test('Direction A budget: bands, fader and keys at 430×660 / 1280×720 / mini',
   expect((await band('#volSlider')).w).toBeGreaterThanOrEqual(150);
   for (const k of ['#btnPlay', '#btnStop', '#btnMute']) expect((await band(k)).h, k).toBeGreaterThanOrEqual(40);
   await expect(page.locator('#presetStrip .pkey')).toHaveCount(8);
-  // wide budget (1280×720): ≥300px list, ≥44px keys, selects inline
+  // wide budget (1280×720): ≥300px list, ≥42px keys (B2 column keys are 42 per
+  // DESIGN-SPEC §3; 800–899 keeps the 44px row layout), selects inline
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.evaluate(() => document.fonts.ready);
   expect((await band('#list')).h).toBeGreaterThanOrEqual(300);
-  for (const k of ['#btnPlay', '#btnStop', '#btnMute']) expect((await band(k)).h, k).toBeGreaterThanOrEqual(44);
+  for (const k of ['#btnPlay', '#btnStop', '#btnMute']) expect((await band(k)).h, k).toBeGreaterThanOrEqual(42);
   await expect(page.locator('#selCountry')).toBeVisible();       // inline selects, no drawer
   await expect(page.locator('#btnFilters')).toBeHidden();
   // mini (400×250): every control inside the window, seek row visible
@@ -599,6 +600,53 @@ test('first boot after Phase 1 migrates favorites into P1\u2013P8 (D4)', async (
   // new favorites append without touching the slots
   await page.locator('#list .row').nth(5).locator('.heart').click();
   await expect(page.locator('#presetStrip .pkey.empty')).toHaveCount(5);
+});
+
+test('B2 wide layout (≥900px): LCD on top, left column, browse right (D11)', async ({ page }) => {
+  await boot(page);
+  await page.evaluate(() => document.body.classList.add('tauri'));
+  /* Playwright's boundingBox() has only x/y/width/height — add right/bottom */
+  const bb = async sel => {
+    const b = await page.locator(sel).boundingBox();
+    return b && { ...b, right: b.x + b.width, bottom: b.y + b.height };
+  };
+  // 800–899 keeps the Phase 1 row layout: deck above the screen
+  await page.setViewportSize({ width: 850, height: 720 });
+  await page.evaluate(() => document.fonts.ready);
+  const rowDeck = await bb('#faceplate');
+  const rowScreen = await bb('.screen');
+  expect(rowDeck.bottom).toBeLessThanOrEqual(rowScreen.y + 1);
+  await expect(page.locator('#tapeLog')).toBeHidden();
+
+  // ≥900: B2 — LCD full width, deck+tape LEFT of the screen, tape log visible
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.evaluate(() => document.fonts.ready);
+  const [mast, lcd, deck, screen, tape, status] = await Promise.all(
+    [bb('.masthead'), bb('#lcd'), bb('#faceplate'), bb('.screen'), bb('#tapeLog'), bb('.statusbar')]);
+  expect(lcd.width).toBeGreaterThanOrEqual(1240);                 // full-width LCD
+  expect(deck.right).toBeLessThanOrEqual(screen.x + 1);           // left column…
+  expect(tape.right).toBeLessThanOrEqual(screen.x + 1);
+  expect(screen.x).toBeGreaterThanOrEqual(360);                   // …beside the browse pane
+  expect(mast.width).toBeGreaterThanOrEqual(1240);
+  expect(status.y + status.height).toBeLessThanOrEqual(721);
+  await expect(page.locator('#tapeLog')).toBeVisible();
+  // presets 4×2 grid: first five keys wrap into two rows
+  const keys = await page.locator('#presetStrip .pkey').all();
+  const boxes = [];
+  for (const k of keys) boxes.push(await k.boundingBox());
+  expect(boxes[4].y).toBeGreaterThan(boxes[0].y);                 // 5th key on the next row
+  expect(boxes[1].y).toBeCloseTo(boxes[0].y, 0);                  // 2nd key on the first row
+  // the list gains the promised rows (B2 target ≈ 8.2 rows at 1280×720)
+  const list = await page.locator('#list').boundingBox();
+  expect(list.height).toBeGreaterThanOrEqual(340);
+  // tape log fills with songs and copies on click
+  await page.evaluate(async () => {
+    const s = await import('/js/state.js');
+    s.addSong('TAPE TEST SONG', { name: 'ST' });
+    const r = await import('/js/render.js');
+    r.renderLog();
+  });
+  await expect(page.locator('#tapeList .tape-row').first()).toContainText('TAPE TEST SONG');
 });
 
 test('compact filters fold behind the FILTER toggle; chips clear them (D2)', async ({ page }) => {

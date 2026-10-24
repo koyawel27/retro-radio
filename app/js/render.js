@@ -353,29 +353,57 @@ export function renderLog() {
   el.logList.innerHTML = '';
   if (!store.songs.length) {
     el.logList.innerHTML = '<div class="hint">NO SONGS ON THE TAPE YET</div>';
+  } else {
+    store.songs.forEach((song, i) => {
+      const row = document.createElement('div');
+      row.className = 'row';
+      const main = document.createElement('div');
+      main.className = 'row-main';
+      const title = document.createElement('div');
+      title.className = 'row-name';
+      title.textContent = '\u266A ' + song.t;
+      const sub = document.createElement('div');
+      sub.className = 'row-sub';
+      const d = new Date(song.at || 0);
+      sub.textContent = [song.s, two(d.getHours()) + ':' + two(d.getMinutes())].filter(Boolean).join(' \u00B7 ');
+      main.append(title, sub);
+      row.appendChild(main);
+      row.title = 'click to copy the title';
+      row.addEventListener('click', () => copySong(song.t));
+      el.logList.appendChild(row);
+    });
+  }
+  renderTape();
+}
+
+/* click → clipboard + COPIED flash (shared by the LOG tab and the B2 tape) */
+function copySong(title) {
+  copyText(title);
+  document.dispatchEvent(new CustomEvent('rr:status', { detail: { text: 'COPIED \u2713', kind: 'pause' } }));
+  setTimeout(() => document.dispatchEvent(new CustomEvent('rr:status', { detail: { restore: true } })), 1000);
+}
+
+/* B2 TAPE LOG aside: the newest six entries, always current */
+function renderTape() {
+  el.tapeList.innerHTML = '';
+  if (!store.songs.length) {
+    el.tapeList.innerHTML = '<div class="tape-empty">TAPE IS BLANK</div>';
     return;
   }
-  store.songs.forEach((song, i) => {
+  store.songs.slice(0, 6).forEach(song => {
     const row = document.createElement('div');
-    row.className = 'row';
-    const main = document.createElement('div');
-    main.className = 'row-main';
-    const title = document.createElement('div');
-    title.className = 'row-name';
-    title.textContent = '\u266A ' + song.t;
-    const sub = document.createElement('div');
-    sub.className = 'row-sub';
+    row.className = 'tape-row';
+    const t = document.createElement('span');
+    t.className = 'tape-song';
+    t.textContent = '\u266A ' + song.t;
+    const when = document.createElement('span');
+    when.className = 'tape-when';
     const d = new Date(song.at || 0);
-    sub.textContent = [song.s, two(d.getHours()) + ':' + two(d.getMinutes())].filter(Boolean).join(' \u00B7 ');
-    main.append(title, sub);
-    row.appendChild(main);
+    when.textContent = two(d.getHours()) + ':' + two(d.getMinutes());
+    row.append(t, when);
     row.title = 'click to copy the title';
-    row.addEventListener('click', () => {
-      copyText(song.t);
-      document.dispatchEvent(new CustomEvent('rr:status', { detail: { text: 'COPIED \u2713', kind: 'pause' } }));
-      setTimeout(() => document.dispatchEvent(new CustomEvent('rr:status', { detail: { restore: true } })), 1000);
-    });
-    el.logList.appendChild(row);
+    row.addEventListener('click', () => copySong(song.t));
+    el.tapeList.appendChild(row);
   });
 }
 

@@ -13,6 +13,7 @@ export const el = {
   btnStop: $('btnStop'), btnMute: $('btnMute'),
   vol: $('vol'), volSlider: $('volSlider'), volPct: $('volPct'),
   presetStrip: $('presetStrip'),
+  tapeList: $('tapeList'),
   seekPrev: $('seekPrev'), seekNext: $('seekNext'), seekLabel: $('seekLabel'),
   skinBtn: $('skinBtn'), skinChip: $('skinChip'),
   tabs: $('tabs'),

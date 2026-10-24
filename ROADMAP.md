@@ -136,26 +136,15 @@ visible, send a proper User-Agent, and remain a well-behaved API client.
   swatches, and pixel minimize/maximize/close buttons — consistent across
   full and mini.
 
-- [ ] **B2 · Full-window layout at wide sizes** `P1 · L`
-  The wide window currently reads as a stretched portrait (large empty row
-  middles, over-wide dropdowns, dead space). Two options — pick one:
-  - **Option A — centered chassis:** cap the UI at ~900–960 px, center it,
-    and give the window background a subtle desk texture/vignette so the
-    radio reads as an object.
-  - **Option B — two-pane:** station list left; "now playing" detail right
-    (large display, spectrum, presets, record button). The visualizer's full
-    mode lives here.
-  Either way: cap dropdown widths; consider a station-card grid instead of
-  full-width rows.
-  **NOTE (2026-10-17):** Option A was fully built (v1.6.0, commit 46e216e,
-  920px chassis on a desk) and **reverted the same day by user preference** —
-  the radio stays full-bleed at wide sizes. Don't re-propose the chassis
-  without a fresh ask; Option B remains unexplored.
-  **User clarification (2026-10-23):** keep the app filling the window, not
-  squeezed into a centered chassis. The visualizer must fill the LCD width
-  and mirror around its center line. This local follow-up addresses that
-  rendering defect and makes filters one row on wide windows. A two-pane
-  redesign is not authorized by this slice.
+- [x] **B2 · Full-window layout at wide sizes** `P1 · L` — *implemented 2026-10-24 (Direction A Phase 4)*
+  At ≥900 px: full-width LCD on top, 360 px left column (column-layout
+  faceplate, presets 4×2, TAPE LOG) beside the browse table (~9 rows at
+  1280×720). Dropdown widths capped at 168 px; wide rows are table-style.
+  **History:** Option A (centered chassis) was built as v1.6.0 (46e216e) and
+  reverted the same day by user preference (2026-10-17) — the radio stays
+  full-bleed; don't re-propose the chassis. The user's 2026-10-23
+  clarification (fill the window, full-width mirrored visualizer) led to
+  Direction A, whose Phase 4 delivered this B2 layout.
 
 - [x] **B3 · Mini mode polish** `P1 · S` — *implemented v1.5.0*
   *Already:* system tray icon with menu (Show / Play-Pause / Mini /

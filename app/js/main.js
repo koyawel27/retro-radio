@@ -6,7 +6,7 @@
 import { $, initNet, startClock } from './dom.js';
 import { initAudio, togglePlay, toggleMute, setVolume } from './audio.js';
 import { store } from './state.js';
-import { renderStrip, renderHistory, initTabs, cursorMove, cursorPlay, stepPreset, storePreset } from './render.js';
+import { renderStrip, renderHistory, renderLog, initTabs, cursorMove, cursorPlay, stepPreset, storePreset } from './render.js';
 import { initSearch, loadFilters, doSearch } from './search.js';
 import { initThemes, cycleTheme, unlockGameKid } from './themes.js';
 import { initBridge } from './bridge.js';
@@ -93,6 +93,7 @@ initService();
 
 renderStrip();
 renderHistory();
+renderLog();
 loadFilters();
 doSearch(true);
 initKeyboard();

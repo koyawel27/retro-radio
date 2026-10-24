@@ -890,6 +890,86 @@ body.mini .status-service { display: none; }   /* hatch needs the full screen */
   .key-play { width: 64px; }
 }
 
+/* B2 TAPE LOG aside: B2 wide layout (≥900px) only */
+.tape-log { display: none; }
+.tape-title {
+  font-family: 'Press Start 2P', monospace; font-size: 8px;
+  color: var(--text-dim); letter-spacing: 1px;
+}
+.tape-list { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+.tape-row {
+  display: flex; align-items: baseline; gap: 8px; cursor: pointer;
+  padding: 3px 2px; border-bottom: 2px solid var(--ink);
+}
+.tape-row:hover { background: var(--hover-bg); }
+.tape-song {
+  flex: 1 1 auto; min-width: 0;
+  font-family: 'VT323', monospace; font-size: 16px; color: var(--text-strong);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tape-when { font-family: 'VT323', monospace; font-size: 15px; color: var(--text-dim); flex: 0 0 auto; }
+.tape-empty { font-family: 'VT323', monospace; font-size: 15px; color: var(--faint); padding: 6px 0; }
+
+/* ---------- B2 wide layout (≥900px, D11): full-width LCD, left column
+   (faceplate in column layout + presets 4×2 + TAPE LOG), browse right ---------- */
+
+@media (min-width: 900px) {
+  body:not(.mini) {
+    display: grid;
+    grid-template-columns: 360px minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "mast  mast"
+      "lcd   lcd"
+      "deck  screen"
+      "tape  screen"
+      "status status";
+    column-gap: 8px;
+  }
+  body:not(.mini) .masthead { grid-area: mast; }
+  body:not(.mini) .lcd { grid-area: lcd; margin-bottom: 8px; }
+  body:not(.mini) .deck {
+    grid-area: deck;
+    flex-direction: column; gap: 8px; margin: 0 0 8px 10px;
+  }
+  body:not(.mini) .screen { grid-area: screen; margin: 0 10px 8px 0; min-height: 0; }
+  body:not(.mini) .statusbar { grid-area: status; }
+
+  /* faceplate column layout: PLAY/STOP/MUTE stacked, fader full-width */
+  body:not(.mini) .faceplate { flex-direction: column; align-items: stretch; gap: 6px; padding: 8px; flex: 1 1 auto; min-height: 0; }
+  body:not(.mini) .faceplate .key { width: 100%; height: 42px; }
+  body:not(.mini) .key-stop .klabel { display: inline; }
+  body:not(.mini) .key-mute .kic { display: block; }
+  body:not(.mini) .key-play .lamp,
+  body:not(.mini) .key-mute .mlamp { top: 6px; right: 6px; }
+  body:not(.mini) .vol { flex: 1 0 auto; align-items: center; }
+  body:not(.mini) .reels { margin-left: 0; align-self: center; }
+
+  /* presets 4×2 */
+  body:not(.mini) .preset-strip {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;
+    flex: 0 0 auto;
+  }
+  body:not(.mini) .pkey { min-height: 48px; height: auto; }
+  body:not(.mini) .pkey.empty .p-empty { display: none; }
+  body:not(.mini) .pkey.empty .p-hint { display: none; }
+  body:not(.mini) .pkey.empty::after { content: '—'; font-size: 16px; color: var(--faint); }
+
+  /* TAPE LOG fills the rest of the left column */
+  body:not(.mini) .tape-log {
+    display: flex; flex-direction: column; gap: 4px;
+    grid-area: tape;
+    min-height: 0; flex: 1 1 auto;
+    margin: 0 0 0 10px; padding: 8px;
+    background: var(--panel);
+    border: 3px solid var(--ink);
+    box-shadow: inset 0 0 0 2px var(--edge), 0 0 0 1px #000;
+  }
+
+  /* piano keys keep their taller profile in the column */
+  body[data-material="piano"] .faceplate .key { height: 46px; }
+}
+
 /* ---------- mini mode (fixed 400×250, set by Rust) ---------- */
 
 body.mini .masthead {
