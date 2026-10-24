@@ -51,7 +51,9 @@ A few of them, captured from the live app:
 - **SERVICE panel** — the status-bar SERVICE button flips open a hatch with
   settings (interface SFX, auto-play on start, LOW-BW data saver with a
   session data estimate) and backup: your presets export to the clipboard as
-  M3U or JSON, and a saved JSON backup can be imported back.
+  M3U or JSON, and a saved JSON backup can be imported back. **ADD STATION**
+  (in the same hatch) saves any stream URL — name + address — as a favorite,
+  for stations the radio-browser database doesn't list.
 - **Interface SFX** — soft button blips and a static burst when you dial a
   new station (toggle in SERVICE; silent while the sleep timer runs).
 - **World clock** — the LCD shows the local time at the station's country,

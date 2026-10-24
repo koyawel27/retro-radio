@@ -48,7 +48,7 @@ app/
                   fails silent, gated on store.sfx + sleep lamp
     service.js    SERVICE panel (B5): SFX/AUTO-PLAY/LOW BW toggles, session
                   MB estimate, clipboard M3U/JSON backup (v2 incl. presets)
-                  + import, shortcuts
+                  + import, ADD STATION custom favorites (D9), shortcuts
     tz.js         countrycode → primary IANA zone (station local time, C7)
     themes.js     ALL skin palettes AND materials as data (moulded/machined/
                   piano per skin); generates the CSS variables at boot;

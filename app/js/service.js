@@ -6,8 +6,8 @@
    validated before they touch favorites/history. */
 
 import { $ } from './dom.js';
-import { store, save, LS, PRESET_SLOTS } from './state.js';
-import { copyText, renderStrip, renderHistory } from './render.js';
+import { store, save, LS, PRESET_SLOTS, toggleFavorite } from './state.js';
+import { copyText, renderStrip, renderHistory, renderFaves } from './render.js';
 import { applyTheme } from './themes.js';
 
 let panel = null;
@@ -99,6 +99,102 @@ function importBackup(json) {
   renderHistory();
 }
 
+/* ---- ADD STATION (D9): manual favorites from a name + stream URL ----
+   Custom stations are ordinary favorite records carrying a synthetic
+   `custom-…` uuid (same trick as the EMERGENCY list, B5), so preset slots,
+   backup/M3U export and the rr:play path all work on them unchanged. */
+
+let addPanel = null;
+let addDismiss = [];
+
+function closeAddPanel() {
+  addPanel?.remove();
+  addPanel = null;
+  addDismiss.forEach(off => off());
+  addDismiss = [];
+}
+
+function slugUnique(name) {
+  const base = 'custom-' + (name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '').slice(0, 24) || 'station');
+  let u = base;
+  let n = 2;
+  while (store.favorites.some(f => f.uuid === u)) u = base + '-' + n++;
+  return u;
+}
+
+function submitAdd(nameEl, urlEl, hintEl) {
+  const name = nameEl.value.trim();
+  const url = urlEl.value.trim();
+  if (!name) { hintEl.textContent = 'NAME REQUIRED'; nameEl.focus(); return; }
+  if (!/^https?:\/\/\S+$/i.test(url)) { hintEl.textContent = 'HTTP(S) URL REQUIRED'; urlEl.focus(); return; }
+  if (store.favorites.some(f => f.url_resolved === url)) { hintEl.textContent = 'ALREADY IN FAVORITES'; return; }
+  toggleFavorite({ uuid: slugUnique(name), name, country: 'CUSTOM', url_resolved: url, url });
+  closeAddPanel();
+  renderStrip();
+  renderFaves();
+  document.dispatchEvent(new CustomEvent('rr:status', { detail: { text: 'ADDED \u2713', kind: 'pause' } }));
+  setTimeout(() => document.dispatchEvent(new CustomEvent('rr:status', { detail: { restore: true } })), 1200);
+}
+
+function showAddPanel() {
+  if (addPanel) { closeAddPanel(); return; }
+  addPanel = document.createElement('div');
+  addPanel.id = 'addPanel';
+
+  const title = document.createElement('div');
+  title.className = 'svc-title';
+  title.textContent = 'ADD STATION';
+
+  const name = document.createElement('input');
+  name.className = 'add-input';
+  name.maxLength = 40;
+  name.placeholder = 'STATION NAME';
+  name.autocomplete = 'off';
+
+  const url = document.createElement('input');
+  url.className = 'add-input';
+  url.maxLength = 300;
+  url.placeholder = 'STREAM URL \u2014 HTTPS://\u2026';
+  url.autocomplete = 'off';
+  url.spellcheck = false;
+
+  const hint = document.createElement('span');
+  hint.className = 'add-hint';
+
+  const row = document.createElement('div');
+  row.className = 'svc-row';
+  const add = document.createElement('button');
+  add.className = 'btn btn-tiny';
+  add.textContent = 'ADD';
+  const cancel = document.createElement('button');
+  cancel.className = 'btn btn-tiny';
+  cancel.textContent = 'CANCEL';
+  row.append(add, cancel, hint);
+
+  add.addEventListener('click', () => submitAdd(name, url, hint));
+  cancel.addEventListener('click', closeAddPanel);
+  for (const inp of [name, url]) inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') submitAdd(name, url, hint);
+  });
+
+  addPanel.append(title, name, url, row);
+  document.body.appendChild(addPanel);
+  name.focus();
+
+  // defer so the opening click can't dismiss; outside click / Escape closes
+  setTimeout(() => {
+    const onClick = ev => { if (addPanel && !addPanel.contains(ev.target)) closeAddPanel(); };
+    const onKey = ev => { if (ev.key === 'Escape') closeAddPanel(); };
+    addEventListener('click', onClick);
+    addEventListener('keydown', onKey);
+    addDismiss = [
+      () => removeEventListener('click', onClick),
+      () => removeEventListener('keydown', onKey),
+    ];
+  }, 0);
+}
+
 function showServicePanel() {
   if (panel) { closeServicePanel(); return; }
   panel = document.createElement('div');
@@ -147,7 +243,9 @@ function showServicePanel() {
     }).catch(() => {});
     file.value = '';
   });
-  rowBackup.append(file, actionButton('IMPORT', () => file.click()));
+  rowBackup.append(file,
+    actionButton('IMPORT', () => file.click()),
+    actionButton('ADD STATION', () => { closeServicePanel(); showAddPanel(); }));
 
   const keys = document.createElement('div');
   keys.className = 'svc-keys';

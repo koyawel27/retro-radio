@@ -23,7 +23,7 @@ see §5).
 |---|---|
 | Version | **2.0.0** (package.json, tauri.conf.json, Cargo.toml in sync) — the Direction A redesign release (Phases 0–4, 2026-10-24) |
 | Tags | `v1.2.0` (14696b0) → `v1.3.0` (5d7c87a) → `v1.4.0` (d6cb5ff) → `v1.5.0` → `v1.6.0` (reverted chassis, kept as record) → **`v2.0.0`** |
-| Tests | **41/41 Playwright specs passed** on 2026-10-24 (40 + Phase 4: B2 wide layout). No Rust changed since the last clippy run. |
+| Tests | **43/43 Playwright specs passed** on 2026-10-24 (41 + D9: ADD STATION ×2). No Rust changed since the last clippy run. |
 | Deliverables | Release exe and NSIS installer rebuilt 2026-10-24 at **2.0.0**. |
 | Repo | Local git only — **no remote yet** (GitHub push + CI is the main backlog item) |
 | Docs | README (user-facing, refreshed for 2.0.0), AGENTS.md (editing invariants), this file, docs/design/direction-a/ (design package) |
@@ -555,5 +555,6 @@ cb449ef Phase 1: faceplate + layout budget + stable preset slots/FAVES
 2f6eaf2 Phase 4: B2 wide layout — closes the Direction A plan
 0b57c5a docs: Direction A design package + AGENTS notice + README
 c026c5b docs: regenerate theme screenshots
-(this)  v2.0.0 release commit                        ← tag v2.0.0
+7ad7381 v2.0.0: Direction A release commit               ← tag v2.0.0
+(this)  D9: ADD STATION — custom favorites by stream URL
 ```

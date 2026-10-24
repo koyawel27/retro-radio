@@ -828,6 +828,26 @@ body.mini .status-service { display: none; }   /* hatch needs the full screen */
   border-top: 2px solid var(--ink); padding-top: 6px;
 }
 
+/* ADD STATION overlay (D9): spawned by the SERVICE hatch, same look */
+#addPanel {
+  position: fixed; z-index: 310; right: 10px; bottom: 32px; min-width: 300px;
+  display: flex; flex-direction: column; gap: 8px; padding: 10px;
+  max-width: calc(100vw - 20px);
+  background: var(--panel-2); border: 2px solid var(--ink);
+  box-shadow: 0 0 0 2px #000, 4px 4px 0 rgba(0, 0, 0, 0.5);
+  font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--field-text);
+}
+.add-input {
+  font-family: 'VT323', monospace; font-size: 16px; color: var(--field-text);
+  background: var(--field-bg); border: 2px solid var(--ink);
+  padding: 3px 6px; width: 100%; box-sizing: border-box;
+}
+.add-input::placeholder { color: var(--text-dim); }
+.add-hint {
+  font-family: 'VT323', monospace; font-size: 15px; color: var(--accent);
+  flex: 1 1 auto; line-height: 1.25;
+}
+
 /* ---------- wide windows (≥800px) ---------- */
 
 @media (min-width: 800px) {

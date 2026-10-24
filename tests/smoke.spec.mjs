@@ -549,6 +549,55 @@ test('service panel: toggles persist, LOW BW caps queries, backup export/import'
   await expect(page.locator('#volPct')).toHaveText('40');
 });
 
+test('ADD STATION: custom favorite from name + stream URL (D9)', async ({ page }) => {
+  await boot(page);
+  await page.locator('#btnService').click();
+  await page.locator('#servicePanel button', { hasText: 'ADD STATION' }).click();
+  const form = page.locator('#addPanel');
+  await expect(form).toBeVisible();
+  await form.locator('input').nth(0).fill('MONSTER RX 93.1');
+  await form.locator('input').nth(1).fill('https://in-icecast.eradioportal.com:8443/monsterrrx');
+  await form.locator('button', { hasText: 'ADD' }).click();
+  await expect(form).toBeHidden();
+  // persisted as an ordinary favorite with a synthetic custom- uuid
+  const favs = await page.evaluate(() => JSON.parse(localStorage.getItem('rr.favorites')));
+  expect(favs).toHaveLength(1);
+  expect(favs[0].name).toBe('MONSTER RX 93.1');
+  expect(favs[0].uuid).toBe('custom-monster-rx-93-1');
+  expect(favs[0].url_resolved).toContain('monsterrrx');
+  await expect(page.locator('#presetCount')).toHaveText('1');
+  // listed in FAVES and playable through the normal rr:play path
+  await page.locator('.tab[data-tab="faves"]').click();
+  await page.locator('#faveList .row', { hasText: 'MONSTER RX 93.1' }).click();
+  await expect(page.locator('#lcdStatus')).toHaveText('ON AIR');
+});
+
+test('ADD STATION: rejects duplicate URLs and non-http input', async ({ page }) => {
+  await boot(page);
+  const openForm = async () => {
+    await page.locator('#btnService').click();
+    await page.locator('#servicePanel button', { hasText: 'ADD STATION' }).click();
+  };
+  await openForm();
+  const url = 'https://in-icecast.eradioportal.com:8443/monsterrrx';
+  await page.locator('#addPanel input').nth(0).fill('MONSTER RX 93.1');
+  await page.locator('#addPanel input').nth(1).fill(url);
+  await page.locator('#addPanel button', { hasText: 'ADD' }).click();
+  await expect(page.locator('#addPanel')).toBeHidden();
+  // same URL again → rejected with a hint, panel stays for correction
+  await openForm();
+  await page.locator('#addPanel input').nth(0).fill('MONSTER AGAIN');
+  await page.locator('#addPanel input').nth(1).fill(url);
+  await page.locator('#addPanel button', { hasText: 'ADD' }).click();
+  await expect(page.locator('#addPanel .add-hint')).toHaveText('ALREADY IN FAVORITES');
+  // non-http scheme → rejected too
+  await page.locator('#addPanel input').nth(1).fill('ftp://example.com/x');
+  await page.locator('#addPanel button', { hasText: 'ADD' }).click();
+  await expect(page.locator('#addPanel .add-hint')).toHaveText('HTTP(S) URL REQUIRED');
+  const favs = await page.evaluate(() => JSON.parse(localStorage.getItem('rr.favorites')));
+  expect(favs).toHaveLength(1);
+});
+
 test('boombox skin spins the cassette reels while playing', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('rr.theme', '"boombox"'));
   await boot(page);

@@ -285,7 +285,8 @@ visible, send a proper User-Agent, and remain a well-behaved API client.
   Reopen with the last station loaded (paused); optional "auto-play on
   start" setting. Matches the existing project backlog item.
 
-- [ ] **D9 · Custom stations** `P2 · S`
+- [x] **D9 · Custom stations** `P2 · S` — *shipped 2026-10-24 (post-v2.0.0):
+  ADD STATION form in the SERVICE panel; URL/name entry, no drag-drop yet*
   Add any stream URL manually; accept a dragged URL or .m3u file. Custom
   stations live alongside favorites — radio-browser misses local and obscure
   streams.
