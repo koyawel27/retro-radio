@@ -22,10 +22,30 @@ const RETRY_DELAYS = [1000, 2000, 4000];
 let retries = 0;
 let retryTimer = null;
 
-/* now-playing: song title arrives via 'rr:meta' (proxy.js); the LCD marquee
-   alternates between the station name and the song while playing */
+/* now-playing: song title arrives via 'rr:meta' (proxy.js); compact/wide
+   show it permanently on LCD line 2 (D8) — mini keeps the old 8 s
+   alternation on the single title line */
 let songTitle = null;
 let showSong = false;
+
+const inMini = () => document.body.classList.contains('mini');
+
+/* line 2 shows the song, or a ~1.5 s transient (VOL 62 / MUTED · VOL 62) */
+let transTimer = null;
+function paintSong() {
+  el.lcdSong.textContent = songTitle ? '\u266A ' + songTitle.toUpperCase() : '';
+}
+function showTransient(text) {
+  if (inMini()) return;                 // mini has no line 2
+  el.lcdSong.textContent = text;
+  el.lcdSong.classList.add('trans');
+  clearTimeout(transTimer);
+  transTimer = setTimeout(() => {
+    transTimer = null;
+    el.lcdSong.classList.remove('trans');
+    paintSong();
+  }, 1500);
+}
 
 function marqueeText() {
   if (showSong && songTitle && store.current) return '\u266A ' + songTitle.toUpperCase();
@@ -38,8 +58,12 @@ function marqueeText() {
    restored from this memo when its owner says it's done */
 let statusMemo = { kind: 'off', text: 'OFF' };
 
+/* faceplate transport state (CSS reads it: lamps, PLAY icon swap) */
+const FACEPLATE_STATE = { off: 'standby', pause: 'standby', buf: 'tuning', on: 'onair', err: 'nosignal' };
+
 function setStatus(kind, text) {
   statusMemo = { kind, text };
+  el.faceplate.dataset.state = FACEPLATE_STATE[kind] || 'standby';
   el.lcdStatus.className = 'st-' + kind;
   el.lcdStatus.textContent = text;
 }
@@ -120,6 +144,7 @@ function playStation(st) {
   songTitle = null;
   showSong = false;
   setMarquee(marqueeText());
+  paintSong();
   updateMeta();
   setStatus('buf', 'TUNING...');
   tune(st);
@@ -201,6 +226,7 @@ function stopRadio() {
   setStatus('off', 'OFF');
   el.lcdMeta.textContent = '';
   setMarquee(marqueeText());
+  paintSong();
   setTrayTooltip('RADIO-TRON 3000');
   refreshActiveRows();
   syncTransport();
@@ -210,7 +236,7 @@ function syncTransport() {
   const playing = !!store.current && !audio.paused && store.wantPlay;
   store.playing = playing;
   document.body.classList.toggle('playing', playing);   // cassette reels (C2)
-  el.btnPlay.textContent = playing ? 'PAUSE' : 'PLAY';
+  el.btnPlayLabel.textContent = playing ? 'PAUSE' : (statusMemo.kind === 'err' ? 'RETRY' : 'PLAY');
   el.btnPlay.classList.toggle('playing', playing);
   el.btnStop.disabled = !store.current;
   setTrayEq(playing);
@@ -254,7 +280,9 @@ function setVolume(v, keepMute) {
   if (!keepMute) audio.muted = false;          // nudging volume cancels mute
   el.btnMute.classList.toggle('pressed', audio.muted);
   el.vol.value = store.volume;
+  el.volSlider.style.setProperty('--vol', store.volume + '%');   // fader paint (D7)
   el.volPct.textContent = audio.muted ? '---' : String(store.volume);
+  showTransient('VOL ' + store.volume);
   save(LS.vol, store.volume);
 }
 
@@ -262,6 +290,7 @@ function toggleMute() {
   audio.muted = !audio.muted;
   el.btnMute.classList.toggle('pressed', audio.muted);
   el.volPct.textContent = audio.muted ? '---' : String(store.volume);
+  showTransient(audio.muted ? 'MUTED \u00B7 VOL ' + store.volume : 'VOL ' + store.volume);
 }
 
 /* ---- wiring ---- */
@@ -271,6 +300,11 @@ export function initAudio() {
   audio.style.display = 'none';
   document.body.appendChild(audio);
   el.vol.addEventListener('input', () => setVolume(Number(el.vol.value)));
+  // mouse wheel over the fader adjusts volume (D7)
+  el.volSlider.addEventListener('wheel', e => {
+    e.preventDefault();
+    setVolume(store.volume + (e.deltaY < 0 ? 5 : -5));
+  }, { passive: false });
   el.btnMute.addEventListener('click', toggleMute);
   el.btnPlay.addEventListener('click', togglePlay);
   el.btnStop.addEventListener('click', stopRadio);
@@ -294,15 +328,18 @@ export function initAudio() {
     if (!store.current || !title || title === songTitle) return;
     songTitle = title;
     showSong = true;
-    if (!audio.paused) setMarquee(marqueeText());
+    if (inMini()) setMarquee(marqueeText());       // mini: alternates on line 1
+    else if (!transTimer) paintSong();             // full: permanent line 2
     pushMediaSession();
     setTrayTooltip(store.current.name + ' \u266A ' + title);
   };
   listenMeta(applyTitle);
   setInterval(() => { getLastTitle().then(applyTitle); }, 3000);
-  // alternate station name / song title on the LCD while playing
+  // MINI keeps the station ↔ song alternation on the title line; full
+  // windows pin the song to line 2 instead (D8)
   setInterval(() => {
     if (!store.current || !songTitle || audio.paused) return;
+    if (!inMini()) return;
     showSong = !showSong;
     setMarquee(marqueeText());
   }, 8000);

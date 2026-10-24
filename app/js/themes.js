@@ -148,6 +148,12 @@ export function applyTheme(id) {
   document.body.dataset.theme = id;
   save(LS.theme, id);
   document.querySelectorAll('.skin').forEach(s => s.classList.toggle('active', s.dataset.id === id));
+  // compact SKIN button shows the current skin's swatch chip
+  const t = THEMES.find(x => x.id === id);
+  if (t) {
+    const chip = document.getElementById('skinChip');
+    if (chip) chip.style.background = 'linear-gradient(135deg, ' + t.sw[0] + ' 50%, ' + t.sw[1] + ' 50%)';
+  }
 }
 
 function renderSkins() {

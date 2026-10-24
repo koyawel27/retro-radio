@@ -6,7 +6,7 @@
 import { $, initNet, startClock } from './dom.js';
 import { initAudio, togglePlay, toggleMute, setVolume } from './audio.js';
 import { store } from './state.js';
-import { renderPresets, renderHistory, initTabs, cursorMove, cursorPlay } from './render.js';
+import { renderStrip, renderHistory, initTabs, cursorMove, cursorPlay, stepPreset, storePreset } from './render.js';
 import { initSearch, loadFilters, doSearch } from './search.js';
 import { initThemes, cycleTheme, unlockGameKid } from './themes.js';
 import { initBridge } from './bridge.js';
@@ -20,8 +20,10 @@ import { scan } from './scan.js';
    Skipped while a control is focused so Space/Enter activate the focused
    button natively instead of double-firing. ArrowUp/Down navigate the Browse
    list when the Browse tab is visible; otherwise they change volume.
-   1–8 tune the first eight presets, M mutes, R scans to a random station
-   (all three ignored while Ctrl/Alt/Cmd is held — that's the browser's). */
+   ArrowLeft/Right step presets in mini mode only (D5).
+   1–8 tune preset slots, Shift+1–8 store the current station into a slot
+   (D4), M mutes, R scans to a random station (all ignored while
+   Ctrl/Alt/Cmd is held — that's the browser's). */
 
 /* Konami easter egg (C10): ↑↑↓↓←→←→BA unlocks the secret GAME KID skin.
    Arrows also do their normal job while the code is being entered. */
@@ -52,13 +54,25 @@ function initKeyboard() {
       e.preventDefault();
       if (browseActive()) cursorMove(1); else setVolume(store.volume - 5);
     }
+    if (e.code === 'ArrowLeft' && document.body.classList.contains('mini')) {
+      e.preventDefault();
+      stepPreset(-1);
+    }
+    if (e.code === 'ArrowRight' && document.body.classList.contains('mini')) {
+      e.preventDefault();
+      stepPreset(1);
+    }
     if (e.code === 'F2') { e.preventDefault(); cycleTheme(); }
     if (mod) return;
     if (e.code === 'KeyM') { e.preventDefault(); toggleMute(); }
     if (e.code === 'KeyR') { e.preventDefault(); scan(); }
     if (e.key >= '1' && e.key <= '8') {
-      const st = store.favorites[Number(e.key) - 1];
-      if (st) document.dispatchEvent(new CustomEvent('rr:play', { detail: st }));
+      const idx = Number(e.key) - 1;
+      if (e.shiftKey) storePreset(idx);          // Shift+n stores (D4)
+      else {
+        const st = store.presets[idx];
+        if (st) document.dispatchEvent(new CustomEvent('rr:play', { detail: st }));
+      }
     }
   });
 }
@@ -77,7 +91,7 @@ initSleep();
 initSfx();
 initService();
 
-renderPresets();
+renderStrip();
 renderHistory();
 loadFilters();
 doSearch(true);
@@ -85,3 +99,8 @@ initKeyboard();
 
 // SCAN: random station, weighted toward the popular head of the dial
 $('btnScan').addEventListener('click', scan);
+// compact SKIN button cycles like F2 (the swatch row shows when wide)
+$('skinBtn').addEventListener('click', cycleTheme);
+// mini seek row: ◀/▶ step the preset slots (same as ←/→ in mini)
+$('seekPrev').addEventListener('click', () => stepPreset(-1));
+$('seekNext').addEventListener('click', () => stepPreset(1));

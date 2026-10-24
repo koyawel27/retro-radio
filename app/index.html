@@ -12,7 +12,7 @@
   <div class="flicker" aria-hidden="true"></div>
   <div id="crt" aria-hidden="true"></div>
 
-  <!-- MASTHEAD = custom titlebar (frameless window: drag region + window buttons) -->
+  <!-- MASTHEAD = one-row titlebar (frameless: drag region + window buttons) -->
   <header class="masthead" id="masthead" data-tauri-drag-region>
     <div class="logo" data-tauri-drag-region>
       <div class="logo-mark" aria-hidden="true" data-tauri-drag-region></div>
@@ -22,6 +22,8 @@
       </div>
     </div>
     <div class="mast-right" data-tauri-drag-region>
+      <!-- compact: one SKIN button (click = cycle like F2); wide: swatches -->
+      <button class="skin-btn" id="skinBtn" title="skin (F2 to cycle)"><span class="skin-chip" id="skinChip"></span>SKIN</button>
       <div class="skins" id="skins" title="SKIN"></div>
       <div class="power-led" id="netLed" title="network status"></div>
       <div class="win-controls" id="winControls" title="window">
@@ -32,12 +34,13 @@
     </div>
   </header>
 
-  <!-- LCD DISPLAY -->
+  <!-- LCD DISPLAY (line 1 station, line 2 song, mirrored bars, status row) -->
   <section class="lcd px-inset" id="lcd" aria-label="now playing display">
     <div class="lcd-sheen" aria-hidden="true"></div>
     <div class="lcd-title-wrap">
       <div class="lcd-title" id="lcdTitle"><span id="lcdText">NO STATION LOADED</span></div>
     </div>
+    <div class="lcd-song" id="lcdSong"></div>
     <canvas id="viz" aria-hidden="true"></canvas>
     <div class="lcd-statusrow">
       <span id="lcdStatus" class="st-off" aria-live="polite">OFF</span>
@@ -46,75 +49,101 @@
     </div>
   </section>
 
-  <!-- TRANSPORT CONTROLS -->
-  <section class="transport">
-    <button class="btn btn-primary" id="btnPlay">PLAY</button>
-    <button class="btn" id="btnStop">STOP</button>
-    <div class="vol">
-      <button class="btn btn-tiny" id="btnMute" title="mute">MUTE</button>
-      <div class="vol-slider">
-        <input type="range" id="vol" min="0" max="100" value="80" />
-        <div class="vol-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <!-- DECK: faceplate + preset keys (one row when wide) -->
+  <div class="deck">
+    <!-- FACEPLATE: PLAY/PAUSE · STOP · MUTE · segmented fader · readout -->
+    <section class="faceplate" id="faceplate" data-state="standby">
+      <button class="btn btn-primary key key-play" id="btnPlay" title="play / pause (Space)">
+        <span class="lamp" aria-hidden="true"></span>
+        <i class="kic k-play" aria-hidden="true"></i>
+        <i class="kic k-pause" aria-hidden="true"></i>
+        <span class="klabel" id="btnPlayLabel">PLAY</span>
+      </button>
+      <button class="btn key key-stop" id="btnStop" title="stop">
+        <i class="kic k-stop" aria-hidden="true"></i>
+        <span class="klabel">STOP</span>
+      </button>
+      <button class="btn key key-mute" id="btnMute" title="mute (M)">
+        <span class="mlamp" aria-hidden="true"></span>
+        <i class="kic k-mute" aria-hidden="true"></i>
+        <span class="klabel">MUTE</span>
+      </button>
+      <div class="vol">
+        <div class="vol-slider" id="volSlider">
+          <div class="vol-track" aria-hidden="true"></div>
+          <div class="vol-fill" id="volFill" aria-hidden="true"></div>
+          <input type="range" id="vol" min="0" max="100" value="80" title="volume (mouse wheel works too)" />
+        </div>
+        <span class="vol-pct" id="volPct">80</span>
       </div>
-      <span class="vol-pct" id="volPct">80</span>
-    </div>
-    <!-- cassette reels: only the BOOMBOX skin has them (CSS) -->
-    <div class="reels" aria-hidden="true"><i></i><i></i></div>
-  </section>
+      <!-- cassette reels: only the BOOMBOX skin has them (CSS) -->
+      <div class="reels" aria-hidden="true"><i></i><i></i></div>
+    </section>
+
+    <!-- PRESET KEYS P1–P8 (fixed slots; right-click / hold to store) -->
+    <section class="preset-strip" id="presetStrip" aria-label="preset keys"></section>
+  </div>
+
+  <!-- MINI SEEK ROW (mini mode only: ◀ P3 · STATION NAME ▶) -->
+  <div class="seek" id="seekRow">
+    <button class="btn btn-tiny key-seek" id="seekPrev" title="previous preset (←)"><i class="kic k-prev" aria-hidden="true"></i></button>
+    <span class="seek-label" id="seekLabel" aria-live="polite">NO PRESETS</span>
+    <button class="btn btn-tiny key-seek" id="seekNext" title="next preset (→)"><i class="kic k-next" aria-hidden="true"></i></button>
+  </div>
 
   <main class="screen px-inset">
-    <!-- TAB STRIP + SEARCH (always visible; search only affects Browse) -->
+    <!-- HEADER: tabs + search (+ FILTER toggle compact / inline selects wide) -->
     <div class="toprow">
       <nav class="tabs" id="tabs">
         <button class="tab active" data-tab="browse">BROWSE</button>
-        <button class="tab" data-tab="presets">PRESETS <span class="tab-count" id="presetCount">0</span></button>
+        <button class="tab" data-tab="faves">FAVES <span class="tab-count" id="presetCount">0</span></button>
         <button class="tab" data-tab="history">HISTORY</button>
       </nav>
       <div class="searchgrp" id="searchGrp">
         <input type="text" id="searchInput" placeholder="SEARCH..." spellcheck="false" autocomplete="off" />
         <button class="btn btn-tiny hidden" id="btnClearSearch" title="clear search">&times;</button>
-        <button class="btn btn-tiny" id="btnScan" title="tune to a random station (R)">SCAN</button>
         <button class="btn btn-tiny" id="btnGo">GO</button>
+        <button class="btn btn-tiny" id="btnFilters" title="country / genre / sort / bitrate"><span class="flabel">FILTER </span><i class="kic k-caret" aria-hidden="true"></i></button>
       </div>
-    </div>
-
-    <!-- BROWSE -->
-    <section class="view" id="view-browse">
-      <div class="tuner">
-        <div class="tuner-row selects">
-          <select id="selCountry"><option value="">ALL COUNTRIES</option></select>
-          <select id="selTag"><option value="">ALL GENRES</option></select>
-          <select id="selSort">
-            <option value="clickcount">POPULAR</option>
-            <option value="votes">TOP VOTES</option>
-            <option value="name_asc">NAME A-Z</option>
-            <option value="name_desc">NAME Z-A</option>
-          </select>
-          <select id="selBitrate" title="minimum stream quality">
-            <option value="">ANY BITRATE</option>
-            <option value="64">64K+</option>
-            <option value="96">96K+</option>
-            <option value="128">128K+</option>
-            <option value="192">192K+</option>
-          </select>
-        </div>
+      <div class="selects" id="filterDrawer">
+        <select id="selCountry"><option value="">ALL COUNTRIES</option></select>
+        <select id="selTag"><option value="">ALL GENRES</option></select>
+        <select id="selSort">
+          <option value="clickcount">POPULAR</option>
+          <option value="votes">TOP VOTES</option>
+          <option value="name_asc">NAME A-Z</option>
+          <option value="name_desc">NAME Z-A</option>
+        </select>
+        <select id="selBitrate" title="minimum stream quality">
+          <option value="">ANY BITRATE</option>
+          <option value="64">64K+</option>
+          <option value="96">96K+</option>
+          <option value="128">128K+</option>
+          <option value="192">192K+</option>
+        </select>
         <div class="tuner-row hidden" id="filterRetryRow">
           <button class="btn btn-tiny" id="btnRetryFilters" title="reload country/genre lists">RETRY FILTERS</button>
         </div>
       </div>
+    </div>
+    <!-- active-filter chips (compact only, while filters are active) -->
+    <div class="chips" id="filterChips"></div>
+
+    <!-- BROWSE -->
+    <section class="view" id="view-browse">
       <div class="list" id="list">
         <div class="hint">SCANNING THE AIRWAVES...</div>
       </div>
       <div class="list-foot">
-        <span id="hits">STATIONS: 0</span>
+        <span class="foot-count"><span id="hits">0+</span> <span class="credit">· RADIO-BROWSER.INFO</span></span>
+        <button class="btn btn-tiny" id="btnScan" title="tune to a random station (R)">SCAN</button>
         <button class="btn btn-tiny hidden" id="btnMore">MORE</button>
       </div>
     </section>
 
-    <!-- PRESETS -->
-    <section class="view hidden" id="view-presets">
-      <div class="preset-grid" id="presetGrid"></div>
-      <p class="tip">TAP &#9829; IN BROWSE TO MEMORIZE A STATION HERE</p>
+    <!-- FAVES (all favorites) -->
+    <section class="view hidden" id="view-faves">
+      <div class="list list-solo" id="faveList"></div>
     </section>
 
     <!-- HISTORY -->
@@ -128,16 +157,13 @@
   </main>
 
   <footer class="statusbar">
-    <div class="status-info">
-    <span class="status-item" id="netStatus">BOOTING...</span>
-    <span class="status-item credit">RADIO-BROWSER.INFO</span>
-    </div>
-    <div class="status-actions">
-    <button class="btn btn-tiny status-pin" id="btnPin" title="keep the radio on top of other windows">PIN</button>
-    <button class="btn btn-tiny status-service" id="btnService" title="settings, backup & shortcuts">SERVICE</button>
-    <button class="btn btn-tiny status-sleep" id="btnSleep" title="sleep timer — click: 15 / 30 / 60 min, right-click: set minutes">SLEEP</button>
-    <button class="btn btn-tiny status-mini" id="btnMini" title="floating mini player">MINI</button>
-    </div>
+    <span class="status-item net" id="netStatus">BOOTING...</span>
+    <span class="status-actions">
+      <button class="btn btn-tiny status-pin" id="btnPin" title="keep the radio on top of other windows">PIN</button>
+      <button class="btn btn-tiny status-service" id="btnService" title="settings, backup & shortcuts">SERVICE</button>
+      <button class="btn btn-tiny status-sleep" id="btnSleep" title="sleep timer — click: 15 / 30 / 60 min, right-click: set minutes">SLEEP</button>
+      <button class="btn btn-tiny status-mini" id="btnMini" title="floating mini player">MINI</button>
+    </span>
   </footer>
 
   <script type="module" src="js/main.js"></script>

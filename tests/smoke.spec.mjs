@@ -111,7 +111,7 @@ test('boots, fetches the API and renders 30 rows with STATIONS counter', async (
   await boot(page);
   await expect(page.locator('#list .row')).toHaveCount(30);
   await expect(page.locator('#list .row').first()).toContainText('TEST STATION 00');
-  await expect(page.locator('#hits')).toHaveText('STATIONS: 30+');
+  await expect(page.locator('#hits')).toHaveText('30+');
   await expect(page.locator('#netStatus')).toHaveText('NET: ONLINE');
   await expect(page.locator('#selCountry')).toContainText(/testland/i);
 });
@@ -120,7 +120,7 @@ test('MORE appends the next page and hides itself on a partial page', async ({ p
   await boot(page, { searchPages: [PAGE_A, PAGE_B] });
   await page.locator('#btnMore').click();
   await expect(page.locator('#list .row')).toHaveCount(42);
-  await expect(page.locator('#hits')).toHaveText('STATIONS: 42');
+  await expect(page.locator('#hits')).toHaveText('42');   // partial page → no '+'
   await expect(page.locator('#btnMore')).toBeHidden();
 });
 
@@ -132,14 +132,32 @@ test('search box issues a new query with the typed name', async ({ page }) => {
   await expect(page.locator('#list .row')).toHaveCount(30);
 });
 
-test('heart adds a preset; removing it from PRESETS clears the count', async ({ page }) => {
+test('hearts feed FAVES; preset slots are separate and stable (D3/D4)', async ({ page }) => {
   await boot(page);
+  // heart a station → FAVES count 1 + listed in the FAVES tab
   await page.locator('#list .row').first().locator('.heart').click();
   await expect(page.locator('#presetCount')).toHaveText('1');
-  await page.locator('.tab[data-tab="presets"]').click();
-  await expect(page.locator('#presetGrid .preset:not(.empty)')).toHaveCount(1);
-  await expect(page.locator('#presetGrid .preset.empty')).toHaveCount(7);
-  await page.locator('#presetGrid .preset .p-x').click();
+  await page.locator('.tab[data-tab="faves"]').click();
+  await expect(page.locator('#faveList .row')).toHaveCount(1);
+  // slot strip: P1 empty (favorites no longer occupy slots automatically)
+  await expect(page.locator('#presetStrip .pkey.empty')).toHaveCount(8);
+  // store the current station into P1 via Shift+1, then tune it with 1
+  await page.locator('.tab[data-tab="browse"]').click();
+  await page.locator('#list .row').first().click();
+  await expect(page.locator('#lcdStatus')).toHaveText('ON AIR');
+  await page.keyboard.press('Shift+1');
+  await expect(page.locator('#presetStrip .pkey').first()).toContainText('TEST STATION 00');
+  await page.locator('#btnStop').click();
+  await expect(page.locator('#lcdStatus')).toHaveText('OFF');
+  await page.keyboard.press('1');
+  await expect(page.locator('#lcdStatus')).toHaveText('ON AIR');
+  // adding/removing favorites never disturbs the slots
+  await page.locator('#list .row').nth(1).locator('.heart').click();
+  await page.locator('#list .row').nth(1).locator('.heart').click();
+  await expect(page.locator('#presetStrip .pkey').first()).toContainText('TEST STATION 00');
+  // unheart from the FAVES tab clears the count
+  await page.locator('.tab[data-tab="faves"]').click();
+  await page.locator('#faveList .row .heart').click();
   await expect(page.locator('#presetCount')).toHaveText('0');
 });
 
@@ -201,13 +219,14 @@ test('bitrate filter issues bitrateMin in the query', async ({ page }) => {
   await expect(page.locator('#list .row').first()).toBeVisible();
 });
 
-test('visualizer canvas renders in full mode and hides in mini mode', async ({ page }) => {
+test('visualizer canvas renders in full mode and stays visible in mini (D5)', async ({ page }) => {
   await boot(page);
   await expect(page.locator('#viz')).toBeVisible();
   const size = await page.evaluate(() => ({ w: document.getElementById('viz').width, h: document.getElementById('viz').height }));
   expect(size.w).toBeGreaterThan(0);
   await page.evaluate(() => document.body.classList.add('mini'));
-  await expect(page.locator('#viz')).toBeHidden();
+  await expect(page.locator('#viz')).toBeVisible();
+  await expect(page.locator('#seekRow')).toBeVisible();
 });
 
 test('frameless shell: window controls only under Tauri; PIN toggles; CRT warm-up on play', async ({ page }) => {
@@ -255,23 +274,23 @@ test('sleep button cycles 15/30/60/off with an LCD countdown', async ({ page }) 
   await expect(page.locator('#clock')).toHaveText(/\d\d:\d\d:\d\d/, { timeout: 3000 });
 });
 
-test('status bar right cluster reads credit | PIN | SERVICE | SLEEP | MINI', async ({ page }) => {
+test('status bar: NET word left, then PIN | SERVICE | SLEEP | MINI to the right', async ({ page }) => {
   await boot(page);
   const x = await page.evaluate(() => {
     const r = id => document.getElementById(id).getBoundingClientRect();
     return {
-      credit: r('netStatus').right,           // last left-cluster item
+      net: r('netStatus'),
       pin: r('btnPin'), service: r('btnService'),
       sleep: r('btnSleep'), mini: r('btnMini'),
     };
   });
-  expect(x.credit).toBeLessThanOrEqual(x.pin.left);
+  expect(x.net.right).toBeLessThanOrEqual(x.pin.left);
   expect(x.pin.right).toBeLessThanOrEqual(x.service.left);
   expect(x.service.right).toBeLessThanOrEqual(x.sleep.left);
   expect(x.sleep.right).toBeLessThanOrEqual(x.mini.left);
 });
 
-test('compact and wide windows keep search, footer and shell controls usable', async ({ page }) => {
+test('Direction A budget: bands, fader and keys at 430×660 / 1280×720 / mini', async ({ page }) => {
   await boot(page);
   // Reveal native chrome for layout coverage without invoking native commands.
   await page.evaluate(() => document.body.classList.add('tauri'));
@@ -279,34 +298,51 @@ test('compact and wide windows keep search, footer and shell controls usable', a
     await page.setViewportSize({ width, height });
     await page.evaluate(() => document.fonts.ready);
     const search = await page.locator('#searchInput').boundingBox();
-    expect(search.width).toBeGreaterThan(130);
-    for (const selector of ['#btnWinClose', '#btnPin', '#btnService', '#btnSleep', '#btnMini', '.credit']) {
+    expect(search.width, `${width}: search`).toBeGreaterThan(80);
+    for (const selector of ['#btnWinClose', '#btnPin', '#btnService', '#btnSleep', '#btnMini', '.credit', '#btnScan']) {
       const box = await page.locator(selector).boundingBox();
-      expect(box.x, selector).toBeGreaterThanOrEqual(0);
-      expect(box.x + box.width, selector).toBeLessThanOrEqual(width);
-      expect(box.y + box.height, selector).toBeLessThanOrEqual(height);
-      expect(box.height, selector).toBeGreaterThan(0);
+      expect(box.x, `${width} ${selector}`).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width, `${width} ${selector}`).toBeLessThanOrEqual(width);
+      expect(box.y + box.height, `${width} ${selector}`).toBeLessThanOrEqual(height);
+      expect(box.height, `${width} ${selector}`).toBeGreaterThan(0);
     }
-    // At minimum height the browse surface can scroll, but rows must remain reachable.
-    await page.locator('#list').scrollIntoViewIfNeeded();
-    const list = await page.locator('#list').boundingBox();
-    expect(list.height).toBeGreaterThan(40);
-    expect(list.y + list.height).toBeLessThanOrEqual(height);
+    // service hatch fits the viewport
     await page.locator('#btnService').click();
     const panel = await page.locator('#servicePanel').boundingBox();
     expect(panel.x).toBeGreaterThanOrEqual(0);
     expect(panel.x + panel.width).toBeLessThanOrEqual(width);
     await page.keyboard.press('Escape');
   }
+  const band = async sel => {
+    const b = await page.locator(sel).boundingBox();
+    return { h: b.height, w: b.width };
+  };
+  // compact budget (430×660): ≥260px list, ≥150px fader, ≥40px keys, 8 slots
+  await page.setViewportSize({ width: 430, height: 660 });
+  await page.evaluate(() => document.fonts.ready);
+  expect((await band('#list')).h).toBeGreaterThanOrEqual(260);
+  expect((await band('#volSlider')).w).toBeGreaterThanOrEqual(150);
+  for (const k of ['#btnPlay', '#btnStop', '#btnMute']) expect((await band(k)).h, k).toBeGreaterThanOrEqual(40);
+  await expect(page.locator('#presetStrip .pkey')).toHaveCount(8);
+  // wide budget (1280×720): ≥300px list, ≥44px keys, selects inline
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.evaluate(() => document.fonts.ready);
+  expect((await band('#list')).h).toBeGreaterThanOrEqual(300);
+  for (const k of ['#btnPlay', '#btnStop', '#btnMute']) expect((await band(k)).h, k).toBeGreaterThanOrEqual(44);
+  await expect(page.locator('#selCountry')).toBeVisible();       // inline selects, no drawer
+  await expect(page.locator('#btnFilters')).toBeHidden();
+  // mini (400×250): every control inside the window, seek row visible
   await page.setViewportSize({ width: 400, height: 250 });
   await page.evaluate(() => {
     document.body.classList.add('mini');
     document.querySelector('#btnMini').textContent = 'RESTORE';
   });
-  for (const selector of ['#btnWinClose', '#btnPlay', '#btnMute', '#btnSleep', '#btnMini']) {
+  await expect(page.locator('#seekRow')).toBeVisible();
+  for (const selector of ['#btnWinClose', '#btnPlay', '#btnMute', '#seekPrev', '#seekNext', '#seekLabel', '#btnSleep', '#btnMini', '#viz']) {
     const box = await page.locator(selector).boundingBox();
     expect(box.x + box.width, selector).toBeLessThanOrEqual(400);
     expect(box.y + box.height, selector).toBeLessThanOrEqual(250);
+    expect(box.height, selector).toBeGreaterThan(0);
   }
 });
 
@@ -344,11 +380,9 @@ test('sleep timer accepts a custom duration from the right-click panel', async (
   const order = await page.evaluate(() => {
     const s = document.getElementById('btnSleep').getBoundingClientRect();
     const m = document.getElementById('btnMini').getBoundingClientRect();
-    const c = document.querySelector('.statusbar .credit').getBoundingClientRect();
-    return { beforeMini: s.right <= m.left, afterCredit: c.right <= s.left };
+    return { beforeMini: s.right <= m.left };
   });
   expect(order.beforeMini).toBe(true);
-  expect(order.afterCredit).toBe(true);
   // custom duration: 45 min, then steppers nudge by 5
   await page.locator('#btnSleep').click({ button: 'right' });
   await page.locator('#sleepPanel input').fill('40');
@@ -394,13 +428,17 @@ test('SCAN tunes a weighted-random station; R does the same', async ({ page }) =
   await expect(page.locator('#lcdStatus')).toHaveText('ON AIR');
 });
 
-test('keyboard: M mutes, 1–8 tune presets', async ({ page }) => {
+test('keyboard: M mutes, 1–8 tune slots, Shift+1–8 stores (D4)', async ({ page }) => {
   await boot(page);
   await page.keyboard.press('m');
   await expect(page.locator('#volPct')).toHaveText('---');
   await page.keyboard.press('m');
   await expect(page.locator('#volPct')).toHaveText('80');
-  await page.locator('#list .row').first().locator('.heart').click();
+  // empty slot: 1 does nothing until something is stored there
+  await page.locator('#list .row').first().click();
+  await page.keyboard.press('Shift+1');
+  await expect(page.locator('#presetStrip .pkey').first()).toContainText('TEST STATION 00');
+  await page.locator('#btnStop').click();
   await page.keyboard.press('1');
   await expect(page.locator('#lcdStatus')).toHaveText('ON AIR');
   await expect(page.locator('#lcdText')).toContainText('TEST STATION 00');
@@ -441,7 +479,7 @@ test('permanently dead stream gives up at NO SIGNAL', async ({ page }) => {
   await expect(page.locator('#list .row').first()).toContainText('TEST STATION 00');
   await page.locator('#list .row').first().click();
   await expect(page.locator('#lcdStatus')).toHaveText('NO SIGNAL', { timeout: 15000 });
-  await expect(page.locator('#btnPlay')).toHaveText('PLAY');
+  await expect(page.locator('#btnPlay')).toHaveText('RETRY');   // D6: NO SIGNAL offers RETRY
 });
 
 test('sleep timer fades the volume over its final minute', async ({ page }) => {
@@ -482,12 +520,14 @@ test('service panel: toggles persist, LOW BW caps queries, backup export/import'
   const reqP = page.waitForRequest(r => r.url().includes('name=jazz'));
   await page.locator('#searchInput').fill('jazz');
   expect((await reqP).url()).toContain('bitrateMax=64');
-  // backup export lands on the clipboard as JSON
+  // backup export lands on the clipboard as JSON (v2 carries the slots)
   await page.locator('#list .row').first().locator('.heart').click();
   await panel.locator('button', { hasText: 'COPY BACKUP' }).click();
   const backup = JSON.parse(await page.evaluate(() => window.__copies[0]));
   expect(backup.app).toBe('radio-tron-3000');
+  expect(backup.version).toBe(2);
   expect(backup.favorites).toHaveLength(1);
+  expect(backup.presets).toHaveLength(8);
   // import restores favorites from a backup file
   await page.locator('#list .row').first().locator('.heart').click();   // remove again
   await page.locator('#servicePanel input[type=file]').setInputFiles({
@@ -534,4 +574,48 @@ test('LCD meta shows the station\u2019s local time for known countries', async (
   await boot(page, { searchPages: [US] });
   await page.locator('#list .row').first().click();
   await expect(page.locator('#lcdMeta')).toHaveText(/MP3 128K \u00B7 US \u00B7 \d\d:\d\d/);
+});
+
+test('first boot after Phase 1 migrates favorites into P1\u2013P8 (D4)', async ({ page }) => {
+  // three favorites from the pre-Phase-1 layout, no rr.presets yet
+  await page.addInitScript(() => {
+    const f = [1, 2, 3].map(i => ({
+      uuid: 'old-' + i, name: 'OLD FAV ' + i, country: 'X', countrycode: 'XX',
+      tags: '', codec: 'MP3', bitrate: 128, url_resolved: 'https://stream.example/old' + i,
+    }));
+    localStorage.setItem('rr.favorites', JSON.stringify(f));
+  });
+  await boot(page);
+  await expect(page.locator('#presetStrip .pkey')).toHaveCount(8);
+  await expect(page.locator('#presetStrip .pkey.empty')).toHaveCount(5);   // P4–P8 empty
+  await expect(page.locator('#presetStrip .pkey').first()).toContainText('OLD FAV 1');
+  // the old array is snapshotted for recovery, slots persisted
+  const st = await page.evaluate(() => ({
+    bak: JSON.parse(localStorage.getItem('rr.favbak') || '[]').length,
+    slots: JSON.parse(localStorage.getItem('rr.presets') || '[]').filter(Boolean).length,
+  }));
+  expect(st.bak).toBe(3);
+  expect(st.slots).toBe(3);
+  // new favorites append without touching the slots
+  await page.locator('#list .row').nth(5).locator('.heart').click();
+  await expect(page.locator('#presetStrip .pkey.empty')).toHaveCount(5);
+});
+
+test('compact filters fold behind the FILTER toggle; chips clear them (D2)', async ({ page }) => {
+  await boot(page);
+  await page.setViewportSize({ width: 430, height: 660 });
+  // drawer hidden until the toggle opens it
+  await expect(page.locator('#selCountry')).toBeHidden();
+  await page.locator('#btnFilters').click();
+  await expect(page.locator('#selCountry')).toBeVisible();
+  // setting a filter shows a chip; the chip clears it again
+  const reqP = page.waitForRequest(r => r.url().includes('countrycode=TS'));
+  await page.locator('#selCountry').selectOption('TS');
+  await reqP;
+  await expect(page.locator('#filterChips .chip')).toHaveCount(1);
+  await expect(page.locator('#filterChips .chip')).toContainText('TESTLAND');
+  const reqC = page.waitForRequest(r => !r.url().includes('countrycode='));
+  await page.locator('#filterChips .chip').click();
+  await reqC;
+  await expect(page.locator('#filterChips .chip')).toHaveCount(0);
 });

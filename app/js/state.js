@@ -13,12 +13,32 @@ export const LS = {
   autoplay: 'rr.autoplay',
   datasaver: 'rr.datasaver',
   konami: 'rr.konami',
+  presets: 'rr.presets',     // 8 fixed preset slots (Direction A, D3/D4)
+  favbak: 'rr.favbak',       // one-time snapshot of favorites before slot migration
 };
 
 export const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 export const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
 const savedVolume = Number(load(LS.vol, 80));
+
+export const PRESET_SLOTS = 8;
+
+/* first boot after the Phase 1 redesign: seed P1–P8 from the first eight
+   favorites in their existing order and snapshot the old array (kept, never
+   re-read automatically — it exists so the user can recover) */
+function loadPresets() {
+  let p = load(LS.presets, null);
+  if (!Array.isArray(p)) {
+    save(LS.favbak, store.favorites.slice());
+    p = store.favorites.slice(0, PRESET_SLOTS);
+  }
+  // normalize to exactly PRESET_SLOTS entries (mini record or null)
+  return Array.from({ length: PRESET_SLOTS }, (_, i) => {
+    const s = p[i];
+    return s && typeof s === 'object' && s.uuid && s.url_resolved ? s : null;
+  });
+}
 
 /* player + persisted collections */
 export const store = {
@@ -28,6 +48,7 @@ export const store = {
   current: null,                 // station currently loaded
   wantPlay: false,               // user intent (survives buffering gaps)
   playing: false,                // mirror of the transport (rows read it for the EQ glyph)
+  presets: null,                 // filled below (needs store.favorites first)
   /* settings (service panel, B5) */
   sfx: load(LS.sfx, true) !== false,
   autoplay: load(LS.autoplay, false) === true,
@@ -35,6 +56,8 @@ export const store = {
   konami: load(LS.konami, false) === true,
   estBytes: 0,                   // session data estimate (D7, not persisted)
 };
+store.presets = loadPresets();
+save(LS.presets, store.presets);
 
 /* browse tab query state */
 export const search = {
@@ -71,15 +94,29 @@ export const mini = st => ({
 const MAX_FAVORITES = 48;
 const MAX_HISTORY = 12;
 
+/* favorites are append-only (D4): the FAVES tab lists them all, and adding
+   one never disturbs the P1–P8 slot strip */
 export function toggleFavorite(st) {
   const u = uuidOf(st);
   const i = store.favorites.findIndex(f => uuidOf(f) === u);
   const added = i < 0;
-  if (added) store.favorites.unshift(mini(st));
+  if (added) store.favorites.push(mini(st));
   else store.favorites.splice(i, 1);
   if (store.favorites.length > MAX_FAVORITES) store.favorites.length = MAX_FAVORITES;
   save(LS.fav, store.favorites);
   return added;
+}
+
+/* preset slots (D3/D4): fixed positions, stored as mini records or null */
+export function setPreset(idx, st) {
+  if (idx < 0 || idx >= PRESET_SLOTS) return;
+  store.presets[idx] = st && st.url_resolved ? mini(st) : null;
+  save(LS.presets, store.presets);
+}
+
+export function presetOf(st) {
+  const u = uuidOf(st);
+  return u ? store.presets.findIndex(p => p && p.uuid === u) : -1;
 }
 
 export function addHistory(st) {

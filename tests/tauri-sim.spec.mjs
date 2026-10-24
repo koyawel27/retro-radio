@@ -133,9 +133,11 @@ test('plays through the proxy, draws real bars, shows the polled song title', as
   expect(src).toContain(`/stream?url=`);
   expect(await page.evaluate(() => document.querySelector('audio').crossOrigin)).toBe('anonymous');
 
-  // song title arrives via the 3s poll of get_last_title
+  // song title arrives via the 3s poll of get_last_title — pinned to LCD
+  // line 2 now (D8); the title line keeps the station name
   await page.evaluate(() => { window.__FAKE_TITLE = 'FAKE SONG ONE'; });
-  await expect(page.locator('#lcdText')).toContainText('FAKE SONG ONE', { timeout: 8000 });
+  await expect(page.locator('#lcdSong')).toContainText('FAKE SONG ONE', { timeout: 8000 });
+  await expect(page.locator('#lcdText')).toContainText('TEST STATION 00');
   const tip = await page.evaluate(() => window.__invokes.filter(i => i.cmd === 'set_tray_tooltip').pop());
   expect(tip.args.text).toContain('FAKE SONG ONE');
 

@@ -7,15 +7,20 @@ export const $ = id => document.getElementById(id);
 
 export const el = {
   lcd: $('lcd'),
-  lcdTitle: $('lcdTitle'), lcdText: $('lcdText'), lcdStatus: $('lcdStatus'),
-  lcdMeta: $('lcdMeta'), clock: $('clock'), viz: $('viz'),
-  btnPlay: $('btnPlay'), btnStop: $('btnStop'), btnMute: $('btnMute'),
-  vol: $('vol'), volPct: $('volPct'),
+  lcdTitle: $('lcdTitle'), lcdText: $('lcdText'), lcdSong: $('lcdSong'),
+  lcdStatus: $('lcdStatus'), lcdMeta: $('lcdMeta'), clock: $('clock'), viz: $('viz'),
+  faceplate: $('faceplate'), btnPlay: $('btnPlay'), btnPlayLabel: $('btnPlayLabel'),
+  btnStop: $('btnStop'), btnMute: $('btnMute'),
+  vol: $('vol'), volSlider: $('volSlider'), volPct: $('volPct'),
+  presetStrip: $('presetStrip'),
+  seekPrev: $('seekPrev'), seekNext: $('seekNext'), seekLabel: $('seekLabel'),
+  skinBtn: $('skinBtn'), skinChip: $('skinChip'),
   tabs: $('tabs'),
-  searchInput: $('searchInput'), btnGo: $('btnGo'),
+  searchInput: $('searchInput'), btnGo: $('btnGo'), btnFilters: $('btnFilters'),
+  filterDrawer: $('filterDrawer'), filterChips: $('filterChips'),
   selCountry: $('selCountry'), selTag: $('selTag'), selSort: $('selSort'), selBitrate: $('selBitrate'),
   list: $('list'), hits: $('hits'), btnMore: $('btnMore'),
-  presetGrid: $('presetGrid'), presetCount: $('presetCount'),
+  faveList: $('faveList'), presetCount: $('presetCount'),
   historyList: $('historyList'), btnClearHist: $('btnClearHist'),
   netLed: $('netLed'), netStatus: $('netStatus'),
   btnSleep: $('btnSleep'),
@@ -25,6 +30,7 @@ export const el = {
 
 export function setNet(online) {
   el.netLed.classList.toggle('on', online);
+  el.netStatus.classList.toggle('on', online);
   el.netStatus.textContent = online ? 'NET: ONLINE' : 'NET: OFFLINE';
 }
 

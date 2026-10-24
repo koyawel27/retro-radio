@@ -21,9 +21,9 @@ see §5).
 
 | Thing | Status |
 |---|---|
-| Version | **1.5.0** (package.json, tauri.conf.json, Cargo.toml in sync). Phase 0 work targets **v1.7.0**; the version bump + tag are deliberately deferred until the user asks. |
+| Version | **1.5.0** (package.json, tauri.conf.json, Cargo.toml in sync). Direction A Phase 0 targets **v1.7.0** and Phase 1 targets **v1.8.0**; version bumps + tags are deliberately deferred until the user says "bump and tag". |
 | Tags | `v1.2.0` (14696b0) → `v1.3.0` (5d7c87a) → `v1.4.0` (d6cb5ff) → `v1.5.0` → `v1.6.0` (reverted chassis, kept as record) |
-| Tests | **34/34 Playwright specs passed** on 2026-10-24 (30 prior + contrast, font-floor, auto-play-proxy, emergency-favorites). Earlier clippy result is historical, not rerun — no Rust changed since. |
+| Tests | **36/36 Playwright specs passed** on 2026-10-24 (34 + Phase 1: preset migration, filter drawer/chips; layout/kb/service tests updated for the new shell). No Rust changed since the last clippy run. |
 | Deliverables | Release exe and NSIS installer rebuilt successfully on 2026-10-23 (installer 2.92 MiB); version remains 1.5.0. |
 | Repo | Local git only — **no remote yet** (GitHub push + CI is the main backlog item) |
 | Docs | README (user-facing), AGENTS.md (editing invariants), this file |
@@ -317,6 +317,46 @@ PWR LED removed (NET stays); N1 fixed in Phase 0; docs regenerated.
   Native checks still owed by the user (N1 relaunch first — see
   IMPLEMENTATION-PLAN §3).
 
+### Round 9 — Direction A Phase 1: faceplate, layout budget, stable presets (2026-10-24, targets v1.8.0)
+
+Approved via PHASE-RULES §0.5 ("Phase 1 approved" = D2, D3, D4, D5, D6,
+D7, D8, D14, D15 at their defaults). One commit; release exe rebuilt
+afterwards on explicit user permission. No Rust changes.
+
+- **Layout budget (D2, DESIGN-SPEC §2)**: one-row titlebar (compact SKIN
+  button replaces the swatch row below 800 px; tagline wide-only), LCD with
+  a permanent song line (#lcdSong) + 32/56 px bars, faceplate + P1–P8 strip
+  stacked compact and side-by-side ≥800 px, filters folded behind a
+  FILTER ▾ drawer (2×2 selects) with active-filter chips (compact only),
+  inline 4-select header when wide, table-style wide rows
+  (country/genre columns replace the sub line), SCAN + attribution + count
+  in one list footer, one-row status bar. Measured: 430×660 list 261 px
+  (6.1 rows of 44), 1280×720 list 315 px; drawer open ≈ 4.3 rows (spec).
+- **Presets (D3/D4)**: `rr.presets` = exactly 8 slots (mini record or
+  null), seeded once from the first 8 favorites (old array snapshotted in
+  `rr.favbak`); favorites are APPEND-ONLY now (FAVES tab lists all 48);
+  hearts never move slots. Store: right-click slot menu, 550 ms hold, or
+  Shift+1–8; 1–8 tune slots; slots in backup v2.
+- **Mini (D5)**: still 400×250; `◀ Pn · NAME ▶` seek row replaces the
+  strip (←/→ and the ◀/▶ buttons step stored presets), 28 px mirrored bars
+  now visible in mini.
+- **Transport (D6)**: audio.js owns `#faceplate[data-state]`
+  (standby/tuning/onair/nosignal) → CSS state lamp (fixed colors) + PLAY ⇄
+  PAUSE icon swap + `RETRY` label at NO SIGNAL; MUTE latches with a red
+  lamp. Pixel CSS icons (play/pause/stop/speaker-X) with labels that drop
+  on narrow keys (D15).
+- **Volume (D7, D14)**: segmented fader painted from `--vol` (set by
+  audio.js) over the native range input; wheel on the fader adjusts; the
+  readout uses text color (accent reserved for live/active).
+- **Song line (D8)**: line 2 shows `♪ TITLE` permanently in compact/wide
+  (VOL/MUTED transients ~1.5 s); mini keeps the 8 s title alternation.
+- Tests: 34 → **36** (migration from old favorites; filter drawer + chip
+  clear; budget/kb/service/visualizer tests updated for the new shell —
+  layout changes were intentional per the approved spec).
+- Validation: suite 36/36; headless probe of all three layouts against
+  the DESIGN-SPEC §2 band table; screenshots eyeballed. Native pass still
+  owed (see Phase 1 report).
+
 ## 4. Architecture map
 
 ```
@@ -346,7 +386,8 @@ Rust (src-tauri/src/)
             commands, frameless window ops (min/max/close/always-on-top)
   proxy.rs  loopback stream relay: ICY parsing + CORS for WebAudio
 
-Key event (DOM): 'rr:play' {detail: station} — render→audio playback requests.
+Key event (DOM): 'rr:play' {detail: station} — render→audio playback requests;
+'rr:status' {text,kind} | {restore:true} — transient LCD status (SCAN, Pn SET).
 Key rule: Tauri events are best-effort; polls are authoritative.
 ```
 
@@ -433,6 +474,8 @@ d6cb5ff sleep timer + right-click station actions       ← tag v1.4.0
 46e216e v1.6.0: wide-window redesign (B2)               ← tag v1.6.0
 7e116f9 revert centered-chassis redesign; back to v1.5.0 source
 655fffa Round 7: full-width visualizer + compact usability
-(this)  Phase 0: contrast/legibility/ids/scan/hover/favicon-slot/
+9da6f61 Phase 0: contrast/legibility/ids/scan/hover/favicon-slot/
         auto-play-race fixes + PWR removal + docs refresh (targets v1.7.0)
+(this)  Phase 1: faceplate + layout budget + stable preset slots/FAVES
+        (targets v1.8.0)
 ```

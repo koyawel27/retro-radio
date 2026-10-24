@@ -6,8 +6,8 @@
    validated before they touch favorites/history. */
 
 import { $ } from './dom.js';
-import { store, save, LS } from './state.js';
-import { copyText, renderPresets, renderHistory } from './render.js';
+import { store, save, LS, PRESET_SLOTS } from './state.js';
+import { copyText, renderStrip, renderHistory } from './render.js';
 import { applyTheme } from './themes.js';
 
 let panel = null;
@@ -62,10 +62,20 @@ function m3uText() {
 
 function backupObject() {
   return {
-    app: 'radio-tron-3000', version: 1,
-    favorites: store.favorites, history: store.history,
+    app: 'radio-tron-3000', version: 2,
+    favorites: store.favorites, history: store.history, presets: store.presets,
     volume: store.volume, theme: document.body.dataset.theme,
   };
+}
+
+/* v2 backups carry the 8 preset slots; v1 backups (Phase 0 era) don't */
+function importPresets(list) {
+  if (!Array.isArray(list)) return;
+  store.presets = Array.from({ length: PRESET_SLOTS }, (_, i) => {
+    const p = list[i];
+    return p && typeof p === 'object' && p.uuid && p.url_resolved ? p : null;
+  });
+  save(LS.presets, store.presets);
 }
 
 function importBackup(json) {
@@ -74,6 +84,7 @@ function importBackup(json) {
   if (Array.isArray(json.history)) store.history = json.history.filter(ok);
   save(LS.fav, store.favorites);
   save(LS.hist, store.history);
+  if (json.version >= 2) importPresets(json.presets);
   // volume is applied live by driving the slider audio.js already listens to
   // (audio owns audio.volume; service must not touch the element directly)
   if (Number.isFinite(json.volume)) {
@@ -83,7 +94,7 @@ function importBackup(json) {
   }
   // theme from the backup is applied (and re-persisted) immediately (B7)
   if (typeof json.theme === 'string' && json.theme) applyTheme(json.theme);
-  renderPresets();
+  renderStrip();
   renderHistory();
 }
 
@@ -141,7 +152,8 @@ function showServicePanel() {
   keys.className = 'svc-keys';
   keys.textContent =
     'SPACE play/pause \u00B7 \u2191/\u2193 list or volume \u00B7 ENTER tune \u00B7 ' +
-    '1-8 presets \u00B7 M mute \u00B7 R random \u00B7 F2 skins \u00B7 SLEEP right-click = custom minutes';
+    '1-8 preset slots \u00B7 SHIFT+1-8 store current \u00B7 M mute \u00B7 R random \u00B7 ' +
+    'F2 skins \u00B7 \u2190/\u2192 presets in mini \u00B7 SLEEP right-click = custom minutes';
 
   const about = document.createElement('div');
   about.className = 'svc-note';

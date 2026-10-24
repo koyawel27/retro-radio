@@ -224,9 +224,9 @@ visible, send a proper User-Agent, and remain a well-behaved API client.
   Jump to a random station, weighted toward popular ones. Roughly twenty
   lines; disproportionate discovery value.
 
-- [ ] **C6 · Car-radio preset buttons** `P2 · M`
-  Replace or augment the PRESETS tab with a row of physical P1–P8 buttons.
-  Drag a station onto a slot; number keys jump. More tactile than a list.
+- [x] **C6 · Car-radio preset buttons** `P2 · M` — *implemented 2026-10-24 (Direction A Phase 1)*
+  A permanent P1–P8 key strip (right-click / hold / Shift+n to store);
+  number keys jump. More tactile than a list.
 
 - [x] **C7 · Station world clock** `P2 · S` — *implemented v1.5.0*
   Approximate local time using one primary zone per country; not evidence
@@ -386,11 +386,14 @@ skins; the ladder below manages both.
 
 1. **Current slice** — Round 7 committed (`655fffa`); Direction A **Phase 0
    implemented** (2026-10-24, targets v1.7.0): B1–B5, B7, B8, B10, B11, N1
-   auto-play race, PWR removal, docs refresh, +4 tests (34/34 green). Native
-   acceptance (N1 relaunch first) and the version bump/tag still pending.
-2. **Presets** — make all saved favorites reachable and let P1–P8 keep stable,
-   user-controlled assignments. The current first-eight list changes when
-   another favorite is added.
+   auto-play race, PWR removal, docs refresh, +4 tests (34/34 green).
+   **Phase 1 implemented** (2026-10-24, targets v1.8.0): faceplate + layout
+   budget (one-row titlebar/LCD song line/filters behind ▾/table wide
+   rows/list footer/one-row status bar), stable P1–P8 slots + FAVES tab
+   (C6, backlog item 2), mini seek row + mini bars, segmented fader,
+   data-state transport (36/36 green). Native acceptance and the version
+   bumps/tags still pending.
+2. ~~Presets~~ — done in Phase 1 (stable slots, all favorites reachable).
 3. **Daily use** — D9 custom station URLs, D10 complete restore/file export,
    D4 explicit retry and similar-station suggestions.
 4. **Optional later work** — alarm, recording, tone controls, passport and

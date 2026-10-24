@@ -109,6 +109,36 @@ function debounce(fn, ms) {
   return wrapped;
 }
 
+/* active-filter chips (compact): one per non-default select, ✕ clears it */
+function renderChips() {
+  const chips = [];
+  const push = sel => {
+    if (!sel.value) return;
+    const opt = sel.selectedOptions[0];
+    chips.push({ sel, label: (opt ? opt.textContent : sel.value) || sel.value });
+  };
+  push(el.selCountry);
+  push(el.selTag);
+  if (el.selSort.value !== 'clickcount') push(el.selSort);   // POPULAR is the default
+  push(el.selBitrate);
+  el.filterChips.innerHTML = '';
+  chips.forEach(({ sel, label }) => {
+    const c = document.createElement('button');
+    c.className = 'chip';
+    c.title = 'clear ' + label;
+    const t = document.createElement('span');
+    t.textContent = label;
+    const x = document.createElement('i');
+    c.append(t, x);
+    c.addEventListener('click', () => {
+      sel.value = '';
+      sel.dispatchEvent(new Event('change'));
+    });
+    el.filterChips.appendChild(c);
+  });
+  el.filterChips.classList.toggle('has', chips.length > 0);
+}
+
 export function initSearch() {
   const debouncedSearch = debounce(() => {
     search.query = el.searchInput.value.trim();
@@ -124,10 +154,16 @@ export function initSearch() {
     if (e.key === 'Enter') { debouncedSearch.cancel(); el.btnGo.click(); }
   });
 
-  el.selCountry.addEventListener('change', () => { search.country = el.selCountry.value; doSearch(true); });
-  el.selTag.addEventListener('change', () => { search.tag = el.selTag.value; doSearch(true); });
-  el.selSort.addEventListener('change', () => { search.sort = el.selSort.value; doSearch(true); });
-  el.selBitrate.addEventListener('change', () => { search.bitrate = el.selBitrate.value; doSearch(true); });
+  // compact: FILTER ▾ folds the four selects into a drawer (D2)
+  el.btnFilters.addEventListener('click', () => {
+    el.filterDrawer.classList.toggle('open');
+    el.btnFilters.classList.toggle('pressed', el.filterDrawer.classList.contains('open'));
+  });
+
+  el.selCountry.addEventListener('change', () => { search.country = el.selCountry.value; renderChips(); doSearch(true); });
+  el.selTag.addEventListener('change', () => { search.tag = el.selTag.value; renderChips(); doSearch(true); });
+  el.selSort.addEventListener('change', () => { search.sort = el.selSort.value; renderChips(); doSearch(true); });
+  el.selBitrate.addEventListener('change', () => { search.bitrate = el.selBitrate.value; renderChips(); doSearch(true); });
   el.btnMore.addEventListener('click', () => doSearch(false));
 
   // clear-search button appears only when the box has text
