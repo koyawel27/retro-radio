@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moulded transport states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=VT323&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 450px; height: 460px; box-sizing: border-box; padding: 20px; background: #0b0d09; display: flex; flex-direction: column; gap: 14px;">
+  <sc-for list="{{states}}" as="s" hint-placeholder-count="5">
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <div style="display: flex; align-items: baseline; gap: 10px;">
+        <span style="font-family: 'Press Start 2P', monospace; font-size: 8px; color: #e4ead3; letter-spacing: 1px;">{{s.label}}</span>
+        <span style="font-family: 'VT323', monospace; font-size: 17px; color: #a3ac88;">{{s.note}}</span>
+      </div>
+      <div style="width: 410px; height: 52px;"><dc-import name="Radio" part="face" skin="crt" treat="moulded" size="compact" state="{{s.id}}" w="410" h="52" hint-size="410px,52px"></dc-import></div>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":450,"height":460}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      states: [
+        { id: 'standby', label: 'STANDBY', note: 'station loaded, lamp off' },
+        { id: 'tuning', label: 'TUNING', note: 'amber lamp blinks' },
+        { id: 'onair', label: 'ON AIR', note: 'green lamp, key reads PAUSE' },
+        { id: 'nosignal', label: 'NO SIGNAL', note: 'red lamp, key reads RETRY' },
+        { id: 'muted', label: 'MUTED', note: 'MUTE latched down, red lamp' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Radio parts kit</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=VT323&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="{{root}}">
+
+<sc-if value="{{is.titlebar}}" hint-placeholder-val="{{false}}">
+<div style="{{tb.bar}}">
+  <div style="{{tb.left}}">
+    <sc-if value="{{tb.showLogo}}" hint-placeholder-val="{{true}}">
+      <svg width="{{tb.logo}}" height="{{tb.logo}}" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="0" y="0" width="12" height="12" style="fill:var(--ink)"></rect>
+        <rect x="9" y="0" width="1" height="1" style="fill:var(--accent)"></rect>
+        <rect x="8" y="1" width="1" height="1" style="fill:var(--dim)"></rect>
+        <rect x="7" y="2" width="1" height="1" style="fill:var(--dim)"></rect>
+        <rect x="6" y="3" width="1" height="1" style="fill:var(--dim)"></rect>
+        <rect x="1" y="4" width="10" height="7" style="fill:var(--plastic)"></rect>
+        <rect x="2" y="5" width="4" height="3" style="fill:var(--lcdB)"></rect>
+        <rect x="2" y="6" width="1" height="1" style="fill:var(--lcdFg)"></rect>
+        <rect x="4" y="6" width="1" height="1" style="fill:var(--lcdFg)"></rect>
+        <rect x="3" y="7" width="1" height="1" style="fill:var(--lcdFg)"></rect>
+        <rect x="7" y="5" width="1" height="1" style="fill:var(--ink)"></rect>
+        <rect x="9" y="5" width="1" height="1" style="fill:var(--ink)"></rect>
+        <rect x="8" y="6" width="1" height="1" style="fill:var(--ink)"></rect>
+        <rect x="7" y="7" width="1" height="1" style="fill:var(--ink)"></rect>
+        <rect x="9" y="7" width="1" height="1" style="fill:var(--ink)"></rect>
+        <rect x="2" y="9" width="2" height="1" style="fill:var(--strong)"></rect>
+        <rect x="7" y="9" width="1" height="1" style="fill:var(--strong)"></rect>
+        <rect x="9" y="9" width="1" height="1" style="fill:var(--strong)"></rect>
+      </svg>
+    </sc-if>
+    <div style="display:flex;flex-direction:column;gap:5px;">
+      <div style="{{tb.title}}">RADIO-TRON 3000</div>
+      <sc-if value="{{tb.tagline}}" hint-placeholder-val="{{false}}"><div style="{{tb.tag}}">WORLDWIDE FREQUENCY DATABASE</div></sc-if>
+    </div>
+  </div>
+  <div style="{{tb.grille}}"></div>
+  <div style="{{tb.right}}">
+    <sc-if value="{{tb.swatches}}" hint-placeholder-val="{{false}}">
+      <div style="display:flex;gap:7px;align-items:center;">
+        <sc-for list="{{swatches}}" as="sw" hint-placeholder-count="5"><button style="{{sw.style}}" aria-label="{{sw.label}}"></button></sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{tb.skinBtn}}" hint-placeholder-val="{{false}}"><button style="{{tb.skinBtnStyle}}" aria-label="change skin"><span style="{{tb.skinChip}}"></span>SKIN</button></sc-if>
+    <span style="{{tb.led}}" aria-label="network online"></span>
+    <div style="display:flex;gap:4px;">
+      <button style="{{tb.win}}" aria-label="minimize"><span style="display:block;width:8px;height:2px;margin-top:5px;background:currentColor;"></span></button>
+      <button style="{{tb.win}}" aria-label="maximize"><span style="display:block;width:6px;height:6px;border:2px solid currentColor;"></span></button>
+      <button style="{{tb.win}}" aria-label="close to tray"><svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true"><path d="M1 1L7 7M7 1L1 7" stroke="currentColor" stroke-width="2"></path></svg></button>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{is.lcd}}" hint-placeholder-val="{{false}}">
+<div style="{{lc.frame}}">
+  <div style="{{lc.overlay}}"></div>
+  <div style="{{lc.title}}">KEXP 90.3 SEATTLE</div>
+  <sc-if value="{{lc.hasSong}}" hint-placeholder-val="{{true}}"><div style="{{lc.song}}">{{lc.songText}}</div></sc-if>
+  <div style="{{lc.viz}}">
+    <sc-for list="{{bars}}" as="b" hint-placeholder-count="20"><span style="{{b.style}}"></span></sc-for>
+  </div>
+  <div style="{{lc.status}}">
+    <sc-if value="{{lc.annun}}" hint-placeholder-val="{{false}}">
+      <sc-for list="{{annun}}" as="an" hint-placeholder-count="3"><span style="{{an.style}}">{{an.label}}</span></sc-for>
+    </sc-if>
+    <sc-if value="{{lc.plain}}" hint-placeholder-val="{{true}}"><span style="{{lc.stat}}">{{lc.statText}}</span></sc-if>
+    <span style="{{lc.meta}}">{{lc.metaText}}</span>
+    <span style="{{lc.clock}}">{{lc.clockText}}</span>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{is.face}}" hint-placeholder-val="{{false}}">
+<div style="{{fc.plate}}">
+  <sc-for list="{{screws}}" as="sc" hint-placeholder-count="4"><span style="{{sc.style}}"></span></sc-for>
+  <sc-for list="{{keys}}" as="k" hint-placeholder-count="3">
+    <button style="{{k.style}}" aria-label="{{k.aria}}" aria-pressed="{{k.pressed}}">
+      <span style="{{k.lamp}}"></span>
+      <sc-if value="{{k.iPlay}}" hint-placeholder-val="{{false}}"><svg width="{{k.ic}}" height="{{k.ic}}" viewBox="0 0 6 6" aria-hidden="true"><path d="M1 0L5.6 3L1 6Z" fill="currentColor"></path></svg></sc-if>
+      <sc-if value="{{k.iPause}}" hint-placeholder-val="{{false}}"><svg width="{{k.ic}}" height="{{k.ic}}" viewBox="0 0 6 6" aria-hidden="true"><path d="M0.8 0H2.6V6H0.8ZM3.4 0H5.2V6H3.4Z" fill="currentColor"></path></svg></sc-if>
+      <sc-if value="{{k.iStop}}" hint-placeholder-val="{{false}}"><svg width="{{k.ic}}" height="{{k.ic}}" viewBox="0 0 6 6" aria-hidden="true"><path d="M0.6 0.6H5.4V5.4H0.6Z" fill="currentColor"></path></svg></sc-if>
+      <sc-if value="{{k.iMute}}" hint-placeholder-val="{{false}}"><svg width="{{k.ic}}" height="{{k.ic}}" viewBox="0 0 8 6" aria-hidden="true"><path d="M0 2H1.6L3.6 0V6L1.6 4H0Z" fill="currentColor"></path><path d="M5 1.6L7.6 4.4M7.6 1.6L5 4.4" stroke="currentColor" stroke-width="1"></path></svg></sc-if>
+      <sc-if value="{{k.hasLabel}}" hint-placeholder-val="{{true}}"><span>{{k.label}}</span></sc-if>
+    </button>
+  </sc-for>
+  <div style="{{fc.fader}}" role="img" aria-label="volume 62 percent">
+    <div style="{{fc.track}}">
+      <sc-for list="{{segs}}" as="g" hint-placeholder-count="12"><span style="{{g.style}}"></span></sc-for>
+    </div>
+    <span style="{{fc.pipe}}"></span>
+    <sc-for list="{{ticks}}" as="t" hint-placeholder-count="0"><span style="{{t.style}}"></span></sc-for>
+    <span style="{{fc.cap}}"></span>
+  </div>
+  <span style="{{fc.read}}">62</span>
+</div>
+</sc-if>
+
+<sc-if value="{{is.presets}}" hint-placeholder-val="{{false}}">
+<div style="{{prWrap}}">
+  <sc-for list="{{presets}}" as="q" hint-placeholder-count="8">
+    <button style="{{q.style}}" aria-label="{{q.aria}}">
+      <span style="{{q.lamp}}"></span>
+      <span style="{{q.numStyle}}">{{q.num}}</span>
+      <span style="{{q.nameStyle}}">{{q.name}}</span>
+    </button>
+  </sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{is.seek}}" hint-placeholder-val="{{false}}">
+<div style="{{sk.wrap}}">
+  <button style="{{sk.btn}}" aria-label="previous preset"><svg width="11" height="11" viewBox="0 0 6 6" aria-hidden="true"><path d="M0 0H1.2V6H0ZM6 0L1.6 3L6 6Z" fill="currentColor"></path></svg></button>
+  <div style="{{sk.disp}}"><span style="{{sk.num}}">P3</span><span style="{{sk.name}}">KEXP 90.3 SEATTLE</span></div>
+  <button style="{{sk.btn}}" aria-label="next preset"><svg width="11" height="11" viewBox="0 0 6 6" aria-hidden="true"><path d="M4.8 0H6V6H4.8ZM0 0L4.4 3L0 6Z" fill="currentColor"></path></svg></button>
+</div>
+</sc-if>
+
+<sc-if value="{{is.browse}}" hint-placeholder-val="{{false}}">
+<div style="{{br.frame}}">
+  <div style="{{br.head}}">
+    <sc-for list="{{tabs}}" as="tab" hint-placeholder-count="3">
+      <button style="{{tab.style}}">{{tab.label}}<sc-if value="{{tab.hasCount}}" hint-placeholder-val="{{false}}"><span style="{{br.count}}">12</span></sc-if></button>
+    </sc-for>
+    <div style="{{br.searchWrap}}">
+      <input style="{{br.search}}" placeholder="SEARCH..." aria-label="search stations" />
+      <sc-if value="{{br.filterBtn}}" hint-placeholder-val="{{true}}"><button style="{{br.fbtn}}" aria-label="filters">{{br.fLabel}}</button></sc-if>
+    </div>
+    <sc-if value="{{br.selectsOn}}" hint-placeholder-val="{{false}}">
+      <sc-for list="{{selects}}" as="se" hint-placeholder-count="4"><button style="{{br.select}}"><span>{{se.label}}</span><span>▾</span></button></sc-for>
+    </sc-if>
+  </div>
+  <sc-if value="{{br.chips}}" hint-placeholder-val="{{false}}">
+    <div style="{{br.chipRow}}"><span style="{{br.chip}}">FRANCE ✕</span><span style="{{br.chip}}">JAZZ ✕</span><span style="{{br.chipNote}}">2 FILTERS</span></div>
+  </sc-if>
+  <div style="{{br.list}}">
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+      <div style="{{r.style}}">
+        <span style="{{br.rank}}">
+          <sc-if value="{{r.playing}}" hint-placeholder-val="{{false}}"><span style="{{br.eq}}"><i style="{{br.eq1}}"></i><i style="{{br.eq2}}"></i><i style="{{br.eq3}}"></i></span></sc-if>
+          <sc-if value="{{r.idle}}" hint-placeholder-val="{{true}}"><span>{{r.rank}}</span></sc-if>
+        </span>
+        <span style="{{r.logo}}">{{r.ini}}</span>
+        <div style="{{br.main}}">
+          <div style="{{r.nameStyle}}">{{r.name}}</div>
+          <sc-if value="{{br.sub}}" hint-placeholder-val="{{true}}"><div style="{{br.subStyle}}">{{r.sub}}</div></sc-if>
+        </div>
+        <sc-if value="{{br.cols}}" hint-placeholder-val="{{false}}"><span style="{{br.c1}}">{{r.country}}</span><span style="{{br.c2}}">{{r.genre}}</span></sc-if>
+        <span style="{{r.badge}}">{{r.br}}</span>
+        <svg width="14" height="12" viewBox="0 0 7 6" aria-hidden="true" style="{{r.heart}}"><path d="M1 0H3V1H4V0H6V1H7V3H6V4H5V5H4V6H3V5H2V4H1V3H0V1H1Z"></path></svg>
+      </div>
+    </sc-for>
+  </div>
+  <div style="{{br.foot}}"><span style="{{br.footText}}">{{br.footLabel}}</span><span style="flex:1 1 auto;"></span><button style="{{tiny}}">SCAN</button><button style="{{tiny}}">MORE</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{is.status}}" hint-placeholder-val="{{false}}">
+<div style="{{stb.bar}}">
+  <span style="{{stb.led}}"></span><span>ONLINE</span>
+  <span style="flex:1 1 auto;"></span>
+  <sc-for list="{{sbtns}}" as="sb" hint-placeholder-count="4"><button style="{{sb.style}}">{{sb.label}}</button></sc-for>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"part":{"editor":"enum","options":["titlebar","lcd","face","presets","seek","browse","status"],"default":"face"},"skin":{"editor":"enum","options":["crt","walnut","field","sunset","boombox","gg"],"default":"crt"},"treat":{"editor":"enum","options":["moulded","machined","piano"],"default":"moulded"},"size":{"editor":"enum","options":["compact","wide","mini","b1","b2"],"default":"compact"},"state":{"editor":"enum","options":["standby","tuning","onair","nosignal","muted"],"default":"onair"},"layout":{"editor":"enum","options":["row","column","grid"],"default":"row"},"w":{"editor":"int","default":410},"h":{"editor":"int","default":52},"chips":{"editor":"enum","options":["no","yes"],"default":"no"},"cursor":{"editor":"int","default":-1},"$preview":{"width":410,"height":52}}'>
+class Component extends DCLogic {
+  pal(id) {
+    const S = {
+      crt: { bg: '#0b0d09', panel: '#181c14', panel2: '#212619', edge: '#343b28', ink: '#0a0c08', text: '#c6cfb2', dim: '#a3ac88', faint: '#7f8a68', strong: '#e4ead3', title: '#e8ecd8', headA: '#232819', headB: '#161a10', foot: '#12150d', lcdA: '#0d2410', lcdB: '#071808', lcdFg: '#3dff6e', lcdDim: '#34b05a', lcdGlow: 'rgba(61,255,110,.7)', accent: '#ffb000', accentC: '#221800', red: '#ff4b3e', plastic: '#3c4234', hi: 'rgba(255,255,255,.16)', lo: 'rgba(0,0,0,.55)', btnText: '#e6e9d8', primary: '#b93a2c', primaryText: '#fff3e6', playing: '#2c7a3f', playingText: '#eaffe9', field: '#0c0e0a', fieldEdge: '#3a4130', fieldText: '#e6ecd8', rowActive: '#10240e', activeBar: '#3dff6e', meter: '#3dff6e', pKey: '#2f342a', pText: '#e6e9d8', mBase: '#2c2f2c', mLine: '#353935', mKey: '#3d413c', mKeyHi: '#50554f', mText: '#e2e5d8', mEdge: '#111311', mEngrave: 'rgba(0,0,0,.7)', vfdA: '#020b04', vfdB: '#04140a', vfdFg: '#5dff8c', vfdDim: '#2a7a44', sw1: '#161a10', sw2: '#3dff6e' },
+      walnut: { bg: '#2a1a10', panel: '#4a2f1d', panel2: '#563a24', edge: '#7a5232', ink: '#1a0f08', text: '#f0e2cc', dim: '#d6bd9a', faint: '#b8996f', strong: '#f8ecd8', title: '#f8ecd8', headA: '#5a3d26', headB: '#452c1a', foot: '#3a2415', lcdA: '#f2e2be', lcdB: '#e4cfa4', lcdFg: '#4a2c14', lcdDim: '#74522f', lcdGlow: 'rgba(255,220,150,.35)', accent: '#e0a63a', accentC: '#241300', red: '#e0553f', plastic: '#6a452a', hi: 'rgba(255,235,200,.22)', lo: 'rgba(40,15,5,.5)', btnText: '#f8ecd8', primary: '#a62d22', primaryText: '#fff0e0', playing: '#3f7a44', playingText: '#eafff0', field: '#2e1c0f', fieldEdge: '#7a5232', fieldText: '#f0e2cc', rowActive: '#2e1c0f', activeBar: '#ffd98a', meter: '#f0b54a', pKey: '#efe3c8', pText: '#3a2412', mBase: '#c3c6ca', mLine: '#d0d3d7', mKey: '#d9dbde', mKeyHi: '#eef0f2', mText: '#2a2c30', mEdge: '#6d7076', mEngrave: 'rgba(255,255,255,.7)', vfdA: '#120a03', vfdB: '#1c1006', vfdFg: '#ffb347', vfdDim: '#8a5a20', sw1: '#4a2f1d', sw2: '#d8a04c' },
+      field: { bg: '#3a4520', panel: '#4c5c26', panel2: '#3e4c1f', edge: '#2c3a14', ink: '#141a08', text: '#eef2d6', dim: '#d3dca8', faint: '#b8c38c', strong: '#f6f9e2', title: '#f4f8dc', headA: '#5a6c30', headB: '#46521f', foot: '#333f18', lcdA: '#2a1c04', lcdB: '#1c1202', lcdFg: '#ffaa00', lcdDim: '#c08a24', lcdGlow: 'rgba(255,170,0,.5)', accent: '#ffaa00', accentC: '#241300', red: '#ff7a5c', plastic: '#6a7a3a', hi: 'rgba(240,255,200,.2)', lo: 'rgba(20,30,5,.55)', btnText: '#f4f8dc', primary: '#b03a20', primaryText: '#ffe8d8', playing: '#4a7a30', playingText: '#f0ffe0', field: '#26300f', fieldEdge: '#6a7a3a', fieldText: '#eef2d6', rowActive: '#26300f', activeBar: '#ffb420', meter: '#ffaa00', pKey: '#6a7a3a', pText: '#f4f8dc', mBase: '#55633a', mLine: '#5d6c40', mKey: '#68784a', mKeyHi: '#7a8a58', mText: '#f2f6de', mEdge: '#1e260e', mEngrave: 'rgba(0,0,0,.55)', vfdA: '#140c02', vfdB: '#1e1404', vfdFg: '#ffb020', vfdDim: '#8a6010', sw1: '#4c5c26', sw2: '#ffaa00' },
+      sunset: { bg: '#40260f', panel: '#6e3a17', panel2: '#5e3212', edge: '#4a280e', ink: '#241203', text: '#ffe8cc', dim: '#f2cba0', faint: '#d9a574', strong: '#fff4e2', title: '#fff2dc', headA: '#96551f', headB: '#7a4215', foot: '#4a2a10', lcdA: '#0d4038', lcdB: '#082e28', lcdFg: '#7fffd0', lcdDim: '#52b493', lcdGlow: 'rgba(127,255,208,.55)', accent: '#ffb040', accentC: '#2a1200', red: '#ff8a6a', plastic: '#a05a28', hi: 'rgba(255,220,170,.25)', lo: 'rgba(60,20,5,.5)', btnText: '#fff2dc', primary: '#c23a20', primaryText: '#fff0e0', playing: '#1a7a5c', playingText: '#e0fff4', field: '#341c08', fieldEdge: '#a06430', fieldText: '#ffe8cc', rowActive: '#3a1e08', activeBar: '#7fffd0', meter: '#7fffd0', pKey: '#f2d8b0', pText: '#4a2a10', mBase: '#c8b28a', mLine: '#d4c09a', mKey: '#dccba6', mKeyHi: '#eee0c2', mText: '#3a2a12', mEdge: '#7a6440', mEngrave: 'rgba(255,255,255,.6)', vfdA: '#021210', vfdB: '#041c18', vfdFg: '#7fffd0', vfdDim: '#2f7a62', sw1: '#8a4c22', sw2: '#7fffd0' },
+      boombox: { bg: '#d99c16', panel: '#f0b428', panel2: '#d89c18', edge: '#b07808', ink: '#1a1408', text: '#2e2608', dim: '#463a0e', faint: '#5a4c1c', strong: '#221c04', title: '#2e2608', headA: '#f0c030', headB: '#dca418', foot: '#c89010', lcdA: '#f4f0dc', lcdB: '#e0dab8', lcdFg: '#2e2814', lcdDim: '#6a6040', lcdGlow: 'rgba(255,255,220,.3)', accent: '#c0341f', accentC: '#fff6f0', red: '#b8281a', plastic: '#c89410', hi: 'rgba(255,255,220,.5)', lo: 'rgba(90,60,0,.4)', btnText: '#2e2608', primary: '#c0341f', primaryText: '#fff6f0', playing: '#2f7a3e', playingText: '#f0fff2', field: '#f8f4e0', fieldEdge: '#8a7838', fieldText: '#2e2608', rowActive: '#ffe680', activeBar: '#a82410', meter: '#3dbb5a', pKey: '#f4f0e2', pText: '#2a2410', mBase: '#cdd1d4', mLine: '#dadde0', mKey: '#e6e8ea', mKeyHi: '#f6f7f8', mText: '#262626', mEdge: '#6c7074', mEngrave: 'rgba(255,255,255,.7)', vfdA: '#06100f', vfdB: '#0a1a18', vfdFg: '#6ff0ff', vfdDim: '#2a7078', sw1: '#f0b428', sw2: '#d8402a' },
+      gg: { bg: '#16210f', panel: '#2a3c1a', panel2: '#32471e', edge: '#4a6a2c', ink: '#0a1206', text: '#c8d8a0', dim: '#adc285', faint: '#8fa26c', strong: '#dce8b8', title: '#dce8b8', headA: '#3a5224', headB: '#2a3c1a', foot: '#223016', lcdA: '#9abc10', lcdB: '#8aac0c', lcdFg: '#0f380f', lcdDim: '#2c5a2c', lcdGlow: 'rgba(140,180,30,.4)', accent: '#9ccc20', accentC: '#1a2a08', red: '#ff7a5c', plastic: '#3c5424', hi: 'rgba(220,240,180,.18)', lo: 'rgba(10,25,5,.55)', btnText: '#e2eec4', primary: '#9ccc20', primaryText: '#0f380f', playing: '#4a7a30', playingText: '#f0ffe0', field: '#203014', fieldEdge: '#4a6a2c', fieldText: '#c8d8a0', rowActive: '#1c2a10', activeBar: '#b4e030', meter: '#b4e030', pKey: '#8b1e4a', pText: '#f6e2ec', mBase: '#3a3f44', mLine: '#42474c', mKey: '#4c5258', mKeyHi: '#5e646a', mText: '#e6eaee', mEdge: '#15181b', mEngrave: 'rgba(0,0,0,.6)', vfdA: '#0c1404', vfdB: '#121e06', vfdFg: '#b4e030', vfdDim: '#4a6a14', sw1: '#0f380f', sw2: '#9bbc0f' },
+    };
+    return S[id] || S.crt;
+  }
+
+  renderVals() {
+    const p = this.props;
+    const part = p.part ?? 'face';
+    const skin = p.skin ?? 'crt';
+    const treat = p.treat ?? 'moulded';
+    const size = p.size ?? 'compact';
+    const layout = p.layout ?? 'row';
+    const st = p.state ?? 'onair';
+    const W = Number(p.w ?? 410);
+    const H = Number(p.h ?? 52);
+    const chips = String(p.chips ?? 'no') === 'yes';
+    const cursor = Number(p.cursor ?? -1);
+    const K = this.pal(skin);
+    const isM = treat === 'moulded', isX = treat === 'machined', isP = treat === 'piano';
+    const mini = size === 'mini', wide = size === 'wide', isB = size === 'b1' || size === 'b2';
+    const big = wide || isB;
+    const PS = "font-family:'Press Start 2P',monospace;";
+    const VT = "font-family:'VT323',monospace;";
+    const px = n => Math.round(n) + 'px';
+    const vars = Object.keys(K).map(k => '--' + k + ':' + K[k]).join(';') + ';';
+    const root = vars + 'width:' + px(W) + ';height:' + px(H) + ';box-sizing:border-box;position:relative;color:var(--text);' + VT;
+    const is = { titlebar: part === 'titlebar', lcd: part === 'lcd', face: part === 'face', presets: part === 'presets', seek: part === 'seek', browse: part === 'browse', status: part === 'status' };
+    const onair = st === 'onair' || st === 'muted';
+    const muted = st === 'muted';
+
+    const LAMP = { off: '#3b3d36', green: '#4dff7a', amber: '#ffb000', red: '#ff4b3e' };
+    const lamp = (c, where) => 'position:absolute;' + (where === 'tr' ? 'top:5px;right:5px;' : 'top:5px;left:5px;') + 'width:6px;height:6px;box-sizing:border-box;border:1px solid #000;background:' + LAMP[c] + ';' + (c !== 'off' ? 'box-shadow:0 0 6px ' + LAMP[c] + ';' : '') + (isX ? 'border-radius:50%;' : '');
+
+    const key = o => {
+      let s = 'position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;flex:0 0 auto;margin:0;padding:0 8px;cursor:pointer;white-space:nowrap;' + PS + 'font-size:' + o.font + 'px;letter-spacing:1px;line-height:1;height:' + px(o.h) + ';' + (o.w ? 'width:' + px(o.w) + ';' : '');
+      if (isM) {
+        const bg = o.kind === 'primary' ? (o.onair ? 'var(--playing)' : 'var(--primary)') : 'var(--plastic)';
+        const fg = o.kind === 'primary' ? (o.onair ? 'var(--playingText)' : 'var(--primaryText)') : 'var(--btnText)';
+        const ring = o.small ? 2 : 3;
+        s += 'background:' + bg + ';color:' + fg + ';border:0;border-radius:' + (o.small ? 5 : 6) + 'px;';
+        s += o.latched ? 'box-shadow:inset 3px 3px 0 var(--lo),inset -3px -3px 0 var(--hi),0 0 0 ' + ring + 'px #000;transform:translate(1px,2px);' : 'box-shadow:inset -3px -3px 0 var(--lo),inset 3px 3px 0 var(--hi),0 0 0 ' + ring + 'px #000;';
+      } else if (isX) {
+        s += 'background:linear-gradient(180deg,var(--mKeyHi),var(--mKey));color:var(--mText);border:1px solid var(--mEdge);border-radius:2px;text-shadow:0 1px 0 var(--mEngrave);';
+        s += o.latched ? 'box-shadow:inset 0 3px 5px rgba(0,0,0,.5);transform:translateY(1px);' : 'box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 0 var(--mEdge);';
+      } else {
+        const bg = o.kind === 'primary' ? 'var(--primary)' : (o.latched ? 'var(--accent)' : 'var(--pKey)');
+        const fg = o.kind === 'primary' ? 'var(--primaryText)' : (o.latched ? 'var(--accentC)' : 'var(--pText)');
+        const d = o.small ? 3 : 7;
+        s += 'background:' + bg + ';color:' + fg + ';border:' + (o.small ? 2 : 3) + 'px solid #000;border-radius:' + (o.small ? '3px' : '3px 3px 9px 9px') + ';';
+        s += o.latched ? 'box-shadow:0 2px 0 #000;transform:translateY(' + (d - 2) + 'px);' : 'box-shadow:0 ' + d + 'px 0 #000;';
+      }
+      return s;
+    };
+    const tiny = key({ h: 22, font: 8, kind: 'normal', small: true });
+
+    /* ---------- titlebar ---------- */
+    const metalBg = 'repeating-linear-gradient(90deg,var(--mBase) 0 2px,var(--mLine) 2px 3px)';
+    const winStyle = 'width:' + (mini ? 20 : 22) + 'px;height:' + (mini ? 16 : 18) + 'px;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;' + (isX ? 'color:var(--mText);background:linear-gradient(180deg,var(--mKeyHi),var(--mKey));border:1px solid var(--mEdge);border-radius:2px;' : isP ? 'color:var(--pText);background:var(--pKey);border:2px solid #000;border-radius:3px;box-shadow:0 2px 0 #000;' : 'color:var(--btnText);background:var(--plastic);border:0;border-radius:4px;box-shadow:inset -2px -2px 0 var(--lo),inset 2px 2px 0 var(--hi),0 0 0 2px #000;');
+    const tb = {
+      bar: 'height:' + px(H) + ';box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 ' + (mini ? 8 : 12) + 'px;border-bottom:' + (mini ? 2 : 3) + 'px solid ' + (isX ? 'var(--mEdge)' : 'var(--ink)') + ';background:' + (isX ? metalBg : 'linear-gradient(180deg,var(--headA),var(--headB))') + ';',
+      left: 'display:flex;align-items:center;gap:' + (mini ? 6 : 10) + 'px;flex:0 0 auto;',
+      showLogo: !mini,
+      logo: big ? 28 : 24,
+      title: PS + 'font-size:' + (mini ? 9 : (big ? 13 : 11)) + 'px;line-height:1.1;letter-spacing:1px;white-space:nowrap;color:' + (isX ? 'var(--mText)' : 'var(--title)') + ';text-shadow:' + (isX ? '0 1px 0 var(--mEngrave)' : '2px 2px 0 rgba(0,0,0,.45)') + ';',
+      tagline: big,
+      tag: PS + 'font-size:8px;letter-spacing:1px;white-space:nowrap;color:' + (isX ? 'var(--mText)' : (isP ? 'var(--accent)' : 'var(--accent)')) + ';',
+      grille: 'flex:1 1 auto;align-self:stretch;margin:' + (mini ? 5 : 8) + 'px 0;' + (isP ? 'background:radial-gradient(circle,rgba(0,0,0,.45) 0 1.6px,rgba(0,0,0,0) 2px) 0 0/7px 7px;border-radius:4px;' : ''),
+      right: 'display:flex;align-items:center;gap:' + (mini ? 8 : 12) + 'px;flex:0 0 auto;',
+      swatches: big,
+      skinBtn: !mini && !big,
+      skinBtnStyle: key({ h: 22, font: 8, kind: 'normal', small: true }) + 'gap:6px;',
+      skinChip: 'display:inline-block;width:10px;height:10px;background:linear-gradient(135deg,' + K.sw1 + ' 50%,' + K.sw2 + ' 50%);box-shadow:0 0 0 1px #000;',
+      led: 'display:inline-block;box-sizing:border-box;width:' + (mini ? 10 : 12) + 'px;height:' + (mini ? 10 : 12) + 'px;border:2px solid #000;background:#4dff7a;box-shadow:0 0 7px #4dff7a;',
+      win: winStyle,
+    };
+    const labels = { crt: 'CRT GREEN', walnut: 'WALNUT', field: 'FIELD', sunset: 'SUNSET', boombox: 'BOOMBOX', gg: 'GAME KID' };
+    const swatches = ['crt', 'walnut', 'field', 'sunset', 'boombox'].map(id => {
+      const q = this.pal(id);
+      return { label: labels[id], style: 'width:16px;height:16px;padding:0;border:0;border-radius:3px;cursor:pointer;background:linear-gradient(135deg,' + q.sw1 + ' 50%,' + q.sw2 + ' 50%);box-shadow:0 0 0 2px #000,inset 0 0 0 ' + (id === skin ? '2px rgba(255,255,255,.9)' : '1px rgba(255,255,255,.15)') + ';' };
+    });
+
+    /* ---------- LCD ---------- */
+    const LCS = { compact: { pad: 8, t: 30, tl: 26, s: 20, sl: 18 }, wide: { pad: 10, t: 38, tl: 32, s: 24, sl: 22 }, mini: { pad: 6, t: 26, tl: 22, s: 0, sl: 0 }, b1: { pad: 10, t: 34, tl: 30, s: 24, sl: 22 }, b2: { pad: 10, t: 40, tl: 34, s: 26, sl: 24 } };
+    const LC = LCS[size] || LCS.compact;
+    const hasSong = LC.s > 0;
+    const vizH = Math.max(8, H - 6 - 2 * LC.pad - LC.tl - (hasSong ? LC.sl + 4 : 0) - 10 - 8);
+    const vfg = isX ? 'var(--vfdFg)' : 'var(--lcdFg)';
+    const vdim = isX ? 'var(--vfdDim)' : 'var(--lcdDim)';
+    let frame = '--vfg:' + vfg + ';--vdim:' + vdim + ';position:relative;overflow:hidden;box-sizing:border-box;width:' + px(W) + ';height:' + px(H) + ';padding:' + LC.pad + 'px;display:flex;flex-direction:column;gap:4px;border:3px solid ' + (isM ? 'var(--ink)' : '#000') + ';';
+    if (isM) frame += 'box-shadow:inset 0 0 0 2px var(--edge);background:linear-gradient(180deg,var(--lcdA),var(--lcdB));';
+    else if (isX) frame += 'box-shadow:inset 0 0 18px rgba(0,0,0,.85);background:radial-gradient(ellipse at 50% -30%,rgba(255,255,255,.09),rgba(255,255,255,0) 60%),linear-gradient(180deg,var(--vfdA),var(--vfdB));';
+    else frame += 'background:var(--lcdA);outline:4px solid var(--accent);';
+    const overlay = 'position:absolute;left:0;top:0;right:0;bottom:0;z-index:3;pointer-events:none;' + (isM ? 'background:linear-gradient(115deg,rgba(255,255,255,.05),rgba(255,255,255,0) 30%),repeating-linear-gradient(0deg,rgba(0,0,0,0) 0 3px,rgba(0,0,0,.2) 3px 6px);' : isX ? 'background:repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 1px,rgba(0,0,0,0) 1px 3px);' : 'background-image:linear-gradient(90deg,rgba(0,0,0,.07) 1px,rgba(0,0,0,0) 1px),linear-gradient(0deg,rgba(0,0,0,.07) 1px,rgba(0,0,0,0) 1px);background-size:3px 3px;');
+    const glow = isM ? 'text-shadow:0 0 6px var(--lcdGlow);' : isX ? 'text-shadow:0 0 6px var(--vfdFg);' : '';
+    const titleFont = isP ? PS + 'font-size:' + Math.round(LC.t * 0.5) + 'px;' : VT + 'font-size:' + LC.t + 'px;';
+    const statText = { onair: 'ON AIR', muted: 'ON AIR', tuning: 'TUNING...', standby: 'STANDBY', nosignal: 'NO SIGNAL' }[st] || 'ON AIR';
+    const songText = { onair: '♪ LOW TIDE — THE NIGHT SHIFT', muted: 'MUTED · VOL 62', tuning: 'CONNECTING TO STREAM...', standby: 'LAST STATION · PRESS PLAY', nosignal: 'SIGNAL LOST · PLAY TO RETRY' }[st] || '';
+    const annunOn = isX && !mini;
+    const lc = {
+      frame,
+      overlay,
+      title: titleFont + 'line-height:' + LC.tl + 'px;height:' + LC.tl + 'px;flex:0 0 auto;color:var(--vfg);white-space:nowrap;overflow:hidden;position:relative;z-index:1;' + glow,
+      hasSong,
+      song: VT + 'font-size:' + LC.s + 'px;line-height:' + LC.sl + 'px;height:' + LC.sl + 'px;flex:0 0 auto;color:' + (muted ? 'var(--red)' : 'var(--vfg)') + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;z-index:1;' + glow,
+      songText,
+      viz: 'position:relative;z-index:1;flex:0 0 auto;width:100%;height:' + px(vizH) + ';',
+      status: 'position:relative;z-index:1;flex:0 0 auto;display:flex;align-items:center;gap:8px;height:10px;' + PS + 'font-size:8px;line-height:10px;white-space:nowrap;color:var(--vdim);',
+      annun: annunOn,
+      plain: !annunOn,
+      stat: 'flex:0 0 auto;color:' + (st === 'nosignal' ? 'var(--red)' : 'var(--vfg)') + ';' + (isP ? '' : glow),
+      statText,
+      meta: 'flex:1 1 auto;min-width:0;overflow:hidden;text-align:center;',
+      metaText: mini ? '128K' : (big ? 'MP3 128K · US · LOCAL 05:12' : (annunOn ? '' : 'MP3 128K · US')),
+      clock: 'flex:0 0 auto;',
+      clockText: mini ? '21:04' : '21:04:17',
+    };
+    const annunList = big ? ['ON AIR', '♪ ICY', 'SLEEP', 'PIN', 'LOW BW'] : ['ON AIR', '♪ ICY', 'SLEEP'];
+    const annun = annunList.map((l, i) => {
+      const lit = (i === 0 && onair) || (i === 1 && st === 'onair');
+      return { label: l, style: 'flex:0 0 auto;padding:0 3px;line-height:10px;box-shadow:inset 0 0 0 1px currentColor;color:' + (lit ? 'var(--vfg)' : 'var(--vdim)') + ';' + (lit ? 'text-shadow:0 0 5px var(--vfg);' : '') };
+    });
+    const VW = W - 6 - 2 * LC.pad;
+    const nb = Math.max(8, Math.min(110, Math.floor(VW / 4)));
+    const pitch = VW / nb;
+    const bw = Math.max(2, Math.floor(pitch / 2 / 2) * 2);
+    const cy = Math.floor((vizH - 2) / 2);
+    const rows = Math.floor(Math.min(cy, vizH - cy - 2) / 2);
+    const showBars = st === 'onair';
+    const fill = isX ? 'repeating-linear-gradient(180deg,var(--vfg) 0 2px,rgba(0,0,0,0) 2px 3px)' : isP ? 'radial-gradient(circle,var(--vfg) 0 1.2px,rgba(0,0,0,0) 1.4px) 0 0/' + bw + 'px 3px' : 'var(--vfg)';
+    const bars = [];
+    for (let i = 0; i < nb; i++) {
+      const x = Math.floor((i + 0.5) * pitch - bw / 2);
+      const base = 'position:absolute;left:' + x + 'px;width:' + bw + 'px;';
+      bars.push({ style: base + 'top:' + cy + 'px;height:2px;background:var(--vdim);' });
+      if (!showBars) continue;
+      const t = i / nb;
+      const lvl = Math.min(1, 0.06 + 0.95 * Math.pow(1 - t, 0.5) * (0.42 + 0.58 * Math.abs(Math.sin(i * 1.37 + 0.6) * Math.cos(i * 0.31 + 0.2))));
+      const lit = Math.round(lvl * rows);
+      if (lit > 0) {
+        bars.push({ style: base + 'top:' + (cy - 2 * lit) + 'px;height:' + (2 * lit) + 'px;background:' + fill + ';' });
+        bars.push({ style: base + 'top:' + (cy + 2) + 'px;height:' + (2 * lit) + 'px;background:' + fill + ';' });
+      }
+      const pk = Math.min(rows, lit + 1 + (i % 3));
+      if (pk > lit && !isP) {
+        bars.push({ style: base + 'top:' + (cy - 2 * pk) + 'px;height:2px;background:var(--vfg);' });
+        bars.push({ style: base + 'top:' + (cy + 2 * pk) + 'px;height:2px;background:var(--vfg);' });
+      }
+    }
+
+    /* ---------- faceplate ---------- */
+    const col = layout === 'column';
+    const fpad = mini ? 6 : 8;
+    const gapF = wide ? 10 : 6;
+    const inner = W - 6 - 2 * fpad;
+    let kh, kf, wPlay, wStop, wMute, wRead, fadW, fadH;
+    if (col) {
+      kh = isP ? 38 : 42; kf = 9;
+      const kw = Math.floor((inner - 12) / 3);
+      wPlay = kw; wStop = kw; wMute = kw; wRead = 36;
+      fadW = inner - wRead - 6; fadH = isP ? 30 : 30;
+    } else {
+      kh = mini ? (isP ? 30 : 32) : wide ? (isP ? 48 : 44) : (isP ? 44 : 40);
+      kf = mini ? 8 : wide ? 10 : 9;
+      if (mini) { wPlay = 52; wStop = 36; wMute = 54; wRead = 26; }
+      else if (wide) { wPlay = 116; wStop = 86; wMute = 86; wRead = 36; }
+      else { wPlay = 80; wStop = 44; wMute = 58; wRead = 28; }
+      fadW = inner - wPlay - wStop - wMute - wRead - 4 * gapF;
+      fadH = kh;
+    }
+    let plate = 'position:relative;box-sizing:border-box;width:' + px(W) + ';height:' + px(H) + ';display:flex;flex-wrap:' + (col ? 'wrap' : 'nowrap') + ';align-items:center;align-content:center;gap:' + (col ? '10px 6px' : gapF + 'px') + ';padding:' + (isP ? '0 ' + fpad + 'px 7px' : '0 ' + fpad + 'px') + ';';
+    if (isM) plate += 'background:var(--panel2);border:3px solid var(--ink);box-shadow:inset 0 0 0 2px var(--edge);border-radius:4px;';
+    else if (isX) plate += 'background:' + metalBg + ';border:3px solid var(--mEdge);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);border-radius:3px;';
+    else plate += 'background:var(--panel);border:3px solid #000;border-radius:6px;box-shadow:inset 0 4px 0 rgba(255,255,255,.35),inset 0 -5px 0 rgba(0,0,0,.15);';
+    const screwAt = ['top:3px;left:3px;', 'top:3px;right:3px;', 'bottom:3px;left:3px;', 'bottom:3px;right:3px;'];
+    const screws = isX && !mini ? screwAt.map(a => ({ style: 'position:absolute;' + a + 'width:5px;height:5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffffff,var(--mEdge));' })) : [];
+    const playLamp = onair ? 'green' : st === 'tuning' ? 'amber' : st === 'nosignal' ? 'red' : 'off';
+    const playLabel = isP ? 'PLAY' : (onair ? 'PAUSE' : st === 'nosignal' ? 'RETRY' : 'PLAY');
+    const playIcon = (!isP && onair) ? 'pause' : 'play';
+    const showStopLabel = wide || col;
+    const keyDefs = [
+      { w: wPlay, kind: 'primary', latched: isP && onair, onair: onair, lampc: playLamp, icon: playIcon, label: mini ? '' : playLabel, aria: playLabel },
+      { w: wStop, kind: 'normal', latched: false, onair: false, lampc: null, icon: 'stop', label: showStopLabel ? 'STOP' : '', aria: 'STOP' },
+      { w: wMute, kind: 'normal', latched: muted, onair: false, lampc: muted ? 'red' : 'off', icon: showStopLabel ? 'mute' : '', label: 'MUTE', aria: 'MUTE' },
+    ];
+    const keys = keyDefs.map(o => ({
+      style: key({ w: o.w, h: kh, kind: o.kind, latched: o.latched, onair: o.onair, font: kf }),
+      lamp: o.lampc ? lamp(o.lampc, 'tl') : 'display:none;',
+      ic: kf + 4,
+      iPlay: o.icon === 'play', iPause: o.icon === 'pause', iStop: o.icon === 'stop', iMute: o.icon === 'mute',
+      hasLabel: !!o.label, label: o.label, aria: o.aria, pressed: o.latched ? 'true' : 'false',
+    }));
+    const VOL = 62;
+    const segs = [];
+    const ticks = [];
+    let trackS = 'display:none;', pipeS = 'display:none;', capS = 'display:none;';
+    if (isM) {
+      const th = 18, ty = Math.round((fadH - th) / 2);
+      trackS = 'position:absolute;left:0;right:0;top:' + ty + 'px;height:' + th + 'px;box-sizing:border-box;padding:5px;display:flex;gap:2px;background:var(--field);box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px var(--fieldEdge);overflow:hidden;';
+      const n = Math.floor((fadW - 10 + 2) / 8);
+      const lit = Math.round(n * VOL / 100);
+      for (let i = 0; i < n; i++) segs.push({ style: 'flex:0 0 6px;height:8px;background:' + (i < lit ? 'var(--meter)' : 'var(--fieldEdge)') + ';' + (i < lit ? 'box-shadow:0 0 4px var(--meter);' : '') });
+      const cx = 5 + lit * 8 - 1;
+      capS = 'position:absolute;top:' + Math.round((fadH - 30) / 2) + 'px;left:' + (cx - 9) + 'px;width:18px;height:30px;box-sizing:border-box;background:var(--accent);box-shadow:inset -2px -2px 0 rgba(0,0,0,.45),inset 2px 2px 0 rgba(255,255,255,.35),0 0 0 2px #000;';
+    } else if (isX) {
+      const sy = Math.round(fadH / 2) - 5;
+      const usable = fadW - 8;
+      const litPx = Math.round(usable * VOL / 100);
+      trackS = 'position:absolute;left:4px;right:4px;top:' + sy + 'px;height:6px;background:#0a0a0a;border-radius:3px;box-shadow:inset 0 1px 2px #000,0 1px 0 rgba(255,255,255,.4);';
+      pipeS = 'position:absolute;left:6px;top:' + (sy + 2) + 'px;width:' + Math.max(0, litPx - 2) + 'px;height:2px;background:var(--vfdFg);box-shadow:0 0 5px var(--vfdFg);';
+      for (let i = 0; i <= 10; i++) ticks.push({ style: 'position:absolute;left:' + (4 + Math.round(usable * i / 10)) + 'px;top:' + (sy + 10) + 'px;width:1px;height:' + (i % 5 === 0 ? 7 : 4) + 'px;background:var(--mText);opacity:.7;' });
+      capS = 'position:absolute;top:' + (sy - 11) + 'px;left:' + (4 + litPx - 8) + 'px;width:16px;height:28px;box-sizing:border-box;border:1px solid var(--mEdge);border-radius:2px;background:repeating-linear-gradient(180deg,var(--mKeyHi) 0 2px,var(--mKey) 2px 4px);box-shadow:0 2px 0 var(--mEdge),inset 0 1px 0 rgba(255,255,255,.6);';
+    } else {
+      const th = Math.min(26, fadH - 10), ty = Math.round((fadH - th) / 2) - 2;
+      trackS = 'position:absolute;left:0;right:0;top:' + ty + 'px;height:' + th + 'px;box-sizing:border-box;padding:4px;display:flex;gap:3px;background:#111111;border:3px solid #000;border-radius:3px;';
+      const sw = wide ? 10 : 8;
+      const n = Math.floor((fadW - 14 + 3) / (sw + 3));
+      const lit = Math.round(n * VOL / 100);
+      for (let i = 0; i < n; i++) {
+        const f = i / n;
+        const c = f < 0.6 ? 'var(--meter)' : f < 0.85 ? '#ffb000' : '#ff4b3e';
+        segs.push({ style: 'flex:0 0 ' + sw + 'px;align-self:stretch;background:' + (i < lit ? c : 'rgba(255,255,255,.1)') + ';' });
+      }
+      const cx = 7 + lit * (sw + 3) - 1;
+      capS = 'position:absolute;top:0;left:' + (cx - 12) + 'px;width:24px;height:' + (fadH - 5) + 'px;box-sizing:border-box;border:3px solid #000;border-radius:3px;background:repeating-linear-gradient(180deg,var(--pKey) 0 3px,rgba(0,0,0,.25) 3px 4px);box-shadow:0 5px 0 #000;';
+    }
+    const fc = {
+      plate,
+      fader: 'position:relative;flex:0 0 auto;width:' + px(fadW) + ';height:' + px(fadH) + ';',
+      track: trackS, pipe: pipeS, cap: capS,
+      read: isX ? 'flex:0 0 auto;width:' + px(wRead) + ';height:22px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:var(--vfdA);border:1px solid #000;color:var(--vfdFg);' + VT + 'font-size:20px;text-shadow:0 0 5px var(--vfdFg);' : 'flex:0 0 auto;width:' + px(wRead) + ';text-align:right;' + PS + 'font-size:' + (isP ? 11 : 9) + 'px;color:' + (isP ? 'var(--text)' : 'var(--strong)') + ';',
+    };
+
+    /* ---------- presets ---------- */
+    const PRE = [['P1', 'RADIO PARADISE', 'PARAD'], ['P2', 'FIP', 'FIP'], ['P3', 'KEXP 90.3', 'KEXP'], ['P4', 'GROOVE SALAD', 'GROOV'], ['P5', 'SWISS JAZZ', 'SWISS'], ['P6', 'CLASSIC FM', 'CLASS'], ['P7', null, null], ['P8', null, null]];
+    const grid = layout === 'grid';
+    const pcols = grid ? 4 : 8;
+    const pg = grid ? 6 : (wide ? 6 : 4);
+    const travel = isP ? 7 : 0;
+    const pkw = Math.floor((W - (pcols - 1) * pg) / pcols);
+    const pkh = grid ? Math.floor((H - pg) / 2) - travel : H - 4 - travel;
+    const showName = wide || grid;
+    const presets = PRE.map((q, i) => {
+      const empty = !q[1];
+      const active = i === 2;
+      let s = key({ w: pkw, h: pkh, font: 8, kind: 'normal', latched: active && !empty });
+      s += 'flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:0 ' + (showName ? 8 : 5) + 'px;text-align:left;letter-spacing:0;';
+      if (empty) s += 'background:transparent;box-shadow:none;border:2px dashed ' + (isX ? 'var(--mEdge)' : 'var(--fieldEdge)') + ';color:var(--dim);transform:none;text-shadow:none;';
+      return {
+        style: s,
+        aria: empty ? q[0] + ' empty, hold to store' : q[0] + ' ' + q[1],
+        num: q[0],
+        lamp: active ? lamp('green', 'tr') : 'display:none;',
+        numStyle: PS + 'font-size:8px;line-height:8px;',
+        nameStyle: VT + 'font-size:' + (showName ? 18 : 15) + 'px;line-height:15px;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;',
+        name: empty ? (showName ? 'HOLD TO STORE' : '—') : (showName ? q[1] : q[2]),
+      };
+    });
+    const prWrap = 'display:flex;flex-wrap:wrap;align-content:flex-start;gap:' + pg + 'px;width:' + px(W) + ';height:' + px(H) + ';box-sizing:border-box;padding-top:2px;';
+
+    /* ---------- mini preset seek ---------- */
+    const sk = {
+      wrap: 'display:flex;align-items:' + (isP ? 'flex-start' : 'center') + ';gap:6px;width:' + px(W) + ';height:' + px(H) + ';',
+      btn: key({ w: 40, h: H - (isP ? 5 : 2), font: 8, kind: 'normal', small: true }),
+      disp: 'flex:1 1 auto;min-width:0;height:' + px(H - (isP ? 5 : 2)) + ';box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:0 10px;background:' + (isX ? 'var(--vfdA)' : 'var(--field)') + ';box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px ' + (isX ? '#000' : 'var(--fieldEdge)') + ';color:' + (isX ? 'var(--vfdFg)' : 'var(--fieldText)') + ';',
+      num: PS + 'font-size:8px;color:inherit;flex:0 0 auto;',
+      name: VT + 'font-size:20px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;',
+    };
+
+    /* ---------- browse ---------- */
+    const headH = wide ? 44 : 40, footH = wide ? 32 : 30, chipH = chips ? 24 : 0;
+    const listH = H - 6 - headH - footH - chipH;
+    const cols = big;
+    const STA = [
+      ['RADIO PARADISE', 'USA', 'eclectic / rock', '320K', 'R', '#b03a2e', 1],
+      ['FIP', 'FRANCE', 'eclectic / jazz', '128K', 'F', '#2471a3', 1],
+      ['KEXP 90.3 SEATTLE', 'USA', 'alternative / indie', '128K', 'K', '#117a65', 1],
+      ['SOMA FM GROOVE SALAD', 'USA', 'ambient / chill', '128K', 'G', '#7d3c98', 1],
+      ['RADIO SWISS JAZZ', 'SWITZERLAND', 'jazz', '128K', 'S', '#a04000', 1],
+      ['CLASSIC FM UK', 'UK', 'classical', '128K', 'C', '#1e8449', 1],
+      ['WWOZ NEW ORLEANS', 'USA', 'jazz / blues', '128K', 'W', '#b03a2e', 0],
+      ['NTS RADIO 1', 'UK', 'eclectic / club', '256K', 'N', '#273746', 0],
+      ['DOUBLE J', 'AUSTRALIA', 'indie / rock', '128K', 'D', '#ba4a00', 0],
+      ['RADIO NOVA', 'FRANCE', 'hip-hop / electro', '128K', 'N', '#7d3c98', 0],
+      ['FRANCE INFO', 'FRANCE', 'news', '128K', 'F', '#2471a3', 0],
+      ['SOMA FM DRONE ZONE', 'USA', 'ambient / space', '128K', 'D', '#117a65', 0],
+      ['RTL', 'FRANCE', 'talk', '64K', 'R', '#b03a2e', 0],
+      ['RADIO SWISS CLASSIC', 'SWITZERLAND', 'classical', '128K', 'S', '#a04000', 0],
+    ];
+    const nRows = Math.min(STA.length, Math.ceil(listH / 44));
+    const rowsOut = STA.slice(0, nRows).map((s, i) => {
+      const playing = i === 2;
+      let style = 'display:flex;align-items:center;gap:9px;height:44px;flex:0 0 44px;box-sizing:border-box;padding:0 12px 0 8px;border-bottom:2px solid var(--ink);background:' + (playing ? 'var(--rowActive)' : 'var(--panel)') + ';';
+      if (playing) style += 'box-shadow:inset 4px 0 0 var(--activeBar);';
+      if (i === cursor) style += 'box-shadow:inset 0 0 0 2px var(--accent);';
+      return {
+        style, playing, idle: !playing,
+        rank: String(i + 1).padStart(2, '0'),
+        ini: s[4],
+        logo: 'flex:0 0 20px;width:20px;height:20px;box-sizing:border-box;border:2px solid var(--ink);background:' + s[5] + ';color:#ffffff;display:flex;align-items:center;justify-content:center;' + PS + 'font-size:8px;line-height:1;',
+        name: s[0], sub: s[1] + ' · ' + s[2], country: s[1], genre: s[2], br: s[3],
+        nameStyle: VT + 'font-size:21px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:' + (playing ? 'var(--activeBar)' : 'var(--strong)') + ';' + (playing && isM ? 'text-shadow:0 0 6px var(--lcdGlow);' : ''),
+        badge: VT + 'font-size:17px;flex:0 0 auto;width:' + (cols ? 52 : 38) + 'px;text-align:right;color:' + (playing ? 'var(--activeBar)' : 'var(--dim)') + ';',
+        heart: 'flex:0 0 auto;fill:' + (s[6] ? 'var(--red)' : 'var(--faint)') + ';',
+      };
+    });
+    const tabStyle = active => {
+      let s = 'flex:0 0 auto;height:30px;box-sizing:border-box;padding:0 8px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0;' + PS + 'font-size:8px;white-space:nowrap;';
+      if (isM) s += 'border:0;border-radius:5px;background:' + (active ? 'var(--accent)' : 'var(--panel)') + ';color:' + (active ? 'var(--accentC)' : 'var(--dim)') + ';box-shadow:inset -2px -2px 0 rgba(0,0,0,.45),inset 2px 2px 0 rgba(255,255,255,.08),0 0 0 2px #000;';
+      else if (isX) s += 'border:1px solid var(--mEdge);border-radius:2px;background:' + (active ? 'var(--vfdA)' : 'linear-gradient(180deg,var(--mKeyHi),var(--mKey))') + ';color:' + (active ? 'var(--vfdFg)' : 'var(--mText)') + ';' + (active ? 'text-shadow:0 0 5px var(--vfdFg);box-shadow:inset 0 2px 4px #000;' : 'text-shadow:0 1px 0 var(--mEngrave);');
+      else s += 'border:3px solid #000;border-radius:4px;background:' + (active ? 'var(--accent)' : 'var(--pKey)') + ';color:' + (active ? 'var(--accentC)' : 'var(--pText)') + ';' + (active ? 'box-shadow:0 1px 0 #000;transform:translateY(2px);' : 'box-shadow:0 3px 0 #000;');
+      return s;
+    };
+    const tabs = [{ label: 'BROWSE', a: true }, { label: 'FAVES', a: false, c: true }, { label: 'LOG', a: false }].map(t => ({ label: t.label, hasCount: !!t.c, style: tabStyle(t.a) }));
+    const fieldBox = 'background:var(--field);box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px var(--fieldEdge);';
+    const br = {
+      frame: 'width:' + px(W) + ';height:' + px(H) + ';box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;border:3px solid var(--ink);background:var(--panel);',
+      head: 'height:' + px(headH) + ';flex:0 0 auto;box-sizing:border-box;display:flex;align-items:center;gap:6px;padding:0 6px;background:var(--panel2);border-bottom:3px solid var(--ink);',
+      count: 'display:inline-block;padding:2px 3px 1px;border-radius:3px;background:var(--field);color:var(--fieldText);box-shadow:0 0 0 1px var(--fieldEdge);',
+      searchWrap: 'flex:1 1 auto;min-width:0;height:30px;display:flex;',
+      search: 'flex:1 1 auto;min-width:0;width:100%;height:30px;box-sizing:border-box;margin:0;padding:0 10px;border:0;outline:none;' + VT + 'font-size:19px;color:var(--fieldText);' + fieldBox,
+      filterBtn: !wide,
+      fbtn: 'flex:0 0 auto;width:' + (chips ? 40 : 32) + 'px;height:30px;margin:0 0 0 -2px;border:0;cursor:pointer;' + PS + 'font-size:8px;color:' + (chips ? 'var(--accentC)' : 'var(--fieldText)') + ';background:' + (chips ? 'var(--accent)' : 'var(--panel)') + ';box-shadow:inset 0 0 0 2px #000;',
+      fLabel: chips ? '▾2' : '▾',
+      selectsOn: wide,
+      select: 'flex:0 0 auto;width:168px;height:30px;box-sizing:border-box;margin:0;padding:0 10px;border:0;display:flex;align-items:center;justify-content:space-between;cursor:pointer;' + VT + 'font-size:18px;color:var(--fieldText);' + fieldBox,
+      chips,
+      chipRow: 'height:24px;flex:0 0 auto;box-sizing:border-box;display:flex;align-items:center;gap:6px;padding:0 8px;background:var(--panel2);border-bottom:2px solid var(--ink);',
+      chip: VT + 'font-size:16px;line-height:18px;height:18px;padding:0 6px;background:var(--field);color:var(--fieldText);box-shadow:0 0 0 1px var(--fieldEdge);',
+      chipNote: PS + 'font-size:8px;color:var(--dim);margin-left:auto;',
+      list: 'flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;',
+      rank: 'flex:0 0 22px;display:flex;justify-content:flex-end;align-items:center;' + PS + 'font-size:8px;color:var(--faint);',
+      eq: 'display:flex;align-items:flex-end;gap:2px;height:14px;',
+      eq1: 'display:block;width:4px;height:60%;background:var(--activeBar);',
+      eq2: 'display:block;width:4px;height:100%;background:var(--activeBar);',
+      eq3: 'display:block;width:4px;height:40%;background:var(--activeBar);',
+      main: 'flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;',
+      sub: !cols,
+      subStyle: VT + 'font-size:16px;line-height:16px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;',
+      cols,
+      c1: VT + 'font-size:18px;flex:0 0 150px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;',
+      c2: VT + 'font-size:18px;flex:0 0 200px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;',
+      foot: 'height:' + px(footH) + ';flex:0 0 auto;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 8px 0 10px;border-top:3px solid var(--ink);background:var(--panel2);',
+      footText: VT + 'font-size:17px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;',
+      footLabel: cols ? '30+ STATIONS · STATION DATA: RADIO-BROWSER.INFO' : '30+ · RADIO-BROWSER.INFO',
+    };
+    const selects = [{ label: 'ALL COUNTRIES' }, { label: 'ALL GENRES' }, { label: 'POPULAR' }, { label: 'ANY BITRATE' }];
+
+    /* ---------- status bar ---------- */
+    const stb = {
+      bar: 'height:' + px(H) + ';box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:0 ' + (mini ? 8 : 12) + 'px;border-top:3px solid ' + (isX ? 'var(--mEdge)' : 'var(--ink)') + ';background:' + (isX ? metalBg : 'var(--foot)') + ';' + PS + 'font-size:8px;color:' + (isX ? 'var(--mText)' : 'var(--dim)') + ';white-space:nowrap;',
+      led: 'display:inline-block;width:8px;height:8px;border:1px solid #000;background:#4dff7a;box-shadow:0 0 6px #4dff7a;',
+    };
+    const sbl = mini ? ['PIN', 'SLEEP', 'RESTORE'] : ['PIN', 'SERVICE', 'SLEEP', 'MINI'];
+    const sbtns = sbl.map(l => ({ label: l, style: key({ h: 20, font: 8, kind: 'normal', small: true }) + 'padding:0 7px;' + (l === 'RESTORE' && isM ? 'background:var(--playing);color:var(--playingText);' : '') }));
+
+    return { root, is, tb, swatches, lc, annun, bars, fc, screws, keys, segs, ticks, prWrap, presets, sk, br, tabs, selects, rows: rowsOut, tiny, stb, sbtns };
+  }
+}
+</script>
+</body>
+</html>

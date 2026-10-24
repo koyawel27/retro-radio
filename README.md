@@ -8,17 +8,18 @@ community database — no API key, no accounts, no tracking.
 
 ## Skins
 
-Click the five color swatches in the header (or press **F2**) to restyle the
-whole radio — every color lives in one CSS variable set per skin:
+Press **F2** (or the SKIN button / header swatches) to restyle the whole
+radio — every color lives in one CSS variable set per skin, and each skin
+has its own **material** (Phase 2 of the redesign):
 
-| Skin | Look |
-| --- | --- |
-| CRT GREEN *(default)* | dark hardware, phosphor-green VFD |
-| WALNUT | wooden cabinet, brass knobs, backlit cream dial |
-| FIELD | olive-drab field radio, amber LCD |
-| SUNSET | terracotta wood, big teal screen with mint text |
-| BOOMBOX | yellow plastic on teal, red needle accents, spinning cassette reels |
-| ??? | a secret sixth skin exists. Old gamers know the way. |
+| Skin | Material | Look |
+| --- | --- | --- |
+| CRT GREEN *(default)* | moulded plastic | dark hardware, phosphor-green display |
+| WALNUT | machined metal | brushed bronze faceplate, corner screws, amber VFD with annunciators |
+| FIELD | moulded plastic | olive-drab field radio, amber LCD |
+| SUNSET | machined metal | copper faceplate, dark teal VFD |
+| BOOMBOX | piano deck | ivory cassette keys that latch, VU-ladder fader, dot-matrix display |
+| ??? | piano deck | a secret sixth skin exists. Old gamers know the way. |
 
 A few of them, captured from the live app:
 
@@ -36,8 +37,13 @@ A few of them, captured from the live app:
   (`OFF / TUNING... / ON AIR / PAUSED / SIGNAL LOST / NO SIGNAL / STANDBY`),
   codec + bitrate readout and a live clock; a dead stream gets a pixel-static
   burst and up to three automatic retries before giving up
-- **8 station presets** — tap the ♥ on any station to memorize it; keys
-  **1–8** tune them instantly
+- **8 preset slots** — P1–P8 are fixed keys under the LCD: **right-click a
+  slot** (or hold it, or press **Shift+1–8**) to store the current station;
+  **1–8** tune them. The FAVES tab lists every favorite (up to 48) — hearts
+  never move your slots.
+- **Now-playing + LOG** — the LCD keeps the station on line 1 and the song
+  title on line 2; every heard title lands on the LOG tape (last 50) —
+  click an entry to copy it. Media prev/next keys step the preset slots.
 - **History** of the last 12 stations, one click to tune back
 - **Sleep timer** — the SLEEP button (status bar, beside MINI) cycles
   15/30/60 minutes; right-click it to set any duration. The LCD clock counts
@@ -53,11 +59,12 @@ A few of them, captured from the live app:
 - **Remembers your station** — reopening the app loads the last station in
   STANDBY; press PLAY (or Space) to pick it back up. Pressing STOP forgets it.
 - **CRT skin** — scanlines, screen flicker, chunky pixel bevels, blinking LEDs
-- **5 switchable skins** — CRT GREEN, WALNUT, FIELD, SUNSET and BOOMBOX; click
-  the swatches in the header or press **F2** to cycle (your choice persists)
+- **6 switchable skins** with per-skin materials (see the table above); press
+  **F2** to cycle (your choice persists)
 - **Offline fallback** — if the database is unreachable, an emergency list of
   curated stations is loaded so the radio always plays something
-- **Compact volume slider** — fixed-size, themed thumb, double-purpose MUTE button
+- **Segmented volume fader** — themed segments filled to your level, mouse
+  wheel over it adjusts, double-purpose MUTE button with a latch lamp
 - **System tray** — closing the window hides it to the notification tray and the
   music keeps playing; left-click the tray icon to bring it back, right-click for
   Show / Play-Pause / Mini size / Quit. The tray icon becomes a tiny animated
@@ -68,13 +75,17 @@ A few of them, captured from the live app:
   minimize / maximize / close buttons beside the skin swatches.
 - **PIN** — status-bar button keeps the radio floating above other windows.
 - **Mini size** — the MINI button (status bar or tray menu) shrinks the very
-  same window to a compact floating player: titlebar strip + LCD + play/stop
-  + volume, draggable, minimizable and closable like always; **RESTORE** puts
-  the window back to exactly the size and position it had.
+  same window to a compact floating player: titlebar strip + LCD with mini
+  spectrum bars + play/stop + volume + a `◀ Pn · NAME ▶` seek row (←/→ step
+  presets); **RESTORE** puts the window back to exactly its old size.
+- **Wide windows** — at 900 px and up the radio spreads into a two-column
+  deck: full-width display on top, transport + presets + TAPE LOG on the
+  left, the station table on the right.
 - **CRT warm-up** — the LCD flickers on like a tube when playback starts.
 - **Keyboard** — Space = play/pause · ↑/↓ = list navigation (volume when not
-  on Browse) · Enter = tune selected · **1–8** = presets · **M** = mute ·
-  **R** = random station · F2 = cycle skins
+  on Browse) · Enter = tune selected · **1–8** = preset slots ·
+  **Shift+1–8** = store current · **M** = mute · **R** = random station ·
+  **←/→** = step presets in mini · F2 = cycle skins
 
 ## Run it
 
@@ -82,7 +93,7 @@ The built app lives in `src-tauri/target/release/`:
 
 ```
 src-tauri\target\release\retro-radio.exe        ← portable exe, just run it
-src-tauri\target\release\bundle\nsis\RADIO-TRON 3000_1.5.0_x64-setup.exe   ← installer
+src-tauri\target\release\bundle\nsis\RADIO-TRON 3000_2.0.0_x64-setup.exe   ← installer
 ```
 
 Development (requires [Rust](https://rustup.rs) + Node):

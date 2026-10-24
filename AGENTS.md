@@ -1,5 +1,11 @@
 # AGENTS.md — RADIO-TRON 3000
 
+> **Direction A redesign in progress.** Before any work, read
+> `docs/design/direction-a/README.md`. Every implementation phase MUST follow
+> `docs/design/direction-a/PHASE-RULES.md` (scope lock, approval per phase,
+> tests, report format, stop after each phase). No phase starts without the
+> user's explicit approval.
+
 Guide for AI agents (and humans) editing this codebase. Read this before
 changing anything under `app/`. The app is a Tauri 2 desktop radio with a
 **no-framework, no-bundler** frontend — plain ES modules served straight from
@@ -11,27 +17,42 @@ explicit structure below is intentional.
 ```
 app/
   index.html      static markup; every id JS references lives here
-  style.css       layout/chrome CSS + CRT palette in :root (first-paint fallback)
+  style.css       layout/chrome CSS + CRT palette in :root (first-paint fallback);
+                  Direction A budget: one-row titlebar, faceplate + preset strip,
+                  FILTER drawer below 800px, one-row status bar, mini seek row
   js/
-    main.js       boot sequence + global keyboard shortcuts
+    main.js       boot sequence + global keyboard shortcuts (1–8 tune slots,
+                  Shift+1–8 store, ←/→ step presets in mini only)
     dom.js        THE id→element map ($, el), NET LED, clock
     api.js        radio-browser.info fetch: mirror failover + 8s timeout, EMERGENCY list
-    state.js      localStorage persistence, store/search state, uuidOf/isFav/mini/toggleFavorite/addHistory
-    audio.js      the single <audio>, transport state machine, LCD status/marquee, volume
-    proxy.js      local Rust stream proxy access: proxiedUrl, tray tooltip, rr:meta events
+                  (emergency entries carry synthetic stationuuids)
+    state.js      localStorage persistence, store/search state,
+                  uuidOf/isFav/mini/toggleFavorite (append-only)/addHistory,
+                  8 preset slots (setPreset/presetOf, rr.presets)
+    audio.js      the single <audio>, transport state machine, LCD status/marquee,
+                  faceplate data-state (standby|tuning|onair|nosignal), --vol,
+                  LCD line 2 song + VOL/MUTED transients, volume wheel,
+                  mediaSession handlers (play/pause/stop + prev/next → presets)
+    proxy.js      local Rust stream proxy access: proxiedUrl, whenProxyReady
+                  (boot AUTO-PLAY waits for it), tray tooltip, rr:meta events
     visualizer.js WebAudio spectrum bars on the LCD (theme-reactive, fail-safe)
-    render.js     browse rows, presets, history, tabs (all user content via textContent)
-    search.js     browse query building, latest-query-wins fetching, filter dropdowns
+    render.js     browse/faves rows, P1–P8 preset strip (store via right-click /
+                  long-press / Shift+n), mini seek label, LOG tab, tabs (all
+                  user content via textContent)
+    search.js     browse query building, latest-query-wins fetching, FILTER
+                  drawer + active-filter chips (compact)
     scan.js       SCAN roulette: weighted-random station honoring browse filters
     sleep.js      sleep timer: SLEEP click cycles 15/30/60, right-click sets
                   custom minutes; LCD countdown + final-minute volume fade
     sfx.js        interface blips + tuning static (C4); own WebAudio graph,
                   fails silent, gated on store.sfx + sleep lamp
     service.js    SERVICE panel (B5): SFX/AUTO-PLAY/LOW BW toggles, session
-                  MB estimate, clipboard M3U/JSON backup + import, shortcuts
+                  MB estimate, clipboard M3U/JSON backup (v2 incl. presets)
+                  + import, shortcuts
     tz.js         countrycode → primary IANA zone (station local time, C7)
-    themes.js     ALL skin palettes as data; generates the CSS variables at
-                  boot; GAME KID (gg) locked behind the Konami code (C10)
+    themes.js     ALL skin palettes AND materials as data (moulded/machined/
+                  piano per skin); generates the CSS variables at boot;
+                  GAME KID (gg) locked behind the Konami code (C10)
     bridge.js     Tauri IPC only (tray events, mini mode); no-op in plain browser
 src-tauri/        Rust shell: tray, close-to-tray, mini geometry, single-instance,
                   stream proxy (src/proxy.rs: ICY metadata + CORS for WebAudio)
@@ -57,21 +78,26 @@ sleep → {dom, audio}         scan → {api, state}  api → ∅   state → �
 
 2. **User content never enters via innerHTML.** Station names/tags/countries
    come from a public database. Render with `textContent`; the only allowed
-   `innerHTML` is the static preset-card skeleton in `render.js` and static
-   hint strings. If you add a field, bind it with `textContent`.
+   `innerHTML` is static hint strings. If you add a field, bind it with
+   `textContent`.
 
 3. **Playback crosses modules via the `rr:play` DOM event.** `render.js`
    dispatches `new CustomEvent('rr:play', { detail: station })`; `audio.js`
    listens and owns everything about the audio element. Never import
    `audio.js` from `render.js` (cycle), never create a second `Audio()`.
 
-4. **Themes are data, not CSS.** All five palettes live in `themes.js`
-   (`THEMES` + `PALETTE_KEYS`). `injectThemeStyles()` generates
-   `body[data-theme="…"]` rules into `<style id="theme-vars">` at boot and
-   throws if a theme is missing a key. `style.css` keeps **only the CRT
-   values** in `:root` as a first-paint fallback — if you change a CRT color
-   in themes.js, mirror it in style.css `:root` (or accept a brief flash).
-   To add a skin: append ONE entry to `THEMES`. Nothing else.
+4. **Themes are data, not CSS.** All six palettes live in `themes.js`
+   (`THEMES` + `PALETTE_KEYS`), each entry also carrying a `material`
+   (`moulded|machined|piano` — D1: CRT/FIELD moulded, WALNUT/SUNSET
+   machined, BOOMBOX/GAME KID piano). `injectThemeStyles()` generates the
+   `body[data-theme="…"]` rules and throws if a theme is missing a key or
+   has an invalid material; `applyTheme()` also sets `body[data-material]`,
+   which drives the per-material CSS blocks in `style.css` and the
+   visualizer's bar fill mode (solid/segmented/dotted). `style.css` keeps
+   **only the CRT values** in `:root` as a first-paint fallback — if you
+   change a CRT color in themes.js, mirror it in style.css `:root` (or
+   accept a brief flash). To add a skin: append ONE entry to `THEMES`
+   (palette + material). Nothing else.
 
 5. **DOM ids are the JS↔HTML contract.** Every id in `dom.js` `el{}` must
    exist in `index.html`. Renaming an id = edit both files in the same
@@ -84,11 +110,12 @@ sleep → {dom, audio}         scan → {api, state}  api → ∅   state → �
 
 7. **`body.mini` couples CSS and Rust.** `main.rs` shrinks the window to
    400×250 (the frameless mini keeps its compact titlebar strip: CSS hides
-   `logo-mark`, tagline and skins) and `style.css` (`body.mini …`) hides
-   screen/viz. The JS side (`bridge.js`) applies the class from the
-   `toggle_mini_mode` RETURN VALUE (authoritative) and keeps the `mini-mode`
-   event as an idempotent fallback — don't rely on the event alone. Don't
-   resize mini from CSS.
+   `logo-mark`, tagline and skins) and `style.css` (`body.mini …`) hides the
+   screen + preset strip and shows the seek row (`◀ Pn · NAME ▶`) plus 28 px
+   mirrored bars; ←/→ step presets in mini only. The JS side (`bridge.js`)
+   applies the class from the `toggle_mini_mode` RETURN VALUE
+   (authoritative) and keeps the `mini-mode` event as an idempotent
+   fallback — don't rely on the event alone. Don't resize mini from CSS.
    **Frameless window:** `decorations: false` — the masthead is the drag
    region (`data-tauri-drag-region` + capability
    `core:window:allow-start-dragging`). Window ops go through custom Rust
@@ -137,10 +164,13 @@ sleep → {dom, audio}         scan → {api, state}  api → ∅   state → �
 
 - Font sizes: 'Press Start 2P' is display-only; never below 8 px (body text
   uses VT323 ≥ 15 px). The status bar sits at the 8 px floor on purpose.
-- Persisted keys live in `state.js LS` — `rr.favorites`, `rr.history`,
-  `rr.volume`, `rr.theme`, `rr.last` (resume-on-launch station, cleared by an
-  explicit STOP), `rr.sfx`, `rr.autoplay`, `rr.datasaver`, `rr.konami`.
-  Never write ad-hoc localStorage keys.
+- Persisted keys live in `state.js LS` — `rr.favorites` (append-only; the
+  FAVES tab lists all 48), `rr.presets` (exactly 8 slots: mini record or
+  null; seeded once from the first 8 favorites, snapshot kept in `rr.favbak`),
+  `rr.history`, `rr.songs` (LOG tape: last 50 {t,s,at} records, pushed by
+  audio.js applyTitle), `rr.volume`, `rr.theme`, `rr.last` (resume-on-launch
+  station, cleared by an explicit STOP), `rr.sfx`, `rr.autoplay`,
+  `rr.datasaver`, `rr.konami`. Never write ad-hoc localStorage keys.
 - Volume is two-layered: `store.volume` (0–100, the slider's truth) times
   `audio.js`'s fade factor (sleep-timer fade-out). Never set `audio.volume`
   directly outside audio.js; sleep.js goes through `setVolumeFade()`.

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Machined transport states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=VT323&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 450px; height: 460px; box-sizing: border-box; padding: 20px; background: repeating-linear-gradient(90deg, #3b2414 0 3px, #4a2c18 3px 5px, #341f10 5px 9px, #43291a 9px 12px); display: flex; flex-direction: column; gap: 14px;">
+  <sc-for list="{{states}}" as="s" hint-placeholder-count="5">
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <div style="display: flex; align-items: baseline; gap: 10px;">
+        <span style="font-family: 'Press Start 2P', monospace; font-size: 8px; color: #f8ecd8; letter-spacing: 1px;">{{s.label}}</span>
+        <span style="font-family: 'VT323', monospace; font-size: 17px; color: #e6d2b2;">{{s.note}}</span>
+      </div>
+      <div style="width: 410px; height: 52px;"><dc-import name="Radio" part="face" skin="walnut" treat="machined" size="compact" state="{{s.id}}" w="410" h="52" hint-size="410px,52px"></dc-import></div>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":450,"height":460}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      states: [
+        { id: 'standby', label: 'STANDBY', note: 'pilot lamp dark' },
+        { id: 'tuning', label: 'TUNING', note: 'amber pilot blinks' },
+        { id: 'onair', label: 'ON AIR', note: 'green pilot, key reads PAUSE' },
+        { id: 'nosignal', label: 'NO SIGNAL', note: 'red pilot, key reads RETRY' },
+        { id: 'muted', label: 'MUTED', note: 'MUTE pressed in, red pilot' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

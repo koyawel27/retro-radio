@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>3 Piano deck · transport states</title>
+<style>@font-face{font-family:'Press Start 2P';src:url('../fonts/press-start-2p.woff2') format('woff2');}@font-face{font-family:'VT323';src:url('../fonts/vt323.woff2') format('woff2');}body{margin:0;background:#222}</style></head>
+<body><div style="display: contents;">
+
+<div style="width: 450px; height: 520px; box-sizing: border-box; padding: 20px; background: #d99c16; display: flex; flex-direction: column; gap: 14px;">
+  
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <div style="display: flex; align-items: baseline; gap: 10px;">
+        <span style="font-family: 'Press Start 2P', monospace; font-size: 8px; color: #221c04; letter-spacing: 1px;">STANDBY</span>
+        <span style="font-family: 'VT323', monospace; font-size: 17px; color: #3a2f08;">all keys up</span>
+      </div>
+      <div style="width: 410px; height: 64px;"><div style="display: contents;">
+
+<div style="--bg:#d99c16;--panel:#f0b428;--panel2:#d89c18;--edge:#b07808;--ink:#1a1408;--text:#2e2608;--dim:#463a0e;--faint:#5a4c1c;--strong:#221c04;--title:#2e2608;--headA:#f0c030;--headB:#dca418;--foot:#c89010;--lcdA:#f4f0dc;--lcdB:#e0dab8;--lcdFg:#2e2814;--lcdDim:#6a6040;--lcdGlow:rgba(255,255,220,.3);--accent:#c0341f;--accentC:#fff6f0;--red:#b8281a;--plastic:#c89410;--hi:rgba(255,255,220,.5);--lo:rgba(90,60,0,.4);--btnText:#2e2608;--primary:#c0341f;--primaryText:#fff6f0;--playing:#2f7a3e;--playingText:#f0fff2;--field:#f8f4e0;--fieldEdge:#8a7838;--fieldText:#2e2608;--rowActive:#ffe680;--activeBar:#a82410;--meter:#3dbb5a;--pKey:#f4f0e2;--pText:#2a2410;--mBase:#cdd1d4;--mLine:#dadde0;--mKey:#e6e8ea;--mKeyHi:#f6f7f8;--mText:#262626;--mEdge:#6c7074;--mEngrave:rgba(255,255,255,.7);--vfdA:#06100f;--vfdB:#0a1a18;--vfdFg:#6ff0ff;--vfdDim:#2a7078;--sw1:#f0b428;--sw2:#d8402a;width:410px;height:64px;box-sizing:border-box;position:relative;color:var(--text);font-family:'VT323',monospace;">
+
+
+
+
+
+
+<div style="position:relative;box-sizing:border-box;width:410px;height:64px;display:flex;flex-wrap:nowrap;align-items:center;align-content:center;gap:6px;padding:0 8px 7px;background:var(--panel);border:3px solid #000;border-radius:6px;box-shadow:inset 0 4px 0 rgba(255,255,255,.35),inset 0 -5px 0 rgba(0,0,0,.15);">
+  
+  
+    <button style="position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;flex:0 0 auto;margin:0;padding:0 8px;cursor:pointer;white-space:nowrap;font-family:'Press Start 2P',monospace;font-size:9px;letter-spacing:1px;line-height:1;height:44px;width:80px;background:var(--primary);color:var(--primaryText);border:3px solid #000;border-radius:3px 3px 9px 9px;box-shadow:0 7px 0 #000;" aria-label="PLAY" aria-pressed="false">
+      <span style="position:absolute;top:5px;left:5px;width:6px;height:6px;box-sizing:border-box;border:1px solid #000;background:#3b3d36;"></span>
+      <svg width="13" height="13" viewBox="0 0 6 6" aria-hidden="true"><path d="M1 0L5.6 3L1 6Z" fill="currentColor"></path></svg>
+      
+      
+      
+      <span>PLAY</span>
+    </button>
+  
+    <button style="position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;flex:0 0 auto;margin:0;padding:0 8px;cursor:pointer;white-space:nowrap;font-family:'Press Start 2P',monospace;font-size:9px;letter-spacing:1px;line-height:1;height:44px;width:44px;background:var(--pKey);color:var(--pText);border:3px solid #000;border-radius:3px 3px 9px 9px;box-shadow:0 7px 0 #000;" aria-label="STOP" aria-pressed="false">
+      <span style="display:none;"></span>
+      
+      
+      <svg width="13" height="13" viewBox="0 0 6 6" aria-hidden="true"><path d="M0.6 0.6H5.4V5.4H0.6Z" fill="currentColor"></path></svg>
+      
+      
+    </button>
+  
+    <button style="position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;flex:0 0 auto;margin:0;padding:0 8px;cursor:pointer;white-space:nowrap;font-family:'Press Start 2P',monospace;font-size:9px;letter-spacing:1px;line-height:1;height:44px;width:58px;background:var(--pKey);color:var(--pText);border:3px solid #000;border-radius:3px 3px 9px 9px;box-shadow:0 7px 0 #000;" aria-label="MUTE" aria-pressed="false">
+      <span style="position:absolute;top:5px;left:5px;width:6px;height:6px;box-sizing:border-box;border:1px solid #000;background:#3b3d36;"></span>
+      
+      
+      
+      
+      <span>MUTE</span>
+    </button>
+  
+  <div style="position:relative;flex:0 0 auto;width:154px;height:44px;" role="img" aria-label="volume 62 percent">
+    <div style="position:absolute;left:0;right:0;top:7px;height:26px;box-sizing:border-box;padding:4px;display:flex;gap:3px;background:#111111;border:3px solid #000;border-radius:3px;">
+      <span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:rgba(255,255,255,.1);"></span><span style="flex:0 0 8px;align-self:stretch;background:rgba(255,255,255,.1);"></span><span style="flex:0 0 8px;align-self:stretch;background:rgba(255,255,255,.1);"></span><span style="flex:0 0 8px;align-self:stretch;background:rgba(255,255,255,.1);"></span><span style="flex:0 0 8px;align-self:stretch;background:rgba(255,255,255,.1);"></span>
+    </div>
+    <span style="display:none;"></span>
+    
+    <span style="position:absolute;top:0;left:82px;width:24px;height:39px;box-sizing:border-box;border:3px solid #000;border-radius:3px;background:repeating-linear-gradient(180deg,var(--pKey) 0 3px,rgba(0,0,0,.25) 3px 4px);box-shadow:0 5px 0 #000;"></span>
+  </div>
+  <span style="flex:0 0 auto;width:28px;text-align:right;font-family:'Press Start 2P',monospace;font-size:11px;color:var(--text);">62</span>
+</div>
+
+
+
+
+
+
+
+
+
+
+</div>
+</div></div>
+    </div>
+  
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <div style="display: flex; align-items: baseline; gap: 10px;">
+        <span style="font-family: 'Press Start 2P', monospace; font-size: 8px; color: #221c04; letter-spacing: 1px;">TUNING</span>
+        <span style="font-family: 'VT323', monospace; font-size: 17px; color: #3a2f08;">amber lamp, PLAY not yet latched</span>
+      </div>
+      <div style="width: 410px; height: 64px;"><div style="display: contents;">
+
+<div style="--bg:#d99c16;--panel:#f0b428;--panel2:#d89c18;--edge:#b07808;--ink:#1a1408;--text:#2e2608;--dim:#463a0e;--faint:#5a4c1c;--strong:#221c04;--title:#2e2608;--headA:#f0c030;--headB:#dca418;--foot:#c89010;--lcdA:#f4f0dc;--lcdB:#e0dab8;--lcdFg:#2e2814;--lcdDim:#6a6040;--lcdGlow:rgba(255,255,220,.3);--accent:#c0341f;--accentC:#fff6f0;--red:#b8281a;--plastic:#c89410;--hi:rgba(255,255,220,.5);--lo:rgba(90,60,0,.4);--btnText:#2e2608;--primary:#c0341f;--primaryText:#fff6f0;--playing:#2f7a3e;--playingText:#f0fff2;--field:#f8f4e0;--fieldEdge:#8a7838;--fieldText:#2e2608;--rowActive:#ffe680;--activeBar:#a82410;--meter:#3dbb5a;--pKey:#f4f0e2;--pText:#2a2410;--mBase:#cdd1d4;--mLine:#dadde0;--mKey:#e6e8ea;--mKeyHi:#f6f7f8;--mText:#262626;--mEdge:#6c7074;--mEngrave:rgba(255,255,255,.7);--vfdA:#06100f;--vfdB:#0a1a18;--vfdFg:#6ff0ff;--vfdDim:#2a7078;--sw1:#f0b428;--sw2:#d8402a;width:410px;height:64px;box-sizing:border-box;position:relative;color:var(--text);font-family:'VT323',monospace;">
+
+
+
+
+
+
+<div style="position:relative;box-sizing:border-box;width:410px;height:64px;display:flex;flex-wrap:nowrap;align-items:center;align-content:center;gap:6px;padding:0 8px 7px;background:var(--panel);border:3px solid #000;border-radius:6px;box-shadow:inset 0 4px 0 rgba(255,255,255,.35),inset 0 -5px 0 rgba(0,0,0,.15);">
+  
+  
+    <button style="position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;flex:0 0 auto;margin:0;padding:0 8px;cursor:pointer;white-space:nowrap;font-family:'Press Start 2P',monospace;font-size:9px;letter-spacing:1px;line-height:1;height:44px;width:80px;background:var(--primary);color:var(--primaryText);border:3px solid #000;border-radius:3px 3px 9px 9px;box-shadow:0 7px 0 #000;" aria-label="PLAY" aria-pressed="false">
+      <span style="position:absolute;top:5px;left:5px;width:6px;height:6px;box-sizing:border-box;border:1px solid #000;background:#ffb000;box-shadow:0 0 6px #ffb000;"></span>
+      <svg width="13" height="13" viewBox="0 0 6 6" aria-hidden="true"><path d="M1 0L5.6 3L1 6Z" fill="currentColor"></path></svg>
+      
+      
+      
+      <span>PLAY</span>
+    </button>
+  
+    <button style="position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;flex:0 0 auto;margin:0;padding:0 8px;cursor:pointer;white-space:nowrap;font-family:'Press Start 2P',monospace;font-size:9px;letter-spacing:1px;line-height:1;height:44px;width:44px;background:var(--pKey);color:var(--pText);border:3px solid #000;border-radius:3px 3px 9px 9px;box-shadow:0 7px 0 #000;" aria-label="STOP" aria-pressed="false">
+      <span style="display:none;"></span>
+      
+      
+      <svg width="13" height="13" viewBox="0 0 6 6" aria-hidden="true"><path d="M0.6 0.6H5.4V5.4H0.6Z" fill="currentColor"></path></svg>
+      
+      
+    </button>
+  
+    <button style="position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;flex:0 0 auto;margin:0;padding:0 8px;cursor:pointer;white-space:nowrap;font-family:'Press Start 2P',monospace;font-size:9px;letter-spacing:1px;line-height:1;height:44px;width:58px;background:var(--pKey);color:var(--pText);border:3px solid #000;border-radius:3px 3px 9px 9px;box-shadow:0 7px 0 #000;" aria-label="MUTE" aria-pressed="false">
+      <span style="position:absolute;top:5px;left:5px;width:6px;height:6px;box-sizing:border-box;border:1px solid #000;background:#3b3d36;"></span>
+      
+      
+      
+      
+      <span>MUTE</span>
+    </button>
+  
+  <div style="position:relative;flex:0 0 auto;width:154px;height:44px;" role="img" aria-label="volume 62 percent">
+    <div style="position:absolute;left:0;right:0;top:7px;height:26px;box-sizing:border-box;padding:4px;display:flex;gap:3px;background:#111111;border:3px solid #000;border-radius:3px;">
+      <span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:rgba(255,255,255,.1);"></span><span style="flex:0 0 8px;align-self:stretch;background:rgba(255,255,255,.1);"></span><span style="flex:0 0 8px;align-self:stretch;background:rgba(255,255,255,.1);"></span><span style="flex:0 0 8px;align-self:stretch;background:rgba(255,255,255,.1);"></span><span style="flex:0 0 8px;align-self:stretch;background:rgba(255,255,255,.1);"></span>
+    </div>
+    <span style="display:none;"></span>
+    
+    <span style="position:absolute;top:0;left:82px;width:24px;height:39px;box-sizing:border-box;border:3px solid #000;border-radius:3px;background:repeating-linear-gradient(180deg,var(--pKey) 0 3px,rgba(0,0,0,.25) 3px 4px);box-shadow:0 5px 0 #000;"></span>
+  </div>
+  <span style="flex:0 0 auto;width:28px;text-align:right;font-family:'Press Start 2P',monospace;font-size:11px;color:var(--text);">62</span>
+</div>
+
+
+
+
+
+
+
+
+
+
+</div>
+</div></div>
+    </div>
+  
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <div style="display: flex; align-items: baseline; gap: 10px;">
+        <span style="font-family: 'Press Start 2P', monospace; font-size: 8px; color: #221c04; letter-spacing: 1px;">ON AIR</span>
+        <span style="font-family: 'VT323', monospace; font-size: 17px; color: #3a2f08;">PLAY latched down, green lamp</span>
+      </div>
+      <div style="width: 410px; height: 64px;"><div style="display: contents;">
+
+<div style="--bg:#d99c16;--panel:#f0b428;--panel2:#d89c18;--edge:#b07808;--ink:#1a1408;--text:#2e2608;--dim:#463a0e;--faint:#5a4c1c;--strong:#221c04;--title:#2e2608;--headA:#f0c030;--headB:#dca418;--foot:#c89010;--lcdA:#f4f0dc;--lcdB:#e0dab8;--lcdFg:#2e2814;--lcdDim:#6a6040;--lcdGlow:rgba(255,255,220,.3);--accent:#c0341f;--accentC:#fff6f0;--red:#b8281a;--plastic:#c89410;--hi:rgba(255,255,220,.5);--lo:rgba(90,60,0,.4);--btnText:#2e2608;--primary:#c0341f;--primaryText:#fff6f0;--playing:#2f7a3e;--playingText:#f0fff2;--field:#f8f4e0;--fieldEdge:#8a7838;--fieldText:#2e2608;--rowActive:#ffe680;--activeBar:#a82410;--meter:#3dbb5a;--pKey:#f4f0e2;--pText:#2a2410;--mBase:#cdd1d4;--mLine:#dadde0;--mKey:#e6e8ea;--mKeyHi:#f6f7f8;--mText:#262626;--mEdge:#6c7074;--mEngrave:rgba(255,255,255,.7);--vfdA:#06100f;--vfdB:#0a1a18;--vfdFg:#6ff0ff;--vfdDim:#2a7078;--sw1:#f0b428;--sw2:#d8402a;width:410px;height:64px;box-sizing:border-box;position:relative;color:var(--text);font-family:'VT323',monospace;">
+
+
+
+
+
+
+<div style="position:relative;box-sizing:border-box;width:410px;height:64px;display:flex;flex-wrap:nowrap;align-items:center;align-content:center;gap:6px;padding:0 8px 7px;background:var(--panel);border:3px solid #000;border-radius:6px;box-shadow:inset 0 4px 0 rgba(255,255,255,.35),inset 0 -5px 0 rgba(0,0,0,.15);">
+  
+  
+    <button style="position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;flex:0 0 auto;margin:0;padding:0 8px;cursor:pointer;white-space:nowrap;font-family:'Press Start 2P',monospace;font-size:9px;letter-spacing:1px;line-height:1;height:44px;width:80px;background:var(--primary);color:var(--primaryText);border:3px solid #000;border-radius:3px 3px 9px 9px;box-shadow:0 2px 0 #000;transform:translateY(5px);" aria-label="PLAY" aria-pressed="true">
+      <span style="position:absolute;top:5px;left:5px;width:6px;height:6px;box-sizing:border-box;border:1px solid #000;background:#4dff7a;box-shadow:0 0 6px #4dff7a;"></span>
+      <svg width="13" height="13" viewBox="0 0 6 6" aria-hidden="true"><path d="M1 0L5.6 3L1 6Z" fill="currentColor"></path></svg>
+      
+      
+      
+      <span>PLAY</span>
+    </button>
+  
+    <button style="position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;flex:0 0 auto;margin:0;padding:0 8px;cursor:pointer;white-space:nowrap;font-family:'Press Start 2P',monospace;font-size:9px;letter-spacing:1px;line-height:1;height:44px;width:44px;background:var(--pKey);color:var(--pText);border:3px solid #000;border-radius:3px 3px 9px 9px;box-shadow:0 7px 0 #000;" aria-label="STOP" aria-pressed="false">
+      <span style="display:none;"></span>
+      
+      
+      <svg width="13" height="13" viewBox="0 0 6 6" aria-hidden="true"><path d="M0.6 0.6H5.4V5.4H0.6Z" fill="currentColor"></path></svg>
+      
+      
+    </button>
+  
+    <button style="position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;flex:0 0 auto;margin:0;padding:0 8px;cursor:pointer;white-space:nowrap;font-family:'Press Start 2P',monospace;font-size:9px;letter-spacing:1px;line-height:1;height:44px;width:58px;background:var(--pKey);color:var(--pText);border:3px solid #000;border-radius:3px 3px 9px 9px;box-shadow:0 7px 0 #000;" aria-label="MUTE" aria-pressed="false">
+      <span style="position:absolute;top:5px;left:5px;width:6px;height:6px;box-sizing:border-box;border:1px solid #000;background:#3b3d36;"></span>
+      
+      
+      
+      
+      <span>MUTE</span>
+    </button>
+  
+  <div style="position:relative;flex:0 0 auto;width:154px;height:44px;" role="img" aria-label="volume 62 percent">
+    <div style="position:absolute;left:0;right:0;top:7px;height:26px;box-sizing:border-box;padding:4px;display:flex;gap:3px;background:#111111;border:3px solid #000;border-radius:3px;">
+      <span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:rgba(255,255,255,.1);"></span><span style="flex:0 0 8px;align-self:stretch;background:rgba(255,255,255,.1);"></span><span style="flex:0 0 8px;align-self:stretch;background:rgba(255,255,255,.1);"></span><span style="flex:0 0 8px;align-self:stretch;background:rgba(255,255,255,.1);"></span><span style="flex:0 0 8px;align-self:stretch;background:rgba(255,255,255,.1);"></span>
+    </div>
+    <span style="display:none;"></span>
+    
+    <span style="position:absolute;top:0;left:82px;width:24px;height:39px;box-sizing:border-box;border:3px solid #000;border-radius:3px;background:repeating-linear-gradient(180deg,var(--pKey) 0 3px,rgba(0,0,0,.25) 3px 4px);box-shadow:0 5px 0 #000;"></span>
+  </div>
+  <span style="flex:0 0 auto;width:28px;text-align:right;font-family:'Press Start 2P',monospace;font-size:11px;color:var(--text);">62</span>
+</div>
+
+
+
+
+
+
+
+
+
+
+</div>
+</div></div>
+    </div>
+  
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <div style="display: flex; align-items: baseline; gap: 10px;">
+        <span style="font-family: 'Press Start 2P', monospace; font-size: 8px; color: #221c04; letter-spacing: 1px;">NO SIGNAL</span>
+        <span style="font-family: 'VT323', monospace; font-size: 17px; color: #3a2f08;">PLAY pops back up, red lamp</span>
+      </div>
+      <div style="width: 410px; height: 64px;"><div style="display: contents;">
+
+<div style="--bg:#d99c16;--panel:#f0b428;--panel2:#d89c18;--edge:#b07808;--ink:#1a1408;--text:#2e2608;--dim:#463a0e;--faint:#5a4c1c;--strong:#221c04;--title:#2e2608;--headA:#f0c030;--headB:#dca418;--foot:#c89010;--lcdA:#f4f0dc;--lcdB:#e0dab8;--lcdFg:#2e2814;--lcdDim:#6a6040;--lcdGlow:rgba(255,255,220,.3);--accent:#c0341f;--accentC:#fff6f0;--red:#b8281a;--plastic:#c89410;--hi:rgba(255,255,220,.5);--lo:rgba(90,60,0,.4);--btnText:#2e2608;--primary:#c0341f;--primaryText:#fff6f0;--playing:#2f7a3e;--playingText:#f0fff2;--field:#f8f4e0;--fieldEdge:#8a7838;--fieldText:#2e2608;--rowActive:#ffe680;--activeBar:#a82410;--meter:#3dbb5a;--pKey:#f4f0e2;--pText:#2a2410;--mBase:#cdd1d4;--mLine:#dadde0;--mKey:#e6e8ea;--mKeyHi:#f6f7f8;--mText:#262626;--mEdge:#6c7074;--mEngrave:rgba(255,255,255,.7);--vfdA:#06100f;--vfdB:#0a1a18;--vfdFg:#6ff0ff;--vfdDim:#2a7078;--sw1:#f0b428;--sw2:#d8402a;width:410px;height:64px;box-sizing:border-box;position:relative;color:var(--text);font-family:'VT323',monospace;">
+
+
+
+
+
+
+<div style="position:relative;box-sizing:border-box;width:410px;height:64px;display:flex;flex-wrap:nowrap;align-items:center;align-content:center;gap:6px;padding:0 8px 7px;background:var(--panel);border:3px solid #000;border-radius:6px;box-shadow:inset 0 4px 0 rgba(255,255,255,.35),inset 0 -5px 0 rgba(0,0,0,.15);">
+  
+  
+    <button style="position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;flex:0 0 auto;margin:0;padding:0 8px;cursor:pointer;white-space:nowrap;font-family:'Press Start 2P',monospace;font-size:9px;letter-spacing:1px;line-height:1;height:44px;width:80px;background:var(--primary);color:var(--primaryText);border:3px solid #000;border-radius:3px 3px 9px 9px;box-shadow:0 7px 0 #000;" aria-label="PLAY" aria-pressed="false">
+      <span style="position:absolute;top:5px;left:5px;width:6px;height:6px;box-sizing:border-box;border:1px solid #000;background:#ff4b3e;box-shadow:0 0 6px #ff4b3e;"></span>
+      <svg width="13" height="13" viewBox="0 0 6 6" aria-hidden="true"><path d="M1 0L5.6 3L1 6Z" fill="currentColor"></path></svg>
+      
+      
+      
+      <span>PLAY</span>
+    </button>
+  
+    <button style="position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;flex:0 0 auto;margin:0;padding:0 8px;cursor:pointer;white-space:nowrap;font-family:'Press Start 2P',monospace;font-size:9px;letter-spacing:1px;line-height:1;height:44px;width:44px;background:var(--pKey);color:var(--pText);border:3px solid #000;border-radius:3px 3px 9px 9px;box-shadow:0 7px 0 #000;" aria-label="STOP" aria-pressed="false">
+      <span style="display:none;"></span>
+      
+      
+      <svg width="13" height="13" viewBox="0 0 6 6" aria-hidden="true"><path d="M0.6 0.6H5.4V5.4H0.6Z" fill="currentColor"></path></svg>
+      
+      
+    </button>
+  
+    <button style="position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;flex:0 0 auto;margin:0;padding:0 8px;cursor:pointer;white-space:nowrap;font-family:'Press Start 2P',monospace;font-size:9px;letter-spacing:1px;line-height:1;height:44px;width:58px;background:var(--pKey);color:var(--pText);border:3px solid #000;border-radius:3px 3px 9px 9px;box-shadow:0 7px 0 #000;" aria-label="MUTE" aria-pressed="false">
+      <span style="position:absolute;top:5px;left:5px;width:6px;height:6px;box-sizing:border-box;border:1px solid #000;background:#3b3d36;"></span>
+      
+      
+      
+      
+      <span>MUTE</span>
+    </button>
+  
+  <div style="position:relative;flex:0 0 auto;width:154px;height:44px;" role="img" aria-label="volume 62 percent">
+    <div style="position:absolute;left:0;right:0;top:7px;height:26px;box-sizing:border-box;padding:4px;display:flex;gap:3px;background:#111111;border:3px solid #000;border-radius:3px;">
+      <span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:rgba(255,255,255,.1);"></span><span style="flex:0 0 8px;align-self:stretch;background:rgba(255,255,255,.1);"></span><span style="flex:0 0 8px;align-self:stretch;background:rgba(255,255,255,.1);"></span><span style="flex:0 0 8px;align-self:stretch;background:rgba(255,255,255,.1);"></span><span style="flex:0 0 8px;align-self:stretch;background:rgba(255,255,255,.1);"></span>
+    </div>
+    <span style="display:none;"></span>
+    
+    <span style="position:absolute;top:0;left:82px;width:24px;height:39px;box-sizing:border-box;border:3px solid #000;border-radius:3px;background:repeating-linear-gradient(180deg,var(--pKey) 0 3px,rgba(0,0,0,.25) 3px 4px);box-shadow:0 5px 0 #000;"></span>
+  </div>
+  <span style="flex:0 0 auto;width:28px;text-align:right;font-family:'Press Start 2P',monospace;font-size:11px;color:var(--text);">62</span>
+</div>
+
+
+
+
+
+
+
+
+
+
+</div>
+</div></div>
+    </div>
+  
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <div style="display: flex; align-items: baseline; gap: 10px;">
+        <span style="font-family: 'Press Start 2P', monospace; font-size: 8px; color: #221c04; letter-spacing: 1px;">MUTED</span>
+        <span style="font-family: 'VT323', monospace; font-size: 17px; color: #3a2f08;">PLAY and MUTE both latched</span>
+      </div>
+      <div style="width: 410px; height: 64px;"><div style="display: contents;">
+
+<div style="--bg:#d99c16;--panel:#f0b428;--panel2:#d89c18;--edge:#b07808;--ink:#1a1408;--text:#2e2608;--dim:#463a0e;--faint:#5a4c1c;--strong:#221c04;--title:#2e2608;--headA:#f0c030;--headB:#dca418;--foot:#c89010;--lcdA:#f4f0dc;--lcdB:#e0dab8;--lcdFg:#2e2814;--lcdDim:#6a6040;--lcdGlow:rgba(255,255,220,.3);--accent:#c0341f;--accentC:#fff6f0;--red:#b8281a;--plastic:#c89410;--hi:rgba(255,255,220,.5);--lo:rgba(90,60,0,.4);--btnText:#2e2608;--primary:#c0341f;--primaryText:#fff6f0;--playing:#2f7a3e;--playingText:#f0fff2;--field:#f8f4e0;--fieldEdge:#8a7838;--fieldText:#2e2608;--rowActive:#ffe680;--activeBar:#a82410;--meter:#3dbb5a;--pKey:#f4f0e2;--pText:#2a2410;--mBase:#cdd1d4;--mLine:#dadde0;--mKey:#e6e8ea;--mKeyHi:#f6f7f8;--mText:#262626;--mEdge:#6c7074;--mEngrave:rgba(255,255,255,.7);--vfdA:#06100f;--vfdB:#0a1a18;--vfdFg:#6ff0ff;--vfdDim:#2a7078;--sw1:#f0b428;--sw2:#d8402a;width:410px;height:64px;box-sizing:border-box;position:relative;color:var(--text);font-family:'VT323',monospace;">
+
+
+
+
+
+
+<div style="position:relative;box-sizing:border-box;width:410px;height:64px;display:flex;flex-wrap:nowrap;align-items:center;align-content:center;gap:6px;padding:0 8px 7px;background:var(--panel);border:3px solid #000;border-radius:6px;box-shadow:inset 0 4px 0 rgba(255,255,255,.35),inset 0 -5px 0 rgba(0,0,0,.15);">
+  
+  
+    <button style="position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;flex:0 0 auto;margin:0;padding:0 8px;cursor:pointer;white-space:nowrap;font-family:'Press Start 2P',monospace;font-size:9px;letter-spacing:1px;line-height:1;height:44px;width:80px;background:var(--primary);color:var(--primaryText);border:3px solid #000;border-radius:3px 3px 9px 9px;box-shadow:0 2px 0 #000;transform:translateY(5px);" aria-label="PLAY" aria-pressed="true">
+      <span style="position:absolute;top:5px;left:5px;width:6px;height:6px;box-sizing:border-box;border:1px solid #000;background:#4dff7a;box-shadow:0 0 6px #4dff7a;"></span>
+      <svg width="13" height="13" viewBox="0 0 6 6" aria-hidden="true"><path d="M1 0L5.6 3L1 6Z" fill="currentColor"></path></svg>
+      
+      
+      
+      <span>PLAY</span>
+    </button>
+  
+    <button style="position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;flex:0 0 auto;margin:0;padding:0 8px;cursor:pointer;white-space:nowrap;font-family:'Press Start 2P',monospace;font-size:9px;letter-spacing:1px;line-height:1;height:44px;width:44px;background:var(--pKey);color:var(--pText);border:3px solid #000;border-radius:3px 3px 9px 9px;box-shadow:0 7px 0 #000;" aria-label="STOP" aria-pressed="false">
+      <span style="display:none;"></span>
+      
+      
+      <svg width="13" height="13" viewBox="0 0 6 6" aria-hidden="true"><path d="M0.6 0.6H5.4V5.4H0.6Z" fill="currentColor"></path></svg>
+      
+      
+    </button>
+  
+    <button style="position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;flex:0 0 auto;margin:0;padding:0 8px;cursor:pointer;white-space:nowrap;font-family:'Press Start 2P',monospace;font-size:9px;letter-spacing:1px;line-height:1;height:44px;width:58px;background:var(--accent);color:var(--accentC);border:3px solid #000;border-radius:3px 3px 9px 9px;box-shadow:0 2px 0 #000;transform:translateY(5px);" aria-label="MUTE" aria-pressed="true">
+      <span style="position:absolute;top:5px;left:5px;width:6px;height:6px;box-sizing:border-box;border:1px solid #000;background:#ff4b3e;box-shadow:0 0 6px #ff4b3e;"></span>
+      
+      
+      
+      
+      <span>MUTE</span>
+    </button>
+  
+  <div style="position:relative;flex:0 0 auto;width:154px;height:44px;" role="img" aria-label="volume 62 percent">
+    <div style="position:absolute;left:0;right:0;top:7px;height:26px;box-sizing:border-box;padding:4px;display:flex;gap:3px;background:#111111;border:3px solid #000;border-radius:3px;">
+      <span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:var(--meter);"></span><span style="flex:0 0 8px;align-self:stretch;background:rgba(255,255,255,.1);"></span><span style="flex:0 0 8px;align-self:stretch;background:rgba(255,255,255,.1);"></span><span style="flex:0 0 8px;align-self:stretch;background:rgba(255,255,255,.1);"></span><span style="flex:0 0 8px;align-self:stretch;background:rgba(255,255,255,.1);"></span><span style="flex:0 0 8px;align-self:stretch;background:rgba(255,255,255,.1);"></span>
+    </div>
+    <span style="display:none;"></span>
+    
+    <span style="position:absolute;top:0;left:82px;width:24px;height:39px;box-sizing:border-box;border:3px solid #000;border-radius:3px;background:repeating-linear-gradient(180deg,var(--pKey) 0 3px,rgba(0,0,0,.25) 3px 4px);box-shadow:0 5px 0 #000;"></span>
+  </div>
+  <span style="flex:0 0 auto;width:28px;text-align:right;font-family:'Press Start 2P',monospace;font-size:11px;color:var(--text);">62</span>
+</div>
+
+
+
+
+
+
+
+
+
+
+</div>
+</div></div>
+    </div>
+  
+</div>
+</div></body></html>

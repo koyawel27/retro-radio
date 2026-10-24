@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Piano deck transport states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=VT323&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 450px; height: 520px; box-sizing: border-box; padding: 20px; background: #d99c16; display: flex; flex-direction: column; gap: 14px;">
+  <sc-for list="{{states}}" as="s" hint-placeholder-count="5">
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <div style="display: flex; align-items: baseline; gap: 10px;">
+        <span style="font-family: 'Press Start 2P', monospace; font-size: 8px; color: #221c04; letter-spacing: 1px;">{{s.label}}</span>
+        <span style="font-family: 'VT323', monospace; font-size: 17px; color: #3a2f08;">{{s.note}}</span>
+      </div>
+      <div style="width: 410px; height: 64px;"><dc-import name="Radio" part="face" skin="boombox" treat="piano" size="compact" state="{{s.id}}" w="410" h="64" hint-size="410px,64px"></dc-import></div>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":450,"height":520}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      states: [
+        { id: 'standby', label: 'STANDBY', note: 'all keys up' },
+        { id: 'tuning', label: 'TUNING', note: 'amber lamp, PLAY not yet latched' },
+        { id: 'onair', label: 'ON AIR', note: 'PLAY latched down, green lamp' },
+        { id: 'nosignal', label: 'NO SIGNAL', note: 'PLAY pops back up, red lamp' },
+        { id: 'muted', label: 'MUTED', note: 'PLAY and MUTE both latched' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-10-23T13:10:00Z" },
+  "title": "RADIO-TRON Concepts",
+  "launch": { "view": "canvas", "page": "concepts" },
+  "pages": [
+    { "id": "concepts", "name": "Concepts" },
+    { "id": "kit", "name": "Parts kit" }
+  ],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 1510, "h": 980, "title": "Vertical space budget", "page": "concepts" },
+    "T1Compact.dc.html": { "x": 0, "y": 1350, "w": 430, "h": 660, "title": "1 Moulded · 430×660", "page": "concepts" },
+    "T1Wide.dc.html": { "x": 510, "y": 1350, "w": 1280, "h": 720, "title": "1 Moulded · 1280×720", "page": "concepts" },
+    "T1Mini.dc.html": { "x": 1870, "y": 1350, "w": 400, "h": 250, "title": "1 Moulded · mini 400×250", "page": "concepts" },
+    "T1States.dc.html": { "x": 2350, "y": 1350, "w": 450, "h": 460, "title": "1 Moulded · transport states", "page": "concepts" },
+    "T2Compact.dc.html": { "x": 0, "y": 2440, "w": 430, "h": 660, "title": "2 Machined · 430×660", "page": "concepts" },
+    "T2Wide.dc.html": { "x": 510, "y": 2440, "w": 1280, "h": 720, "title": "2 Machined · 1280×720", "page": "concepts" },
+    "T2Mini.dc.html": { "x": 1870, "y": 2440, "w": 400, "h": 250, "title": "2 Machined · mini 400×250", "page": "concepts" },
+    "T2States.dc.html": { "x": 2350, "y": 2440, "w": 450, "h": 460, "title": "2 Machined · transport states", "page": "concepts" },
+    "T3Compact.dc.html": { "x": 0, "y": 3530, "w": 430, "h": 660, "title": "3 Piano deck · 430×660", "page": "concepts" },
+    "T3Wide.dc.html": { "x": 510, "y": 3530, "w": 1280, "h": 720, "title": "3 Piano deck · 1280×720", "page": "concepts" },
+    "T3Mini.dc.html": { "x": 1870, "y": 3530, "w": 400, "h": 250, "title": "3 Piano deck · mini 400×250", "page": "concepts" },
+    "T3States.dc.html": { "x": 2350, "y": 3530, "w": 450, "h": 520, "title": "3 Piano deck · transport states", "page": "concepts" },
+    "B1Receiver.dc.html": { "x": 0, "y": 4680, "w": 1280, "h": 720, "title": "B1 receiver column · 1280×720", "page": "concepts" },
+    "B2FullLcd.dc.html": { "x": 1360, "y": 4680, "w": 1280, "h": 720, "title": "B2 full-width LCD · 1280×720", "page": "concepts" },
+    "Skins.dc.html": { "x": 0, "y": 5770, "w": 2728, "h": 780, "title": "Skins × treatments (430 px faceplate)", "page": "concepts" },
+    "Radio.dc.html": { "x": 0, "y": 0, "w": 410, "h": 52, "title": "Radio parts kit", "page": "kit" }
+  },
+  "order": [
+    "Main.dc.html",
+    "T1Compact.dc.html", "T1Wide.dc.html", "T1Mini.dc.html", "T1States.dc.html",
+    "T2Compact.dc.html", "T2Wide.dc.html", "T2Mini.dc.html", "T2States.dc.html",
+    "T3Compact.dc.html", "T3Wide.dc.html", "T3Mini.dc.html", "T3States.dc.html",
+    "B1Receiver.dc.html", "B2FullLcd.dc.html",
+    "Skins.dc.html",
+    "Radio.dc.html"
+  ],
+  "notes": {
+    "tBudget": { "x": 0, "y": -260, "text": "Space budget", "kind": "title1", "maxW": 1510, "page": "concepts" },
+    "nBudget": { "x": 1590, "y": 0, "w": 440, "size": "m", "page": "concepts", "text": "How to read this\n\nEach column is a window at true vertical scale and adds up exactly to its height.\n\nNOW columns were measured in the running frontend. A, B1 and B2 are the proposal.\n\nThe gain comes from: one-row titlebar, faceplate replacing the transport row, filters folded into the search row, 44 px rows instead of 61, and a one-row status bar.\n\nMini reuses its 62 px of dead space for a preset-seek row and a 28 px visualizer." },
+    "tT1": { "x": 0, "y": 1090, "text": "1 · Moulded (CRT green)", "kind": "title1", "maxW": 2800, "page": "concepts" },
+    "n1": { "x": 1870, "y": 1680, "w": 400, "size": "s", "page": "concepts", "text": "MOULDED: refined current plastic\n\n1. One bezel: PLAY/PAUSE, STOP, latching MUTE, LED fader that takes all spare width.\n2. Lamps: green on air, amber tuning, red no signal or muted.\n3. P1–P8 always visible; P3 lit = playing. Hold to store.\n4. FAVES tab holds all favorites; LOG holds song titles.\n5. Row 05 outline = keyboard cursor (Browse focus only).\n6. Wide: presets dock beside the transport; list becomes a table." },
+    "tT2": { "x": 0, "y": 2180, "text": "2 · Machined (Walnut receiver)", "kind": "title1", "maxW": 2800, "page": "concepts" },
+    "n2": { "x": 1870, "y": 2770, "w": 400, "size": "s", "page": "concepts", "text": "MACHINED: 70s/80s hi-fi receiver\n\n1. Brushed faceplate, engraved keys, round pilot lamps, screws, wood cheeks in the margins.\n2. LCD becomes a VFD with annunciators: ON AIR, ICY, SLEEP, PIN, LOW BW lit or ghosted.\n3. Fader: thin slot, light-pipe level, ribbed cap, printed ticks.\n4. Active tab is a lit display window.\n5. Fixes Walnut's unreadable playing row (cream on dark)." },
+    "tT3": { "x": 0, "y": 3270, "text": "3 · Piano deck, the bold one (Boombox)", "kind": "title1", "maxW": 2800, "page": "concepts" },
+    "n3": { "x": 1870, "y": 3860, "w": 400, "size": "s", "page": "concepts", "text": "PIANO DECK: cassette-deck mechanics\n\n1. PLAY latches down while on air; STOP releases it; MUTE latches. State is physical.\n2. VU-ladder fader (green, amber, red) with a chunky slide cap.\n3. Dot-matrix LCD in a red bezel, Press Start title.\n4. Speaker-grille strip in the titlebar.\n5. Costs +12 px faceplate and +6 px presets: 5.6 rows at 430 (5.1 with filter chips shown)." },
+    "tB": { "x": 0, "y": 4420, "text": "B · Wide layouts compared (Moulded, CRT)", "kind": "title1", "maxW": 2640, "page": "concepts" },
+    "nB": { "x": 2720, "y": 4680, "w": 440, "size": "s", "page": "concepts", "text": "B is optional and wide-only (900 px and up). Below that, A stacks as drawn.\n\nB1 receiver column: 12.4 rows, but the soundwave shrinks to the 380 px column.\n\nB2 full-width LCD over the panes: 8.2 rows, keeps the 1260 px mirrored soundwave and the same top-to-bottom order as A.\n\nBoth leave a slot for TAPE LOG (song history).\n\nRecommendation: B2." },
+    "tSk": { "x": 0, "y": 5510, "text": "Skins × treatments", "kind": "title1", "maxW": 2728, "page": "concepts" }
+  },
+  "designSystems": []
+}

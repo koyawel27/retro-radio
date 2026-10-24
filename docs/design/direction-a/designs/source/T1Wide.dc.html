@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moulded, 1280 by 720</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=VT323&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: #0b0d09;">
+  <div style="position: absolute; left: 0; top: 0; width: 1280px; height: 44px;"><dc-import name="Radio" part="titlebar" skin="crt" treat="moulded" size="wide" w="1280" h="44" hint-size="1280px,44px"></dc-import></div>
+  <div style="position: absolute; left: 10px; top: 54px; width: 1260px; height: 164px;"><dc-import name="Radio" part="lcd" skin="crt" treat="moulded" size="wide" w="1260" h="164" hint-size="1260px,164px"></dc-import></div>
+  <div style="position: absolute; left: 10px; top: 226px; width: 588px; height: 60px;"><dc-import name="Radio" part="face" skin="crt" treat="moulded" size="wide" w="588" h="60" hint-size="588px,60px"></dc-import></div>
+  <div style="position: absolute; left: 606px; top: 226px; width: 664px; height: 60px;"><dc-import name="Radio" part="presets" skin="crt" treat="moulded" size="wide" w="664" h="60" hint-size="664px,60px"></dc-import></div>
+  <div style="position: absolute; left: 10px; top: 294px; width: 1260px; height: 390px;"><dc-import name="Radio" part="browse" skin="crt" treat="moulded" size="wide" w="1260" h="390" hint-size="1260px,390px"></dc-import></div>
+  <div style="position: absolute; left: 0; top: 692px; width: 1280px; height: 28px;"><dc-import name="Radio" part="status" skin="crt" treat="moulded" size="wide" w="1280" h="28" hint-size="1280px,28px"></dc-import></div>
+  <div style="position: absolute; left: 0; top: 0; width: 1280px; height: 720px; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.18) 2px 4px);" aria-hidden="true"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

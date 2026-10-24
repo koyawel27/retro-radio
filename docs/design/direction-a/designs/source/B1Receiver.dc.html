@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B1 receiver column, 1280 by 720</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=VT323&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: #0b0d09;">
+  <div style="position: absolute; left: 0; top: 0; width: 1280px; height: 44px;"><dc-import name="Radio" part="titlebar" skin="crt" treat="moulded" size="b1" w="1280" h="44" hint-size="1280px,44px"></dc-import></div>
+  <div style="position: absolute; left: 10px; top: 54px; width: 380px; height: 224px;"><dc-import name="Radio" part="lcd" skin="crt" treat="moulded" size="b1" w="380" h="224" hint-size="380px,224px"></dc-import></div>
+  <div style="position: absolute; left: 10px; top: 286px; width: 380px; height: 100px;"><dc-import name="Radio" part="face" skin="crt" treat="moulded" size="b1" layout="column" w="380" h="100" hint-size="380px,100px"></dc-import></div>
+  <div style="position: absolute; left: 10px; top: 394px; width: 380px; height: 102px;"><dc-import name="Radio" part="presets" skin="crt" treat="moulded" size="b1" layout="grid" w="380" h="102" hint-size="380px,102px"></dc-import></div>
+  <div style="position: absolute; left: 10px; top: 504px; width: 380px; height: 180px; box-sizing: border-box; border: 3px solid #0a0c08; background: #181c14; display: flex; flex-direction: column;">
+    <div style="height: 30px; flex: 0 0 auto; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; background: #212619; border-bottom: 3px solid #0a0c08; font-family: 'Press Start 2P', monospace; font-size: 8px; color: #a3ac88;"><span>TAPE LOG · SONG TITLES</span><span>COPY</span></div>
+    <sc-for list="{{log}}" as="e" hint-placeholder-count="5">
+      <div style="height: 28px; flex: 0 0 auto; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-bottom: 2px solid #0a0c08; font-family: 'VT323', monospace; font-size: 18px;">
+        <span style="color: #a3ac88; flex: 0 0 auto;">{{e.t}}</span>
+        <span style="color: #e4ead3; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{e.song}}</span>
+        <span style="color: #a3ac88; flex: 0 0 auto;">{{e.st}}</span>
+      </div>
+    </sc-for>
+  </div>
+  <div style="position: absolute; left: 400px; top: 54px; width: 870px; height: 630px;"><dc-import name="Radio" part="browse" skin="crt" treat="moulded" size="b1" w="870" h="630" hint-size="870px,630px"></dc-import></div>
+  <div style="position: absolute; left: 0; top: 692px; width: 1280px; height: 28px;"><dc-import name="Radio" part="status" skin="crt" treat="moulded" size="b1" w="1280" h="28" hint-size="1280px,28px"></dc-import></div>
+  <div style="position: absolute; left: 0; top: 0; width: 1280px; height: 720px; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.18) 2px 4px);" aria-hidden="true"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      log: [
+        { t: '21:01', song: 'LOW TIDE — THE NIGHT SHIFT', st: 'KEXP' },
+        { t: '20:57', song: 'GLASS HARBOUR — MERIDIAN', st: 'KEXP' },
+        { t: '20:44', song: 'SLOW SIGNAL — PALE ECHO', st: 'FIP' },
+        { t: '20:39', song: 'COPPER SKY — HALF MOON', st: 'FIP' },
+        { t: '20:31', song: 'TRANSIT — NORTH LINE', st: 'PARAD' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

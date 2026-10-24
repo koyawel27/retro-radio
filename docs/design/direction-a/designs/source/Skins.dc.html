@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skins by treatment</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=VT323&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 2728px; height: 780px; box-sizing: border-box; padding: 24px; background: #1b1c1a; display: grid; grid-template-columns: repeat(6, 430px); grid-auto-rows: 230px; gap: 20px;">
+  <sc-for list="{{cells}}" as="c" hint-placeholder-count="18">
+    <div style="{{c.cell}}">
+      <span style="{{c.labelStyle}}">{{c.label}}</span>
+      <div style="width: 410px; height: 120px; flex: 0 0 auto;"><dc-import name="Radio" part="lcd" skin="{{c.skin}}" treat="{{c.treat}}" size="compact" w="410" h="120" hint-size="410px,120px"></dc-import></div>
+      <div style="{{c.faceBox}}"><dc-import name="Radio" part="face" skin="{{c.skin}}" treat="{{c.treat}}" size="compact" w="410" h="{{c.faceH}}" hint-size="410px,52px"></dc-import></div>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2728,"height":780}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const skins = [
+      { id: 'crt', name: 'CRT GREEN', bg: '#0b0d09', fg: '#e4ead3' },
+      { id: 'walnut', name: 'WALNUT', bg: '#2a1a10', fg: '#f8ecd8' },
+      { id: 'field', name: 'FIELD', bg: '#3a4520', fg: '#f6f9e2' },
+      { id: 'sunset', name: 'SUNSET', bg: '#40260f', fg: '#fff4e2' },
+      { id: 'boombox', name: 'BOOMBOX', bg: '#d99c16', fg: '#221c04' },
+      { id: 'gg', name: 'GAME KID (SECRET)', bg: '#16210f', fg: '#dce8b8' },
+    ];
+    const treats = [
+      { id: 'moulded', name: 'MOULDED' },
+      { id: 'machined', name: 'MACHINED' },
+      { id: 'piano', name: 'PIANO DECK' },
+    ];
+    const cells = [];
+    treats.forEach(t => skins.forEach(s => {
+      const fh = t.id === 'piano' ? 64 : 52;
+      cells.push({
+        skin: s.id, treat: t.id, faceH: fh,
+        label: t.name + ' · ' + s.name,
+        cell: 'width:430px;height:230px;box-sizing:border-box;padding:10px;display:flex;flex-direction:column;gap:6px;background:' + s.bg + ';',
+        labelStyle: "font-family:'Press Start 2P',monospace;font-size:8px;line-height:12px;letter-spacing:1px;color:" + s.fg + ';',
+        faceBox: 'width:410px;height:' + fh + 'px;flex:0 0 auto;margin-top:' + (t.id === 'piano' ? 8 : 4) + 'px;',
+      });
+    }));
+    return { cells };
+  }
+}
+</script>
+</body>
+</html>

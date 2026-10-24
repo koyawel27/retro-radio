@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Piano deck, mini 400 by 250</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=VT323&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 400px; height: 250px; position: relative; overflow: hidden; background: #d99c16;">
+  <div style="position: absolute; left: 0; top: 0; width: 400px; height: 28px;"><dc-import name="Radio" part="titlebar" skin="boombox" treat="piano" size="mini" w="400" h="28" hint-size="400px,28px"></dc-import></div>
+  <div style="position: absolute; left: 6px; top: 36px; width: 388px; height: 78px;"><dc-import name="Radio" part="lcd" skin="boombox" treat="piano" size="mini" w="388" h="78" hint-size="388px,78px"></dc-import></div>
+  <div style="position: absolute; left: 6px; top: 122px; width: 388px; height: 52px;"><dc-import name="Radio" part="face" skin="boombox" treat="piano" size="mini" w="388" h="52" hint-size="388px,52px"></dc-import></div>
+  <div style="position: absolute; left: 6px; top: 182px; width: 388px; height: 30px;"><dc-import name="Radio" part="seek" skin="boombox" treat="piano" size="mini" w="388" h="30" hint-size="388px,30px"></dc-import></div>
+  <div style="position: absolute; left: 0; top: 220px; width: 400px; height: 30px;"><dc-import name="Radio" part="status" skin="boombox" treat="piano" size="mini" w="400" h="30" hint-size="400px,30px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":400,"height":250}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

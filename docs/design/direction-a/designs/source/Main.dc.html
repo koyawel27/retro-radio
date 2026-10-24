@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vertical space budget</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=VT323&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 1510px; height: 980px; box-sizing: border-box; padding: 24px; background: #121410; color: #e4ead3; font-family: 'VT323', monospace; display: flex; flex-direction: column; gap: 18px;">
+  <div style="display: flex; align-items: center; gap: 18px; flex-wrap: wrap;">
+    <span style="font-family: 'Press Start 2P', monospace; font-size: 11px; letter-spacing: 1px; color: #e4ead3;">VERTICAL SPACE BUDGET · CSS PX · 1:1 SCALE</span>
+    <sc-for list="{{legend}}" as="lg" hint-placeholder-count="9">
+      <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 18px; color: #c6cfb2;"><span style="{{lg.chip}}"></span>{{lg.label}}</span>
+    </sc-for>
+  </div>
+  <div style="display: flex; gap: 28px; align-items: flex-start;">
+    <sc-for list="{{stacks}}" as="s" hint-placeholder-count="8">
+      <div style="{{s.col}}">
+        <div style="font-family: 'Press Start 2P', monospace; font-size: 9px; line-height: 14px; letter-spacing: 1px; color: #e4ead3; white-space: nowrap;">{{s.title}}</div>
+        <div style="font-size: 18px; line-height: 18px; color: #a3ac88; white-space: nowrap;">{{s.sub}}</div>
+        <div style="{{s.frame}}">
+          <sc-for list="{{s.top}}" as="b1" hint-placeholder-count="6"><div style="{{b1.style}}">{{b1.text}}</div></sc-for>
+          <sc-if value="{{s.hasSplit}}" hint-placeholder-val="{{false}}">
+            <div style="{{s.splitStyle}}">
+              <div style="{{s.leftCol}}"><sc-for list="{{s.left}}" as="b2" hint-placeholder-count="4"><div style="{{b2.style}}">{{b2.text}}</div></sc-for></div>
+              <div style="{{s.rightCol}}"><sc-for list="{{s.right}}" as="b3" hint-placeholder-count="4"><div style="{{b3.style}}">{{b3.text}}</div></sc-for></div>
+            </div>
+          </sc-if>
+          <sc-for list="{{s.bottom}}" as="b4" hint-placeholder-count="2"><div style="{{b4.style}}">{{b4.text}}</div></sc-for>
+        </div>
+        <div style="{{s.bigStyle}}">{{s.rows}}</div>
+        <div style="font-size: 18px; line-height: 18px; color: #a3ac88;">{{s.rowsLabel}}</div>
+      </div>
+    </sc-for>
+  </div>
+  <p style="margin: 0; font-size: 19px; line-height: 22px; color: #c6cfb2; max-width: 1400px;">Each column adds up exactly to its window height. Rows = list height ÷ row height (61 px today, 44 px proposed). Piano deck: faceplate +12 and presets +6, so 5.6 rows at 430×660, or 5.1 while filter chips are showing. Expanding the filter drawer temporarily costs 76 px (4.3 rows).</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1510,"height":980}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const C = { chrome: '#444441', chrome2: '#5F5E5A', disp: '#0F6E56', ctrl: '#993C1D', pre: '#854F0B', list: '#3B6D11', spare: '#534AB7' };
+    const band = (label, h, cat) => {
+      let s = 'height:' + h + 'px;flex:0 0 ' + h + 'px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;font-size:18px;line-height:1;';
+      if (cat === 'gap') s += 'background:repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 2px,rgba(0,0,0,0) 2px 6px);';
+      else if (cat === 'waste') s += 'background:repeating-linear-gradient(45deg,rgba(226,75,74,.35) 0 3px,rgba(0,0,0,0) 3px 8px);box-shadow:inset 0 0 0 1px #E24B4A;color:#F7C1C1;';
+      else s += 'background:' + C[cat] + ';box-shadow:inset 0 -1px 0 rgba(0,0,0,.4);color:#ffffff;';
+      return { style: s, text: h >= 16 && cat !== 'gap' ? label + ' ' + h : '' };
+    };
+    const mk = (o) => {
+      const total = o.total;
+      const w = o.w;
+      return {
+        title: o.title, sub: o.sub, rows: o.rows, rowsLabel: o.rowsLabel,
+        col: 'width:' + w + 'px;flex:0 0 ' + w + 'px;display:flex;flex-direction:column;gap:8px;',
+        frame: 'width:' + w + 'px;height:' + total + 'px;display:flex;flex-direction:column;box-shadow:0 0 0 1px #5F5E5A;background:#0b0d09;',
+        bigStyle: "font-family:'Press Start 2P',monospace;font-size:18px;line-height:24px;color:" + (o.good ? '#97C459' : '#F09595') + ';',
+        top: o.top.map(b => band(b[0], b[1], b[2])),
+        hasSplit: !!o.split,
+        splitStyle: o.split ? 'height:' + o.split.h + 'px;flex:0 0 ' + o.split.h + 'px;display:flex;gap:4px;' : 'display:none;',
+        leftCol: o.split ? 'width:' + o.split.lw + 'px;display:flex;flex-direction:column;' : '',
+        rightCol: o.split ? 'flex:1 1 auto;min-width:0;display:flex;flex-direction:column;' : '',
+        left: o.split ? o.split.left.map(b => band(b[0], b[1], b[2])) : [],
+        right: o.split ? o.split.right.map(b => band(b[0], b[1], b[2])) : [],
+        bottom: (o.bottom || []).map(b => band(b[0], b[1], b[2])),
+      };
+    };
+    const stacks = [
+      mk({ title: 'NOW · 430×660', sub: 'measured', w: 140, total: 660, rows: '1.5', rowsLabel: 'station rows', good: false,
+        top: [['TITLE', 83, 'chrome'], ['', 12, 'gap'], ['LCD', 105, 'disp'], ['TRANSPORT', 48, 'ctrl'], ['', 3, 'gap'], ['TABS+SRCH', 104, 'chrome'], ['FILTERS', 97, 'chrome'], ['LIST', 95, 'list'], ['FOOT', 44, 'chrome2'], ['', 15, 'gap'], ['STATUS', 54, 'chrome']] }),
+      mk({ title: 'A · 430×660', sub: 'proposed', w: 140, total: 660, rows: '6.1', rowsLabel: 'station rows', good: true,
+        top: [['TITLE', 40, 'chrome'], ['', 8, 'gap'], ['LCD', 120, 'disp'], ['', 6, 'gap'], ['FACE', 52, 'ctrl'], ['', 6, 'gap'], ['P1–P8', 40, 'pre'], ['', 8, 'gap'], ['', 3, 'gap'], ['HEAD', 40, 'chrome'], ['LIST', 268, 'list'], ['FOOT', 30, 'chrome2'], ['', 3, 'gap'], ['', 8, 'gap'], ['STATUS', 28, 'chrome']] }),
+      mk({ title: 'NOW · 1280×720', sub: 'measured', w: 160, total: 720, rows: '4.4', rowsLabel: 'station rows', good: false,
+        top: [['TITLE', 59, 'chrome'], ['', 12, 'gap'], ['LCD', 105, 'disp'], ['TRANSPORT', 59, 'ctrl'], ['', 3, 'gap'], ['TABS+SRCH', 60, 'chrome'], ['FILTERS', 57, 'chrome'], ['LIST', 271, 'list'], ['FOOT', 44, 'chrome2'], ['', 15, 'gap'], ['STATUS', 35, 'chrome']] }),
+      mk({ title: 'A · 1280×720', sub: 'proposed', w: 160, total: 720, rows: '7.0', rowsLabel: 'station rows', good: true,
+        top: [['TITLE', 44, 'chrome'], ['', 10, 'gap'], ['LCD', 164, 'disp'], ['', 8, 'gap'], ['FACE+P1–P8', 60, 'ctrl'], ['', 8, 'gap'], ['', 3, 'gap'], ['HEAD+FILTERS', 44, 'chrome'], ['LIST', 308, 'list'], ['FOOT', 32, 'chrome2'], ['', 3, 'gap'], ['', 8, 'gap'], ['STATUS', 28, 'chrome']] }),
+      mk({ title: 'B2 · 1280×720', sub: 'full-width LCD', w: 200, total: 720, rows: '8.2', rowsLabel: 'rows + 1260 px bars', good: true,
+        top: [['TITLE', 44, 'chrome'], ['', 10, 'gap'], ['LCD', 180, 'disp'], ['', 8, 'gap']],
+        split: { h: 442, lw: 92, left: [['FACE', 100, 'ctrl'], ['', 8, 'gap'], ['P1–P8', 102, 'pre'], ['', 8, 'gap'], ['LOG', 224, 'spare']], right: [['', 3, 'gap'], ['HEAD', 44, 'chrome'], ['LIST', 360, 'list'], ['FOOT', 32, 'chrome2'], ['', 3, 'gap']] },
+        bottom: [['', 8, 'gap'], ['STATUS', 28, 'chrome']] }),
+      mk({ title: 'B1 · 1280×720', sub: 'receiver column', w: 200, total: 720, rows: '12.4', rowsLabel: 'rows, 380 px bars', good: true,
+        top: [['TITLE', 44, 'chrome'], ['', 10, 'gap']],
+        split: { h: 630, lw: 92, left: [['LCD', 224, 'disp'], ['', 8, 'gap'], ['FACE', 100, 'ctrl'], ['', 8, 'gap'], ['P1–P8', 102, 'pre'], ['', 8, 'gap'], ['LOG', 180, 'spare']], right: [['', 3, 'gap'], ['HEAD', 44, 'chrome'], ['LIST', 548, 'list'], ['FOOT', 32, 'chrome2'], ['', 3, 'gap']] },
+        bottom: [['', 8, 'gap'], ['STATUS', 28, 'chrome']] }),
+      mk({ title: 'MINI NOW', sub: '400×250', w: 120, total: 250, rows: 'NONE', rowsLabel: 'way to change station', good: false,
+        top: [['TITLE', 27, 'chrome'], ['', 10, 'gap'], ['LCD', 64, 'disp'], ['TRANSPORT', 52, 'ctrl'], ['STATUS', 35, 'chrome'], ['UNUSED', 62, 'waste']] }),
+      mk({ title: 'MINI A', sub: '400×250', w: 120, total: 250, rows: 'P1–P8', rowsLabel: 'seek row + 28 px bars', good: true,
+        top: [['TITLE', 28, 'chrome'], ['', 8, 'gap'], ['LCD', 86, 'disp'], ['', 8, 'gap'], ['FACE', 44, 'ctrl'], ['', 8, 'gap'], ['SEEK', 30, 'pre'], ['', 8, 'gap'], ['STATUS', 30, 'chrome']] }),
+    ];
+    const chip = c => 'display:inline-block;width:14px;height:14px;' + (c === 'gap' ? 'background:repeating-linear-gradient(45deg,rgba(255,255,255,.3) 0 2px,rgba(0,0,0,0) 2px 5px);box-shadow:0 0 0 1px #5F5E5A;' : c === 'waste' ? 'background:repeating-linear-gradient(45deg,rgba(226,75,74,.7) 0 2px,rgba(0,0,0,0) 2px 5px);box-shadow:0 0 0 1px #E24B4A;' : 'background:' + C[c] + ';');
+    const legend = [['disp', 'Display'], ['ctrl', 'Transport'], ['pre', 'Presets / seek'], ['list', 'Station list'], ['chrome', 'Chrome'], ['chrome2', 'List footer'], ['spare', 'Tape log slot'], ['gap', 'Gaps / borders'], ['waste', 'Unused']].map(l => ({ chip: chip(l[0]), label: l[1] }));
+    return { stacks, legend };
+  }
+}
+</script>
+</body>
+</html>
