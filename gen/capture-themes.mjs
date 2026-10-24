@@ -1,6 +1,6 @@
 /* Theme screenshot generator: renders app/ in headless Chromium at the
    Tauri window's content size (430x660 @2x) with the live radio-browser API,
-   clicks each skin swatch, saves docs/theme-<id>.png.
+   applies each skin, saves docs/theme-<id>.png.
    Requires tests/server.mjs running on :8931. Run: node gen/capture-themes.mjs */
 import { chromium } from '@playwright/test';
 import { copyFileSync } from 'node:fs';
@@ -21,7 +21,8 @@ await page.waitForFunction(() => document.querySelectorAll('#list .row').length 
 await page.evaluate(() => document.fonts.ready);
 
 for (const id of THEMES) {
-  await page.click(`.skin[data-id="${id}"]`);
+  // swatches are hidden at 430px (compact SKIN button) — apply directly
+  await page.evaluate(async t => { const m = await import('/js/themes.js'); m.applyTheme(t); }, id);
   await page.waitForTimeout(500);   // palette transition is 0.25s steps(6)
   await page.screenshot({ path: join(ROOT, 'docs', `theme-${id}.png`) });
   console.log('saved', id);
