@@ -128,13 +128,17 @@
   </main>
 
   <footer class="statusbar">
+    <div class="status-info">
     <span class="status-item"><span class="led" id="ledPower"></span> PWR</span>
     <span class="status-item" id="netStatus">BOOTING...</span>
-    <button class="btn btn-tiny status-service" id="btnService" title="settings, backup & shortcuts">SERVICE</button>
     <span class="status-item credit">RADIO-BROWSER.INFO</span>
+    </div>
+    <div class="status-actions">
     <button class="btn btn-tiny status-pin" id="btnPin" title="keep the radio on top of other windows">PIN</button>
+    <button class="btn btn-tiny status-service" id="btnService" title="settings, backup & shortcuts">SERVICE</button>
     <button class="btn btn-tiny status-sleep" id="btnSleep" title="sleep timer — click: 15 / 30 / 60 min, right-click: set minutes">SLEEP</button>
     <button class="btn btn-tiny status-mini" id="btnMini" title="floating mini player">MINI</button>
+    </div>
   </footer>
 
   <script type="module" src="js/main.js"></script>

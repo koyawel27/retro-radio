@@ -18,11 +18,13 @@ export const LS = {
 export const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 export const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
+const savedVolume = Number(load(LS.vol, 80));
+
 /* player + persisted collections */
 export const store = {
   favorites: load(LS.fav, []),   // [{uuid,name,country,countrycode,tags,codec,bitrate,url_resolved}]
   history: load(LS.hist, []),
-  volume: Math.min(100, Math.max(0, Number(load(LS.vol, 80)) || 80)),
+  volume: Number.isFinite(savedVolume) ? Math.min(100, Math.max(0, savedVolume)) : 80,
   current: null,                 // station currently loaded
   wantPlay: false,               // user intent (survives buffering gaps)
   playing: false,                // mirror of the transport (rows read it for the EQ glyph)

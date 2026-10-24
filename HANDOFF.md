@@ -1,7 +1,7 @@
 # HANDOFF — RADIO-TRON 3000
 
-State of the project as of **2026-10-14**, after a full audit + three feature
-rounds. Written for a new human or AI reader picking this up cold. If you are
+State reconciled **2026-10-23**, including the v1.5.0 feature batches and local
+layout/visualizer follow-up. Written for a new reader picking this up cold. If you are
 about to **edit code**, also read [AGENTS.md](AGENTS.md) — it has the hard
 invariants. This file is the story and the map.
 
@@ -23,8 +23,8 @@ see §5).
 |---|---|
 | Version | **1.5.0** (package.json, tauri.conf.json, Cargo.toml in sync) |
 | Tags | `v1.2.0` (14696b0) → `v1.3.0` (5d7c87a) → `v1.4.0` (d6cb5ff) → `v1.5.0` |
-| Tests | **26/26 Playwright specs green** (`npm run test`), `cargo clippy` clean |
-| Deliverables | `src-tauri/target/release/retro-radio.exe` + NSIS installer (2.90 MiB) |
+| Tests | **30/30 Playwright specs passed** on 2026-10-23. Earlier clippy result is historical, not rerun for this frontend-only change. |
+| Deliverables | Release exe and NSIS installer rebuilt successfully on 2026-10-23 (installer 2.92 MiB); version remains 1.5.0. |
 | Repo | Local git only — **no remote yet** (GitHub push + CI is the main backlog item) |
 | Docs | README (user-facing), AGENTS.md (editing invariants), this file |
 
@@ -41,7 +41,7 @@ backoff**, **resume-on-launch in STANDBY (optional auto-play)**,
 LOW BW / backup)**, **interface SFX**, **station world clock**, **network
 recovery retry**, media keys + SMTC artwork, keyboard navigation.
 
-## 3. What was done, in order (2026-10-13 → 10-14)
+## 3. What was done, in order
 
 ### Round 1 — Audit + stabilization (v1.2.0)
 Full-repo audit found the frontend (one 574-line `app.js`, five hand-synced
@@ -233,6 +233,42 @@ All frontend-only (no Rust changes this round). New modules: `sfx.js`,
 - Mimosa hook flagged `Math.random` in sfx.js as weak crypto — false
   positive (audio noise synthesis), ignored.
 
+### Round 7 — Full-width visualizer and compact usability (2026-10-23, local/uncommitted)
+
+- User clarified the intended design: the radio fills the window. Do not
+  restore the rejected centered 920px chassis. The visualizer spans the LCD
+  width, with bars mirrored around the vertical center of the spectrum area.
+- Starting state: `main` at `7e116f9` (revert of `46e216e`); four existing
+  modified files contained the footer regrouping, its test and the roadmap note.
+  That work was preserved and extended; no commit or branch change made.
+- Visualizer: retain the 110-bar workload cap, distribute bars across the
+  whole canvas, mirror their height symmetrically, redraw the baseline on resize.
+  Previously `i * 4` limited the rendered spectrum to the first 440px.
+- Compact UI: search gets its own row; footer separates status/credit from
+  the PIN / SERVICE / SLEEP / MINI action group. Native titlebar can wrap;
+  SERVICE fits the viewport. Short windows can scroll the browse surface
+  instead of collapsing the station list. Wide filters use one row.
+- Volume: persisted zero now stays zero; invalid numeric values fall back to 80.
+- New regressions cover 360×520, 430×660, 1280×720, mini 400×250, volume
+  reload (0/35/100), and full-width centered baseline through 1920px resizing.
+- Validation: `npm run test` **30/30 passed**, focused layout/volume/canvas
+  checks **3/3 passed**, JavaScript syntax checks and `git diff --check` passed.
+  Generated audio through a simulated proxy produced spectrum pixels in all
+  three horizontal regions, centered at y=14 in the 28px canvas. Captured five
+  themes plus compact, wide and mini layouts. Browser fixtures and simulated
+  Tauri are not native WebView2/audio/tray proof.
+- User authorized closing, rebuilding and reopening the desktop app. Previous
+  executable backed up under `src-tauri/target/before-layout-update-20261023-164341/`.
+  `npm run build` succeeded (optimized Windows executable and 2.92 MiB NSIS
+  installer). Reopened the rebuilt executable in the normal desktop context;
+  native screenshot verified the updated compact layout, six existing presets,
+  and last station restored in STANDBY. Launching inside the restricted tool
+  sandbox had failed with WebView2 HRESULT 0x800700AA; normal desktop launch
+  succeeded without changing app code, profile or system configuration.
+  Audible playback, native mini/tray behavior and user acceptance remain
+  separate from this startup/layout check. Favorites/preset redesign, custom URLs,
+  backup completion and similar-station suggestions remain later work.
+
 ## 4. Architecture map
 
 ```
@@ -267,7 +303,7 @@ goes silent while playback continues.
 
 ## 5. Verification
 
-- `npm run test` — 21 specs: boot/render, paging, search, presets, transport
+- `npm run test` — browser specs: boot/render, paging, search, presets, transport
   state machine, history, themes, bitrate, visualizer visibility, right-click
   menu (real clipboard), sleep cycle + custom minutes, emergency fallback,
   EQ playing-glyph, SCAN + R, M/1–8 shortcuts, resume/forget on launch,
@@ -281,9 +317,7 @@ goes silent while playback continues.
 - **Human-only checks** (no automation possible): audio output, tray menu,
   mini window feel, media keys. The user has verified: layout rounds, mini
   restore, bars working, single-instance, v1.4.0 sleep + right-click menu.
-  As of this round: the Feel batch (EQ glyph, STOP disable, retry static,
-  quiet badges, SCAN, shortcuts, resume) is built+tested but awaits the
-  user's manual pass.
+  Current local Round 7 work still needs native acceptance after rebuilding.
 
 ## 6. Known behaviors & limitations (not bugs)
 
@@ -301,13 +335,14 @@ goes silent while playback continues.
 ```bash
 npm install
 npm run dev       # tauri dev
-npm test          # 13 Playwright specs (boots app/ via tests/server.mjs)
+npm test          # Playwright suite (boots app/ via tests/server.mjs)
 npm run build     # release exe + NSIS installer  (close the app first!)
 node gen/capture-themes.mjs   # regenerate docs/theme-*.png (server must run)
 ```
 
 Gotchas learned the hard way:
-- `npm run build` fails with `os error 5` if the exe is running — taskkill it.
+- `npm run build` can fail with `os error 5` if the exe is running. Let the
+  user close their listening session before replacing its binary.
 - Playwright URL globs can't match `de1.`-style subdomains — use RegExp.
 - A `**/` glob inside a JS block comment terminates the comment (`*/`).
 - The Mimosa hook blocks shell writes (sed/echo) into source files — use the
@@ -320,9 +355,10 @@ Gotchas learned the hard way:
 
 1. **GitHub repo + CI** (needs user's account/public-private decision).
    CI should run `npm test` + `cargo clippy`.
-2. Auto-resume last station on launch.
-3. Ideas floated, not committed: waveform overlay mode, >8 presets with
-   paging, equalizer (CORS-limited), i18n.
+2. Accessible favorites beyond eight and stable/reorderable preset slots.
+3. Custom station URLs, complete backup restore, similar-station recovery.
+4. Optional larger ideas remain in ROADMAP.md. Resume and optional auto-play
+   already exist; do not reimplement them from an outdated backlog.
 
 ## 9. Commit / tag map
 
@@ -339,4 +375,5 @@ e6398b8 polling architecture after confirmed event loss
 d6cb5ff sleep timer + right-click station actions       ← tag v1.4.0
 67b898a v1.5.0: feel + native + service batches         ← tag v1.5.0
 46e216e v1.6.0: wide-window redesign (B2)               ← tag v1.6.0
+7e116f9 revert centered-chassis redesign; back to v1.5.0 source
 ```

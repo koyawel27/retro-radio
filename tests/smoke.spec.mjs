@@ -255,6 +255,89 @@ test('sleep button cycles 15/30/60/off with an LCD countdown', async ({ page }) 
   await expect(page.locator('#clock')).toHaveText(/\d\d:\d\d:\d\d/, { timeout: 3000 });
 });
 
+test('status bar right cluster reads credit | PIN | SERVICE | SLEEP | MINI', async ({ page }) => {
+  await boot(page);
+  const x = await page.evaluate(() => {
+    const r = id => document.getElementById(id).getBoundingClientRect();
+    return {
+      credit: r('netStatus').right,           // last left-cluster item
+      pin: r('btnPin'), service: r('btnService'),
+      sleep: r('btnSleep'), mini: r('btnMini'),
+    };
+  });
+  expect(x.credit).toBeLessThanOrEqual(x.pin.left);
+  expect(x.pin.right).toBeLessThanOrEqual(x.service.left);
+  expect(x.service.right).toBeLessThanOrEqual(x.sleep.left);
+  expect(x.sleep.right).toBeLessThanOrEqual(x.mini.left);
+});
+
+test('compact and wide windows keep search, footer and shell controls usable', async ({ page }) => {
+  await boot(page);
+  // Reveal native chrome for layout coverage without invoking native commands.
+  await page.evaluate(() => document.body.classList.add('tauri'));
+  for (const [width, height] of [[360, 520], [430, 660], [1280, 720]]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => document.fonts.ready);
+    const search = await page.locator('#searchInput').boundingBox();
+    expect(search.width).toBeGreaterThan(130);
+    for (const selector of ['#btnWinClose', '#btnPin', '#btnService', '#btnSleep', '#btnMini', '.credit']) {
+      const box = await page.locator(selector).boundingBox();
+      expect(box.x, selector).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width, selector).toBeLessThanOrEqual(width);
+      expect(box.y + box.height, selector).toBeLessThanOrEqual(height);
+      expect(box.height, selector).toBeGreaterThan(0);
+    }
+    // At minimum height the browse surface can scroll, but rows must remain reachable.
+    await page.locator('#list').scrollIntoViewIfNeeded();
+    const list = await page.locator('#list').boundingBox();
+    expect(list.height).toBeGreaterThan(40);
+    expect(list.y + list.height).toBeLessThanOrEqual(height);
+    await page.locator('#btnService').click();
+    const panel = await page.locator('#servicePanel').boundingBox();
+    expect(panel.x).toBeGreaterThanOrEqual(0);
+    expect(panel.x + panel.width).toBeLessThanOrEqual(width);
+    await page.keyboard.press('Escape');
+  }
+  await page.setViewportSize({ width: 400, height: 250 });
+  await page.evaluate(() => {
+    document.body.classList.add('mini');
+    document.querySelector('#btnMini').textContent = 'RESTORE';
+  });
+  for (const selector of ['#btnWinClose', '#btnPlay', '#btnMute', '#btnSleep', '#btnMini']) {
+    const box = await page.locator(selector).boundingBox();
+    expect(box.x + box.width, selector).toBeLessThanOrEqual(400);
+    expect(box.y + box.height, selector).toBeLessThanOrEqual(250);
+  }
+});
+
+test('volume survives reload including silence', async ({ page }) => {
+  await boot(page);
+  for (const volume of ['0', '35', '100']) {
+    await page.locator('#vol').fill(volume);
+    await page.reload();
+    await expect(page.locator('#vol')).toHaveValue(volume);
+    expect(await page.locator('audio').evaluate(a => a.volume)).toBe(Number(volume) / 100);
+  }
+});
+
+test('visualizer baseline fills the LCD and stays centered after resizing', async ({ page }) => {
+  await boot(page);
+  for (const width of [430, 1280, 1920, 360]) {
+    await page.setViewportSize({ width, height: 720 });
+    await expect.poll(() => page.locator('#viz').evaluate(c => {
+      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      let left = c.width, right = -1, top = c.height, bottom = -1;
+      for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+        if (!d[(y * c.width + x) * 4 + 3]) continue;
+        left = Math.min(left, x); right = Math.max(right, x);
+        top = Math.min(top, y); bottom = Math.max(bottom, y);
+      }
+      return right > c.width * .98 && left < c.width * .02 &&
+        Math.abs((top + bottom + 1) / 2 - c.height / 2) <= 1;
+    })).toBe(true);
+  }
+});
+
 test('sleep timer accepts a custom duration from the right-click panel', async ({ page }) => {
   await boot(page);
   // SLEEP sits in the right status cluster, immediately left of MINI

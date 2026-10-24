@@ -45,6 +45,7 @@ function resize() {
     peaks = new Float32Array(n);
   }
   if (analyser) buildBinMap(n, analyser.frequencyBinCount);
+  draw();  // resize clears the bitmap, including the paused/idle baseline
 }
 
 /* exponential bin grouping: bass gets the resolution it needs to feel
@@ -78,38 +79,38 @@ function draw() {
   if (!ctx2d || !el.viz) return;
   const w = el.viz.width, h = el.viz.height;
   ctx2d.clearRect(0, 0, w, h);
-  const axisY = h >> 1;                        // middle pixel row
-  const rowsUp = Math.floor(axisY / CELL) - 1; // rows available above the axis
-  const rowsDn = Math.floor((h - axisY) / CELL) - 1;
+  const axisY = Math.floor((h - CELL) / 2);
+  const rows = Math.floor(Math.min(axisY, h - axisY - CELL) / CELL);
   const n = levels.length;
+  // Keep the bounded FFT workload, but distribute bars across the whole LCD.
+  // Fixed i * COL stopped drawing after 440px in wide windows.
+  const pitch = w / n;
+  const barWidth = Math.max(CELL, Math.floor(pitch / 2 / CELL) * CELL);
 
   for (let i = 0; i < n; i++) {
-    const x = i * COL;
-    if (x + CELL > w) break;
+    const x = Math.floor((i + 0.5) * pitch - barWidth / 2);
 
     // dim center line — the mirror axis, always visible
     ctx2d.fillStyle = dim;
-    ctx2d.fillRect(x, axisY - CELL, CELL, CELL);
+    ctx2d.fillRect(x, axisY, barWidth, CELL);
 
     if (!analyser) continue;                   // idle: axis only
 
-    const lit = Math.round(levels[i] * rowsUp);
+    const lit = Math.round(levels[i] * rows);
     // up from the axis
     ctx2d.fillStyle = fg;
     for (let r = 1; r <= lit; r++) {
-      ctx2d.fillRect(x, axisY - CELL * (r + 1), CELL, CELL);
+      ctx2d.fillRect(x, axisY - CELL * r, barWidth, CELL);
     }
     // down from the axis
-    const litDn = Math.round(levels[i] * rowsDn);
-    for (let r = 0; r < litDn; r++) {
-      ctx2d.fillRect(x, axisY + CELL * r, CELL, CELL);
+    for (let r = 1; r <= lit; r++) {
+      ctx2d.fillRect(x, axisY + CELL * r, barWidth, CELL);
     }
     // falling peak caps on both wings
     if (peaks[i] > 0.02) {
-      const up = Math.round(peaks[i] * rowsUp);
-      const dn = Math.round(peaks[i] * rowsDn);
-      ctx2d.fillRect(x, axisY - CELL * (up + 1), CELL, CELL);
-      if (dn < rowsDn) ctx2d.fillRect(x, axisY + CELL * dn, CELL, CELL);
+      const peak = Math.round(peaks[i] * rows);
+      ctx2d.fillRect(x, axisY - CELL * peak, barWidth, CELL);
+      ctx2d.fillRect(x, axisY + CELL * peak, barWidth, CELL);
     }
   }
 }

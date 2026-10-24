@@ -389,10 +389,12 @@ input[type="range"]::-moz-range-thumb {
 .screen {
   flex: 1 1 auto; margin: 0 14px 12px; min-height: 0; min-width: 0;
   display: flex; flex-direction: column;
+  overflow-y: auto; /* short windows scroll controls instead of losing the station list */
   background: var(--panel);
   contain: inline-size; /* nowrap station names must not widen the page */
 }
 .view { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+#view-browse { min-height: 210px; }
 
 /* tab strip + search group — always visible above every view */
 .toprow {
@@ -553,19 +555,21 @@ select option { background: var(--field-bg); color: var(--field-text); }
 /* ---------- footer ---------- */
 
 .statusbar {
-  display: flex; align-items: center; gap: 12px;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px;
   padding: 7px 14px 8px;
   background: var(--foot-bg); border-top: 3px solid var(--ink);
   font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--text-dim);
   flex: 0 0 auto;
 }
+.status-info { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 auto; }
+.status-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; flex: 0 0 auto; }
 .status-item { display: flex; align-items: center; gap: 5px; white-space: nowrap; flex: 0 0 auto; }
 .status-item.credit { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; }
 .status-item.right { margin-left: auto; }
 .status-pin { font-size: 8px; padding: 5px 7px 4px; }
 .status-service { font-size: 8px; padding: 5px 7px 4px; }
 body.mini .status-service { display: none; }   /* hatch needs the full screen */
-.status-sleep { margin-left: auto; font-size: 8px; padding: 5px 7px 4px; } /* pins the PIN+SLEEP+MINI cluster right; SLEEP next to MINI */
+.status-sleep { font-size: 8px; padding: 5px 7px 4px; }
 .status-mini { font-size: 8px; padding: 5px 7px 4px; } /* DOM-last = always the right-most status item */
 
 /* right-click station menu */
@@ -603,6 +607,7 @@ body.mini .status-service { display: none; }   /* hatch needs the full screen */
 #servicePanel {
   position: fixed; z-index: 300; right: 10px; bottom: 48px; min-width: 300px;
   display: flex; flex-direction: column; gap: 8px; padding: 10px;
+  max-width: calc(100vw - 20px); max-height: calc(100vh - 100px); overflow-y: auto;
   background: var(--panel-2); border: 2px solid var(--ink);
   box-shadow: 0 0 0 2px #000, 4px 4px 0 rgba(0, 0, 0, 0.5);
   font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--field-text);
@@ -623,6 +628,26 @@ body.mini .status-service { display: none; }   /* hatch needs the full screen */
 }
 .led.on { background: var(--lcd-fg); box-shadow: 0 0 6px var(--glow); }
 .led.err { background: var(--red); box-shadow: 0 0 6px var(--red-glow); }
+
+/* Compact full windows keep controls readable; wide windows remain full-bleed. */
+@media (max-width: 620px) {
+  body:not(.mini) .masthead { flex-wrap: wrap; gap: 8px; }
+  body:not(.mini) .mast-right { margin-left: auto; }
+  .toprow { flex-direction: column; gap: 10px; }
+  .tabs { width: 100%; }
+  .tab { flex: 1 1 0; }
+  .searchgrp { width: 100%; }
+  .transport { gap: 8px; padding: 10px 14px; }
+  .transport > .btn { font-size: 8px; padding: 10px; }
+  .vol { gap: 6px; }
+  .vol-pct { min-width: 24px; }
+  input[type="range"] { width: 80px; }
+  body:not(.mini) .status-info { flex-basis: 100%; }
+  body:not(.mini) #servicePanel { bottom: 72px; }
+}
+@media (min-width: 800px) {
+  .selects { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 
 /* ---------- mini mode (same window, compact) ---------- */
 
@@ -649,6 +674,10 @@ body.mini .transport { padding: 13px 8px 11px; gap: 8px; }
 body.mini .vol { gap: 7px; }
 body.mini input[type="range"] { width: 80px; }
 body.mini #btnMini { background: var(--playing-bg); color: var(--playing-text); }
+body.mini .statusbar { flex-wrap: nowrap; gap: 8px; padding-left: 8px; padding-right: 8px; }
+body.mini .status-info { flex: 0 0 auto; gap: 8px; }
+body.mini .status-actions { gap: 8px; }
+body.mini .status-item.credit { display: none; }
 
 /* ---------- scrollbar ---------- */
 

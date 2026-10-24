@@ -1,11 +1,10 @@
 # RADIO-TRON 3000 — Feature & Design Roadmap
 
-Source: an external feature review (2026-10-14), reworded and reconciled
-against the shipped **v1.4.0** codebase — items already implemented are
-checked off with the version that shipped them, partial items carry an
-"Already:" note describing what exists. IDs are stable and can be referenced
-in conversation ("do C5", "finish A3"). Work through items in ID order within
-each §6 batch. For project history and current state see [HANDOFF.md](HANDOFF.md);
+Source: an external feature review (2026-10-14), reconciled against the
+**v1.5.0 source plus local follow-up work on 2026-10-23**. Checked items have
+their core behavior implemented; partial items describe the remaining work.
+IDs are stable and can be referenced in conversation ("do C5", "finish A3").
+For project history and current state see [HANDOFF.md](HANDOFF.md);
 for editing rules see [AGENTS.md](AGENTS.md).
 
 **Legend:** `P0` do first → `P3` nice-to-have · effort `S` ≤ a day, `M` a few
@@ -28,7 +27,7 @@ element fed through the local proxy; the spectrum visualizer uses WebAudio's
 `rodio`/`rustfft`/`souvlaki` is needed — the web layer already provides these
 capabilities, and the proxy already parses ICY metadata in plain HTTP.
 
-**Current state (working as of v1.4.0):**
+**Current state (source verified 2026-10-23; native acceptance is separate):**
 
 - Two window layouts: **full** (resizable main window) and **mini** (compact
   desk widget). Maximize is disabled while mini; RESTORE returns the exact
@@ -54,6 +53,19 @@ capabilities, and the proxy already parses ICY metadata in plain HTTP.
   radio-browser.info credit.
 - Single-instance guard; mirror failover with 8 s timeouts; offline
   emergency station list.
+
+The v1.5.0 batches also include custom window chrome, PIN, tray EQ,
+playing-row EQ, quiet bitrate labels, retry/backoff, SCAN, SFX, SERVICE,
+sleep fade, station-local time, resume/optional auto-play, backup, LOW BW,
+and the secret GAME KID palette. The entries below distinguish these from
+extensions that remain optional.
+
+**Current authorized slice (2026-10-23):** keep the radio full-width;
+spread the mirrored visualizer across the entire LCD, centered vertically;
+fix compact search/footer layout and zero-volume restoration; reconcile docs.
+Next proposed slice: accessible favorites beyond eight and stable/reorderable
+preset slots. Custom URLs, deeper backup fixes and alternative-station recovery
+remain proposals, not part of this implementation.
 
 **Data source:** the radio-browser.info community API. Keep the attribution
 visible, send a proper User-Agent, and remain a well-behaved API client.
@@ -85,22 +97,20 @@ visible, send a proper User-Agent, and remain a well-behaved API client.
   PAUSED, NO SIGNAL states). Remaining nicety: a dimmed STANDBY state after
   STOP instead of plain OFF.
 
-- [ ] **A2 · Playing-row indicator** `P0 · S`
-  *Already:* the playing row is highlighted and auto-scrolled into view.
-  *Todo:* replace its rank number with an animated pixel equalizer (or a red
-  LED dot) — visible in both layouts.
+- [x] **A2 · Playing-row indicator** `P0 · S` — *implemented v1.5.0*
+  Animated EQ replaces the rank in playing Browse/History rows.
 
-- [ ] **A3 · Button states** `P0 · S`
-  *Already:* PLAY flips to PAUSE with a lit "playing" style; MUTE shows a
-  pressed/LED state.
-  *Todo:* render STOP disabled when nothing is loaded; make the disabled
-  states visually consistent.
+- [x] **A3 · Button states** `P0 · S` — *implemented v1.5.0*
+  PLAY/PAUSE and MUTE reflect state; STOP is disabled when nothing is loaded.
 
 - [ ] **A4 · Display transient states & recovery** `P0 · M`
   *Already:* TUNING… (buffering), NO SIGNAL (error/timeout), SCANNING THE
   AIRWAVES (list fetch) all render in the LCD with scanline treatment.
   *Todo:* when a stream dies mid-play — brief pixel static, auto-retry with
   backoff, then offer a similar alive station (see D4).
+  **Reconciled:** static, retry/backoff and give-up states exist in v1.5.0;
+  similar-station suggestions remain open. Extended stall recovery still needs
+  native acceptance; do not infer it solely from mocked error-event tests.
 
 - [ ] **A5 · Emphasis inversion** `P0 · S`
   *Already:* active hearts glow red; rows have hover states; the playing row
@@ -108,12 +118,14 @@ visible, send a proper User-Agent, and remain a well-behaved API client.
   *Todo:* make bitrate badges quiet (unboxed or dim); adopt a rule of ONE
   "alive" accent per theme reserved for interactive/active elements — gold is
   currently used broadly, so nothing stands out.
+  **Reconciled:** quiet unboxed bitrate labels exist in v1.5.0; any broader
+  accent/contrast change is optional design work.
 
 ---
 
 ## 2. Layout, chrome & hardware details
 
-- [ ] **B1 · Frameless custom titlebar** `P0 · M`
+- [x] **B1 · Frameless custom titlebar** `P0 · M` — *implemented v1.5.0*
   Replace the native Windows title bar (its system font breaks the illusion)
   with a custom thin drag region housing the pixel logo, title, theme
   swatches, and pixel minimize/maximize/close buttons — consistent across
@@ -130,13 +142,21 @@ visible, send a proper User-Agent, and remain a well-behaved API client.
     mode lives here.
   Either way: cap dropdown widths; consider a station-card grid instead of
   full-width rows.
+  **NOTE (2026-10-17):** Option A was fully built (v1.6.0, commit 46e216e,
+  920px chassis on a desk) and **reverted the same day by user preference** —
+  the radio stays full-bleed at wide sizes. Don't re-propose the chassis
+  without a fresh ask; Option B remains unexplored.
+  **User clarification (2026-10-23):** keep the app filling the window, not
+  squeezed into a centered chassis. The visualizer must fill the LCD width
+  and mirror around its center line. This local follow-up addresses that
+  rendering defect and makes filters one row on wide windows. A two-pane
+  redesign is not authorized by this slice.
 
-- [ ] **B3 · Mini mode polish** `P1 · S`
+- [x] **B3 · Mini mode polish** `P1 · S` — *implemented v1.5.0*
   *Already:* system tray icon with menu (Show / Play-Pause / Mini /
   close-to-tray / Quit); the truncated status-bar credit was fixed.
-  *Todo:*
-  - **Always-on-top pin toggle** — the core promise of a desk widget.
-  - Animate the tray icon as a tiny equalizer while playing.
+  PIN and the animated tray EQ are implemented; retain native regression
+  checks for mini/restore, tray and always-on-top behavior.
 
 - [ ] **B4 · Hardware details pass** `P1 · M`
   *Already:* keyboard shortcuts (Space = play/pause, ↑/↓ = list navigation
@@ -152,6 +172,9 @@ visible, send a proper User-Agent, and remain a well-behaved API client.
     count as a small badge chip.
   - More shortcuts: 1–8 = presets, M = mute, R = random (pairs with C5).
   - Document all shortcuts in the service panel (B5).
+  **Reconciled:** slider ticks, favicon treatment, revised labels, shortcuts
+  and their SERVICE reference exist in v1.5.0. The PWR control proposal is
+  optional and remains undecided.
 
 - [ ] **B5 · Settings as a flip-open "service panel"** `P1 · M`
   Styled like the back hatch of a radio. Contents: SFX toggle (C4), sleep
@@ -159,6 +182,8 @@ visible, send a proper User-Agent, and remain a well-behaved API client.
   (D8), backup/export (D10), keyboard shortcut reference, About +
   radio-browser attribution. Reached from a small pixel button in the status
   bar. May be full-mode-only.
+  **Reconciled:** the SERVICE panel exists in v1.5.0. Sleep defaults and
+  recording-folder controls remain unimplemented; recording itself is deferred.
 
 ---
 
@@ -173,6 +198,8 @@ visible, send a proper User-Agent, and remain a well-behaved API client.
 - [ ] **C2 · Cassette reels animation** `P2 · S`
   Boombox theme: reels spin while playing, stop on pause, blink red while
   recording (D5). Two frames of pixel art suffice.
+  **Reconciled:** spinning/paused reels exist in v1.5.0; recording indication
+  depends on the deferred D5 feature.
 
 - [x] **C3 · Now-playing ticker (ICY metadata)** `P1 · M` — *shipped v1.3.0`
   The Rust proxy parses ICY `StreamTitle`; the LCD marquee alternates
@@ -180,13 +207,13 @@ visible, send a proper User-Agent, and remain a well-behaved API client.
   back to a station tagline when no metadata exists; in mini mode cycle
   station → song → wall clock → station-local time (C7).
 
-- [ ] **C4 · Static burst + interface SFX** `P2 · S`
+- [x] **C4 · Static burst + interface SFX** `P2 · S` — *implemented v1.5.0*
   A short pixel-static/noise burst when switching stations; soft blips on
   button press. "SFX ON/OFF" lives in the service panel; keep volume low and
-  stay silent while the sleep timer runs. Implement with WebAudio on the
-  existing audio graph.
+  stay silent while the sleep timer runs. Uses its own fail-silent WebAudio
+  graph, separate from station playback.
 
-- [ ] **C5 · SCAN (roulette) button** `P1 · S`
+- [x] **C5 · SCAN (roulette) button** `P1 · S` — *implemented v1.5.0*
   Jump to a random station, weighted toward popular ones. Roughly twenty
   lines; disproportionate discovery value.
 
@@ -194,9 +221,9 @@ visible, send a proper User-Agent, and remain a well-behaved API client.
   Replace or augment the PRESETS tab with a row of physical P1–P8 buttons.
   Drag a station onto a slot; number keys jump. More tactile than a list.
 
-- [ ] **C7 · Station world clock** `P2 · S`
-  A small readout of local time at the station's country — answers "is this
-  broadcast live?".
+- [x] **C7 · Station world clock** `P2 · S` — *implemented v1.5.0*
+  Approximate local time using one primary zone per country; not evidence
+  that a broadcast is live.
 
 - [ ] **C8 · Listener passport & statistics** `P2 · M`
   A pixel passport page with a stamp per country heard, plus counters:
@@ -207,8 +234,9 @@ visible, send a proper User-Agent, and remain a well-behaved API client.
   CRT warm-up flicker when playback starts. A real contrast control in the
   service panel that adjusts display contrast, plus an optional idle dim
   after N minutes. Cheap and very much on-brand.
+  **Reconciled:** warm-up exists in v1.5.0; contrast control/idle dim remain open.
 
-- [ ] **C10 · Easter egg** `P3 · S`
+- [x] **C10 · Easter egg** `P3 · S` — *implemented v1.5.0*
   Konami code unlocks a secret sixth theme. Optional.
 
 ---
@@ -217,7 +245,7 @@ visible, send a proper User-Agent, and remain a well-behaved API client.
 
 - [x] **D1 · Sleep timer** `P1 · S` — *shipped v1.4.0*
   SLEEP button cycles OFF/15/30/60 with an LCD countdown; pauses at zero.
-  Remaining nicety: gradual volume fade-out in the final minute.
+  Final-minute volume fade and custom duration are also implemented.
 
 - [ ] **D2 · Wake-to-radio alarm** `P1 · M`
   Time + station + gradual fade-in, with a WAKE indicator. Honest limitation:
@@ -229,6 +257,8 @@ visible, send a proper User-Agent, and remain a well-behaved API client.
   via `navigator.mediaSession` (station + song metadata, no extra crates).
   *Todo:* set artwork (station favicon) on the metadata; consider volume
   up/down handlers.
+  **Reconciled:** favicon artwork exists in v1.5.0. Additional media actions
+  remain optional; native Windows media behavior requires manual acceptance.
 
 - [ ] **D4 · Dead-station handling** `P1 · M`
   Use radio-browser's `lastcheckok` to mark dead stations with a pixel "✗".
@@ -252,8 +282,10 @@ visible, send a proper User-Agent, and remain a well-behaved API client.
   "LOW BW" toggle: filters to ≤64K streams and prefers lower-bitrate
   variants; a session MB counter in the service panel. Valuable on tethered
   connections.
+  **Reconciled:** the 64K query cap and session estimate exist in v1.5.0;
+  choosing lower-bitrate variants automatically remains open.
 
-- [ ] **D8 · Resume on launch** `P1 · S`
+- [x] **D8 · Resume on launch** `P1 · S` — *implemented v1.5.0*
   Reopen with the last station loaded (paused); optional "auto-play on
   start" setting. Matches the existing project backlog item.
 
@@ -266,6 +298,9 @@ visible, send a proper User-Agent, and remain a well-behaved API client.
   Favorites + presets to M3U/JSON; settings backup; portable mode (settings
   stored beside the exe). Straightforward since persistence is already
   JSON in localStorage.
+  **Reconciled:** clipboard M3U/JSON export and JSON import exist. Full settings
+  restoration, file export and portable storage remain open; current import
+  omits the exported theme and does not apply imported volume immediately.
 
 - [x] **D11 · Single-instance guard** `P1 · S` — *shipped v1.2.0*
   A second launch focuses and restores the running instance.
@@ -275,6 +310,8 @@ visible, send a proper User-Agent, and remain a well-behaved API client.
   emergency list.
   *Todo:* a RETRYING state with a retry affordance when the connection drops
   mid-session.
+  **Reconciled:** retry/backoff and an `online` event recovery path exist in
+  v1.5.0. A clearer retry action and native interruption testing remain open.
 
 - [ ] **D13 · Auto-update** `P3 · M`
   If distributing outside the Store (winget/itch/GitHub), add an updater so
@@ -340,16 +377,20 @@ skins; the ladder below manages both.
 
 ## 7. Suggested build order
 
-1. **Feel** — finish A2–A5; B4 labels and shortcuts. Highest
-   visual-payoff-per-effort remaining.
-2. **Native** — B1 titlebar; B3 mini polish (pin-on-top, tray animation);
-   D3 artwork; D8 resume.
-3. **Fun** — C4 SFX; C5 SCAN; C9 power-on; C2 cassette reels.
-4. **Bedside** — D2 alarm; D7 data saver; D1 volume fade.
-5. **Power** — D4 dead stations; D5 recording; D6 tone knobs; D9 custom
-   stations; D10 export.
-6. **Identity** — C8 passport; B2 wide-window redesign; E2 → E3 skins.
-   F1 (GitHub + CI) can land at any point, earlier is better.
+1. **Current slice** — full-width centered visualizer, compact layout,
+   zero-volume restore and current handoff. Native acceptance follows rebuild.
+2. **Presets** — make all saved favorites reachable and let P1–P8 keep stable,
+   user-controlled assignments. The current first-eight list changes when
+   another favorite is added.
+3. **Daily use** — D9 custom station URLs, D10 complete restore/file export,
+   D4 explicit retry and similar-station suggestions.
+4. **Optional later work** — alarm, recording, tone controls, passport and
+   distinct layout skins. Evaluate each separately; do not automatically build
+   an abstraction layer just to add another color palette.
+5. F1 (GitHub + CI) needs the owner's repository/public-private decision.
+
+The original Feel/Native/Fun batches largely exist in v1.5.0; do not repeat
+them because an old unchecked entry or handoff says they are pending.
 
 ---
 
