@@ -369,6 +369,20 @@ test('API total failure falls back to the emergency station list', async ({ page
   await expect(page.locator('#netStatus')).toHaveText('NET: OFFLINE');
 });
 
+test('emergency stations have stable ids: favoriting two keeps both (B5)', async ({ page }) => {
+  await boot(page, { fail: true });
+  await page.locator('#list .row').nth(0).locator('.heart').click();
+  await page.locator('#list .row').nth(1).locator('.heart').click();
+  await expect(page.locator('#presetCount')).toHaveText('2');
+  const favs = await page.evaluate(() => JSON.parse(localStorage.getItem('rr.favorites') || '[]'));
+  expect(favs).toHaveLength(2);
+  expect(favs.every(f => /^emergency-/.test(f.uuid))).toBe(true);
+  expect(new Set(favs.map(f => f.uuid)).size).toBe(2);   // no uuid collision
+  // active-row marking works for emergency stations too (uuidOf non-empty)
+  await page.locator('#list .row').nth(0).click();
+  await expect(page.locator('#list .row').nth(0)).toHaveClass(/active/);
+});
+
 test('SCAN tunes a weighted-random station; R does the same', async ({ page }) => {
   await boot(page);
   await page.locator('#btnScan').click();
@@ -484,6 +498,14 @@ test('service panel: toggles persist, LOW BW caps queries, backup export/import'
   // M3U export contains the favorite's stream URL
   await panel.locator('button', { hasText: 'COPY M3U' }).click();
   expect(await page.evaluate(() => window.__copies[window.__copies.length - 1])).toContain('https://stream.example/0.mp3');
+  // import applies the backup's theme and volume live (B7)
+  await page.locator('#servicePanel input[type=file]').setInputFiles({
+    name: 'backup2.json', mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ ...backup, theme: 'walnut', volume: 40 })),
+  });
+  await expect(page.locator('body')).toHaveAttribute('data-theme', 'walnut');
+  await expect(page.locator('#vol')).toHaveValue('40');
+  await expect(page.locator('#volPct')).toHaveText('40');
 });
 
 test('boombox skin spins the cassette reels while playing', async ({ page }) => {

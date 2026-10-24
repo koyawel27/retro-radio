@@ -34,8 +34,8 @@ body[data-theme="crt"] {
   --edge: #343b28;
   --ink: #0a0c08;
   --text: #c6cfb2;
-  --text-dim: #87916e;
-  --faint: #59624a;
+  --text-dim: #a3ac88;
+  --faint: #7f8a68;
   --text-strong: #e4ead3;
   --title: #e8ecd8;
   --head-a: #232819;
@@ -46,7 +46,7 @@ body[data-theme="crt"] {
   --lcd-bg-a: #0d2410;
   --lcd-bg-b: #071808;
   --lcd-fg: #3dff6e;
-  --lcd-dim: #1c7c39;
+  --lcd-dim: #34b05a;
   --lcd-frame: #123c1c;
   --lcd-glow: rgba(61, 255, 110, 0.75);
   --accent: #ffb000;
@@ -180,7 +180,7 @@ body {
 }
 .logo-text p {
   font-family: 'Press Start 2P', monospace;
-  font-size: 7px; color: var(--accent); margin-top: 6px; letter-spacing: 1px;
+  font-size: 8px; color: var(--accent); margin-top: 6px; letter-spacing: 1px;
 }
 .mast-right { display: flex; align-items: center; gap: 12px; }
 .skins { display: flex; gap: 6px; align-items: center; }
@@ -326,6 +326,7 @@ body.playing .reels i { animation: reel-spin 1.4s steps(8) infinite; }
   box-shadow: inset -3px -3px 0 var(--plastic-lo), inset 3px 3px 0 var(--plastic-hi),
               0 0 0 3px #000;
 }
+.btn:hover:not(:disabled) { filter: brightness(1.15); }   /* one step lighter */
 .btn:active, .btn.pressed {
   transform: translate(2px, 2px);
   box-shadow: inset 3px 3px 0 var(--plastic-lo), inset -3px -3px 0 var(--plastic-hi),
@@ -540,11 +541,11 @@ select option { background: var(--field-bg); color: var(--field-text); }
 .preset .p-sub { font-size: 15px; color: var(--text-dim); margin-top: 2px; }
 .preset .p-num {
   position: absolute; top: 6px; right: 22px;
-  font-family: 'Press Start 2P', monospace; font-size: 7px; color: var(--faint);
+  font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--faint);
 }
 .preset .p-x {
   position: absolute; top: 4px; right: 6px;
-  font-size: 14px; color: var(--faint); background: none; border: 0; cursor: pointer;
+  font-size: 15px; color: var(--faint); background: none; border: 0; cursor: pointer;
 }
 .preset .p-x:hover { color: var(--red); }
 .preset.empty { background: transparent; box-shadow: none; border: 2px dashed var(--field-edge); color: var(--faint); text-align: center; cursor: default; }
@@ -623,11 +624,6 @@ body.mini .status-service { display: none; }   /* hatch needs the full screen */
   color: var(--field-text); line-height: 1.35;
   border-top: 2px solid var(--ink); padding-top: 6px;
 }
-.led {
-  width: 8px; height: 8px; background: var(--led-off); border: 1px solid #000;
-}
-.led.on { background: var(--lcd-fg); box-shadow: 0 0 6px var(--glow); }
-.led.err { background: var(--red); box-shadow: 0 0 6px var(--red-glow); }
 
 /* Compact full windows keep controls readable; wide windows remain full-bleed. */
 @media (max-width: 620px) {
@@ -668,7 +664,7 @@ body.mini #viz { display: none; }
 
 body.mini .lcd { margin: 10px 12px 0; }
 body.mini .lcd-title { font-size: 24px; }
-body.mini .lcd-statusrow { font-size: 7px; }
+body.mini .lcd-statusrow { font-size: 8px; }
 
 body.mini .transport { padding: 13px 8px 11px; gap: 8px; }
 body.mini .vol { gap: 7px; }

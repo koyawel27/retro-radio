@@ -10,12 +10,22 @@
 
 const TAURI = window.__TAURI__ || null;
 let proxyPort = 0;
+let proxyReady = null;
 
 export function initProxy() {
-  if (!TAURI) return Promise.resolve(0);
-  return TAURI.core.invoke('get_proxy_port')
+  if (!TAURI) { proxyReady = Promise.resolve(0); return proxyReady; }
+  proxyReady = TAURI.core.invoke('get_proxy_port')
     .then(port => { proxyPort = port; return port; })
     .catch(() => 0);
+  return proxyReady;
+}
+
+/* resolves once the proxy port is known (or the attempt failed → 0). Boot's
+   AUTO-PLAY tune waits on this so the first stream URL is always the proxied
+   one — tuning before the port arrives would load the direct URL with no
+   crossOrigin: no ICY titles, tainted/blank bars (N1). */
+export function whenProxyReady() {
+  return proxyReady || Promise.resolve(0);
 }
 
 /* null when not under Tauri or the port isn't known yet */

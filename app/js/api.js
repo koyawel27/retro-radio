@@ -36,16 +36,18 @@ export async function api(path) {
   throw lastErr || new Error('offline');
 }
 
-/* Emergency stations when the database is unreachable */
+/* Emergency stations when the database is unreachable. Synthetic stable
+   `stationuuid`s keep favorites/history/active-row keys unique — radio-browser
+   payloads use that field, so the fallback list must too (B5). */
 export const EMERGENCY = [
-  { name: 'SOMA FM GROOVE SALAD', country: 'USA', countrycode: 'US', tags: 'ambient chill', codec: 'MP3', bitrate: 128, url_resolved: 'https://ice1.somafm.com/groovesalad-128-mp3' },
-  { name: 'SOMA FM DRONE ZONE',   country: 'USA', countrycode: 'US', tags: 'ambient space',  codec: 'MP3', bitrate: 128, url_resolved: 'https://ice1.somafm.com/dronezone-128-mp3' },
-  { name: 'SOMA FM SECRET AGENT', country: 'USA', countrycode: 'US', tags: 'lounge spy',     codec: 'MP3', bitrate: 128, url_resolved: 'https://ice1.somafm.com/secretagent-128-mp3' },
-  { name: 'RADIO PARADISE',       country: 'USA', countrycode: 'US', tags: 'eclectic rock',  codec: 'MP3', bitrate: 128, url_resolved: 'https://stream.radioparadise.com/mp3-128' },
-  { name: 'RADIO PARADISE MELLOW',country: 'USA', countrycode: 'US', tags: 'mellow eclectic',codec: 'MP3', bitrate: 128, url_resolved: 'https://stream.radioparadise.com/mellow-128' },
-  { name: 'KEXP SEATTLE',         country: 'USA', countrycode: 'US', tags: 'alternative',    codec: 'MP3', bitrate: 128, url_resolved: 'https://kexp-mp3-128.streamguys1.com/kexp128.mp3' },
-  { name: 'FIP',                  country: 'France', countrycode: 'FR', tags: 'eclectic jazz', codec: 'MP3', bitrate: 128, url_resolved: 'https://icecast.radiofrance.fr/fip-midfi.mp3' },
-  { name: 'FIP JAZZ',             country: 'France', countrycode: 'FR', tags: 'jazz',          codec: 'MP3', bitrate: 128, url_resolved: 'https://icecast.radiofrance.fr/fipjazz-midfi.mp3' },
-  { name: 'RADIO SWISS JAZZ',     country: 'Switzerland', countrycode: 'CH', tags: 'jazz',    codec: 'MP3', bitrate: 128, url_resolved: 'https://stream.srg-ssr.ch/m/rsj/mp3_128' },
-  { name: 'CLASSIC FM UK',        country: 'UK', countrycode: 'GB', tags: 'classical',        codec: 'MP3', bitrate: 128, url_resolved: 'https://media-ssl.musicradio.com/ClassicFMMP3' },
+  { stationuuid: 'emergency-soma-groove', name: 'SOMA FM GROOVE SALAD', country: 'USA', countrycode: 'US', tags: 'ambient chill', codec: 'MP3', bitrate: 128, url_resolved: 'https://ice1.somafm.com/groovesalad-128-mp3' },
+  { stationuuid: 'emergency-soma-drone', name: 'SOMA FM DRONE ZONE',   country: 'USA', countrycode: 'US', tags: 'ambient space',  codec: 'MP3', bitrate: 128, url_resolved: 'https://ice1.somafm.com/dronezone-128-mp3' },
+  { stationuuid: 'emergency-soma-agent', name: 'SOMA FM SECRET AGENT', country: 'USA', countrycode: 'US', tags: 'lounge spy',     codec: 'MP3', bitrate: 128, url_resolved: 'https://ice1.somafm.com/secretagent-128-mp3' },
+  { stationuuid: 'emergency-radioparadise', name: 'RADIO PARADISE',       country: 'USA', countrycode: 'US', tags: 'eclectic rock',  codec: 'MP3', bitrate: 128, url_resolved: 'https://stream.radioparadise.com/mp3-128' },
+  { stationuuid: 'emergency-radioparadise-mellow', name: 'RADIO PARADISE MELLOW',country: 'USA', countrycode: 'US', tags: 'mellow eclectic',codec: 'MP3', bitrate: 128, url_resolved: 'https://stream.radioparadise.com/mellow-128' },
+  { stationuuid: 'emergency-kexp', name: 'KEXP SEATTLE',         country: 'USA', countrycode: 'US', tags: 'alternative',    codec: 'MP3', bitrate: 128, url_resolved: 'https://kexp-mp3-128.streamguys1.com/kexp128.mp3' },
+  { stationuuid: 'emergency-fip', name: 'FIP',                  country: 'France', countrycode: 'FR', tags: 'eclectic jazz', codec: 'MP3', bitrate: 128, url_resolved: 'https://icecast.radiofrance.fr/fip-midfi.mp3' },
+  { stationuuid: 'emergency-fipjazz', name: 'FIP JAZZ',          country: 'France', countrycode: 'FR', tags: 'jazz',          codec: 'MP3', bitrate: 128, url_resolved: 'https://icecast.radiofrance.fr/fipjazz-midfi.mp3' },
+  { stationuuid: 'emergency-swissjazz', name: 'RADIO SWISS JAZZ',     country: 'Switzerland', countrycode: 'CH', tags: 'jazz',    codec: 'MP3', bitrate: 128, url_resolved: 'https://stream.srg-ssr.ch/m/rsj/mp3_128' },
+  { stationuuid: 'emergency-classicfm', name: 'CLASSIC FM UK',        country: 'UK', countrycode: 'GB', tags: 'classical',        codec: 'MP3', bitrate: 128, url_resolved: 'https://media-ssl.musicradio.com/ClassicFMMP3' },
 ];

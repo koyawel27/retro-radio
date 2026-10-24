@@ -49,8 +49,10 @@ capabilities, and the proxy already parses ICY metadata in plain HTTP.
   badge, heart. Right-click menu: copy stream URL / open homepage.
 - Favorites capped at 48, first 8 shown as presets; history of 12.
 - Sleep timer (OFF/15/30/60) with LCD countdown; pauses at zero.
-- Status bar: PWR LED, NET ONLINE/OFFLINE, SLEEP, MINI/RESTORE (right-most),
-  radio-browser.info credit.
+- Status bar: NET ONLINE/OFFLINE, SLEEP, MINI/RESTORE (right-most),
+  radio-browser.info credit. (The never-lit PWR LED was removed 2026-10-24 —
+  the LCD is the power indicator; palette contrast and the 8 px pixel-font
+  floor are now test-enforced in `tests/quality.spec.mjs`.)
 - Single-instance guard; mirror failover with 8 s timeouts; offline
   emergency station list.
 
@@ -60,11 +62,14 @@ sleep fade, station-local time, resume/optional auto-play, backup, LOW BW,
 and the secret GAME KID palette. The entries below distinguish these from
 extensions that remain optional.
 
-**Current authorized slice (2026-10-23):** keep the radio full-width;
-spread the mirrored visualizer across the entire LCD, centered vertically;
-fix compact search/footer layout and zero-volume restoration; reconcile docs.
-Next proposed slice: accessible favorites beyond eight and stable/reorderable
-preset slots. Custom URLs, deeper backup fixes and alternative-station recovery
+**Current authorized slice (2026-10-24):** Round 7 (full-width mirrored
+visualizer, compact layout, zero-volume restore) is committed; **Direction A
+Phase 0 is implemented** (contrast/font-floor/emergency-id/SCAN-feedback/
+hover/favicon-slot/auto-play-race fixes, PWR removal, docs + screenshot
+refresh; targets v1.7.0 — version bump and tag pending user go-ahead, native
+checks pending). Next proposed slice: Phase 1 (faceplate + layout budget +
+stable preset slots/FAVES) — requires user approval of the remaining
+DECISIONS. Custom URLs, deeper backup fixes and alternative-station recovery
 remain proposals, not part of this implementation.
 
 **Data source:** the radio-browser.info community API. Keep the attribution
@@ -166,6 +171,8 @@ visible, send a proper User-Agent, and remain a well-behaved API client.
   - Volume slider: tick marks at 0/25/50/75/100 and a chunkier handle (it
     currently reads as a progress bar).
   - PWR square: make it a latching power button with an LED, or remove it.
+    **Resolved 2026-10-24: removed** — it was never wired to anything; NET
+    stays as the only status lamp (Direction A decision D9).
   - Favicons: 2 px pixel border + slight desaturation so photo logos
     harmonize with the pixel aesthetic.
   - Labels: "HITS: 30+" → "STATIONS: 30"; "TOP CLICKS" → "POPULAR"; presets
@@ -298,9 +305,9 @@ visible, send a proper User-Agent, and remain a well-behaved API client.
   Favorites + presets to M3U/JSON; settings backup; portable mode (settings
   stored beside the exe). Straightforward since persistence is already
   JSON in localStorage.
-  **Reconciled:** clipboard M3U/JSON export and JSON import exist. Full settings
-  restoration, file export and portable storage remain open; current import
-  omits the exported theme and does not apply imported volume immediately.
+  **Reconciled:** clipboard M3U/JSON export and JSON import exist; import now
+  also applies the backup's theme and volume live (2026-10-24, Phase 0). File
+  export and portable storage remain open.
 
 - [x] **D11 · Single-instance guard** `P1 · S` — *shipped v1.2.0*
   A second launch focuses and restores the running instance.
@@ -377,8 +384,10 @@ skins; the ladder below manages both.
 
 ## 7. Suggested build order
 
-1. **Current slice** — full-width centered visualizer, compact layout,
-   zero-volume restore and current handoff. Native acceptance follows rebuild.
+1. **Current slice** — Round 7 committed (`655fffa`); Direction A **Phase 0
+   implemented** (2026-10-24, targets v1.7.0): B1–B5, B7, B8, B10, B11, N1
+   auto-play race, PWR removal, docs refresh, +4 tests (34/34 green). Native
+   acceptance (N1 relaunch first) and the version bump/tag still pending.
 2. **Presets** — make all saved favorites reachable and let P1–P8 keep stable,
    user-controlled assignments. The current first-eight list changes when
    another favorite is added.

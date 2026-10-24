@@ -8,6 +8,7 @@
 import { $ } from './dom.js';
 import { store, save, LS } from './state.js';
 import { copyText, renderPresets, renderHistory } from './render.js';
+import { applyTheme } from './themes.js';
 
 let panel = null;
 let dismiss = [];
@@ -71,9 +72,17 @@ function importBackup(json) {
   const ok = st => st && typeof st === 'object' && st.uuid && st.url_resolved;
   if (Array.isArray(json.favorites)) store.favorites = json.favorites.filter(ok);
   if (Array.isArray(json.history)) store.history = json.history.filter(ok);
-  if (Number.isFinite(json.volume)) save(LS.vol, Math.min(100, Math.max(0, Math.round(json.volume))));
   save(LS.fav, store.favorites);
   save(LS.hist, store.history);
+  // volume is applied live by driving the slider audio.js already listens to
+  // (audio owns audio.volume; service must not touch the element directly)
+  if (Number.isFinite(json.volume)) {
+    const v = Math.min(100, Math.max(0, Math.round(json.volume)));
+    document.getElementById('vol').value = v;
+    document.getElementById('vol').dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  // theme from the backup is applied (and re-persisted) immediately (B7)
+  if (typeof json.theme === 'string' && json.theme) applyTheme(json.theme);
   renderPresets();
   renderHistory();
 }

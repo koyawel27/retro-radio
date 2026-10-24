@@ -7,7 +7,7 @@
 import { el } from './dom.js';
 import { store, search, addHistory, save, load, LS, mini } from './state.js';
 import { refreshActiveRows, renderHistory } from './render.js';
-import { proxiedUrl, setTrayTooltip, setTrayEq, listenMeta, getLastTitle } from './proxy.js';
+import { proxiedUrl, whenProxyReady, setTrayTooltip, setTrayEq, listenMeta, getLastTitle } from './proxy.js';
 import { stationLocalTime } from './tz.js';
 import { initVisualizer } from './visualizer.js';
 
@@ -34,7 +34,12 @@ function marqueeText() {
 
 /* ---- LCD status + marquee ---- */
 
+/* last transport-owned status — a transient override (SCANNING...) is
+   restored from this memo when its owner says it's done */
+let statusMemo = { kind: 'off', text: 'OFF' };
+
 function setStatus(kind, text) {
+  statusMemo = { kind, text };
   el.lcdStatus.className = 'st-' + kind;
   el.lcdStatus.textContent = text;
 }
@@ -271,6 +276,18 @@ export function initAudio() {
   el.btnStop.addEventListener('click', stopRadio);
   // rows/presets request playback through this event (dispatched by render.js)
   document.addEventListener('rr:play', e => playStation(e.detail));
+  // transient LCD status from outside the transport (SCAN's busy state, B8);
+  // {restore:true} puts the transport's own status back
+  document.addEventListener('rr:status', e => {
+    if (!e.detail) return;
+    if (e.detail.restore) {
+      el.lcdStatus.className = 'st-' + statusMemo.kind;
+      el.lcdStatus.textContent = statusMemo.text;
+    } else {
+      el.lcdStatus.className = 'st-' + (e.detail.kind || 'buf');
+      el.lcdStatus.textContent = e.detail.text || '...';
+    }
+  });
   // song titles: the proxy's event is the instant path, polling the Rust
   // state is the authority (Tauri event delivery proved lossy in the field)
   const applyTitle = title => {
@@ -314,7 +331,9 @@ export function initAudio() {
   if (last && last.url_resolved) {
     store.current = last;
     if (store.autoplay) {
-      playStation(last);
+      // never tune before the proxy port is known — a direct URL here would
+      // lose ICY titles and the visualizer for the whole session (N1)
+      whenProxyReady().then(() => playStation(last));
     } else {
       updateMeta();
       setMarquee(marqueeText());

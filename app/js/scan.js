@@ -9,9 +9,16 @@ import { search, store } from './state.js';
 
 let busy = false;
 
+/* busy feedback lives on the LCD (B8): the fetch can take up to 8 s per
+   mirror, so 'SCANNING THE AIRWAVES...' shows immediately via the rr:status
+   DOM event (audio.js owns the LCD status; scan must not import audio —
+   that would cycle the module graph). The tune that follows overwrites the
+   status; {restore:true} covers the empty/offline case. */
 export async function scan() {
   if (busy) return;
   busy = true;
+  document.dispatchEvent(new CustomEvent('rr:status',
+    { detail: { text: 'SCANNING THE AIRWAVES...', kind: 'buf' } }));
   try {
     const p = new URLSearchParams({
       hidebroken: 'true', limit: '500', order: 'clickcount', reverse: 'true',
@@ -34,5 +41,6 @@ export async function scan() {
     document.dispatchEvent(new CustomEvent('rr:play', { detail: pick }));
   } catch { /* offline: the NET LED already says so */ } finally {
     busy = false;
+    document.dispatchEvent(new CustomEvent('rr:status', { detail: { restore: true } }));
   }
 }

@@ -85,19 +85,20 @@ function stationRow(st, i) {
   eq.className = 'row-eq';
   for (let b = 0; b < 3; b++) eq.appendChild(document.createElement('i'));
 
-  // station logo (radio-browser `favicon`); fixed 20px slot so layout never
-  // shifts, broken/missing images just leave the slot empty
+  // station logo (radio-browser `favicon`); the 20px slot is ALWAYS present so
+  // rows with no favicon keep the same layout (B11) — broken images just
+  // leave the slot empty
+  const slot = document.createElement('div');
+  slot.className = 'row-logo';
   if (st.favicon) {
-    const slot = document.createElement('div');
-    slot.className = 'row-logo';
     const img = document.createElement('img');
     img.loading = 'lazy';
     img.alt = '';
     img.src = st.favicon;
     img.addEventListener('error', () => img.remove());
     slot.appendChild(img);
-    row.appendChild(slot);
   }
+  row.appendChild(slot);
 
   const main = document.createElement('div');
   main.className = 'row-main';

@@ -21,9 +21,9 @@ see §5).
 
 | Thing | Status |
 |---|---|
-| Version | **1.5.0** (package.json, tauri.conf.json, Cargo.toml in sync) |
-| Tags | `v1.2.0` (14696b0) → `v1.3.0` (5d7c87a) → `v1.4.0` (d6cb5ff) → `v1.5.0` |
-| Tests | **30/30 Playwright specs passed** on 2026-10-23. Earlier clippy result is historical, not rerun for this frontend-only change. |
+| Version | **1.5.0** (package.json, tauri.conf.json, Cargo.toml in sync). Phase 0 work targets **v1.7.0**; the version bump + tag are deliberately deferred until the user asks. |
+| Tags | `v1.2.0` (14696b0) → `v1.3.0` (5d7c87a) → `v1.4.0` (d6cb5ff) → `v1.5.0` → `v1.6.0` (reverted chassis, kept as record) |
+| Tests | **34/34 Playwright specs passed** on 2026-10-24 (30 prior + contrast, font-floor, auto-play-proxy, emergency-favorites). Earlier clippy result is historical, not rerun — no Rust changed since. |
 | Deliverables | Release exe and NSIS installer rebuilt successfully on 2026-10-23 (installer 2.92 MiB); version remains 1.5.0. |
 | Repo | Local git only — **no remote yet** (GitHub push + CI is the main backlog item) |
 | Docs | README (user-facing), AGENTS.md (editing invariants), this file |
@@ -268,6 +268,54 @@ All frontend-only (no Rust changes this round). New modules: `sfx.js`,
   Audible playback, native mini/tray behavior and user acceptance remain
   separate from this startup/layout check. Favorites/preset redesign, custom URLs,
   backup completion and similar-station suggestions remain later work.
+  Committed 2026-10-24 as `655fffa` (own commit, user-approved).
+
+### Round 8 — Phase 0: fixes + safety net (2026-10-24, targets v1.7.0)
+
+First slice of the approved **Direction A** plan
+(`docs/design/direction-a/`); scope was strictly the bug fixes — no layout
+redesign, no preset changes, no Rust changes. User decisions applied: D9 =
+PWR LED removed (NET stays); N1 fixed in Phase 0; docs regenerated.
+
+- **B1/B2 contrast**: palettes repaired in `themes.js` per DESIGN-SPEC §5
+  plus the extra pairs the new test forced (WALNUT faint/`text-dim`,
+  BOOMBOX `text`/`title`/`text-dim`/`faint`/`playing-bg`, GAME KID
+  `text-dim`/`faint`/`lcd-dim`/`primary-*`, FIELD/SUNSET/GAME KID `lcd-dim`).
+  CRT values mirrored in `style.css :root`. New `tests/quality.spec.mjs`
+  imports THEMES and asserts 16 text pairs ≥ 4.5:1 + 4 indicator pairs
+  (`faint`, `active-bar`) ≥ 3:1 per skin; raising `faint` to 4.5 everywhere
+  is deliberately left to the Phase 2 material pass.
+- **B3 font floors**: 7 px → 8 px (tagline, `.p-num`, mini status row),
+  `.p-x` VT323 14 → 15 px; quality spec walks every element's computed
+  styles in full + mini windows (Press Start ≥ 8, VT323 ≥ 15).
+- **B4/D9 PWR LED removed** (dead indicator): span out of `index.html`,
+  `ledPower` out of `dom.js`, orphan `.led` rules out of `style.css`
+  (`.power-led` stays — it styles the NET LED).
+- **B5 emergency ids**: synthetic stable `stationuuid`
+  (`emergency-soma-groove`, …) on all 10 EMERGENCY stations; favorites,
+  history, active rows and backup import no longer collide. Test added.
+- **B7 backup import**: now applies the backup's `theme` live (via
+  `themes.js applyTheme`; service→themes edge added to the graph) and
+  drives the volume slider's input event so `audio.js` applies volume
+  live (service never touches audio directly).
+- **B8 SCAN feedback**: `scan.js` dispatches `rr:status`
+  (`SCANNING THE AIRWAVES...`) at start and `{restore:true}` in `finally`;
+  `audio.js` owns the LCD status memo + the listener (module graph stays
+  acyclic — scan still imports only api/state).
+- **B10 hover**: `.btn:hover:not(:disabled) { filter: brightness(1.15) }`.
+- **B11 favicon slot**: the 20 px `.row-logo` slot is always created;
+  rows without a favicon keep the alignment.
+- **N1 auto-play race fixed**: `proxy.js` keeps the init promise
+  (`whenProxyReady()`); `audio.js` boot's AUTO-PLAY branch awaits it before
+  tuning, so the first src is always the proxied URL with crossOrigin.
+  tauri-sim test stubs a 400 ms-late `get_proxy_port` and asserts the
+  first src is `127.0.0.1:<port>/stream?url=` + `crossOrigin=anonymous`.
+- **B12 docs**: this section, ROADMAP reconciliation, `AGENTS.md` graph
+  line, and `docs/*.png` regenerated via `gen/capture-themes.mjs`
+  (2026-10-24, live API).
+- Validation: `npm run test` **34/34**; `node --check` on every module.
+  Native checks still owed by the user (N1 relaunch first — see
+  IMPLEMENTATION-PLAN §3).
 
 ## 4. Architecture map
 
@@ -276,15 +324,21 @@ Frontend (app/, ES modules — graph must stay acyclic)
   main      boot order + keyboard shortcuts
   dom       THE id→element map + NET LED + clock (with sleep override)
   api       radio-browser fetch: mirror failover + 8 s timeout + EMERGENCY
+            (emergency entries carry synthetic stationuuids)
   state     localStorage (rr.*) + store/search state + uuidOf/isFav/mini
   audio     the single <audio>, transport state machine, LCD status/marquee
-  proxy     proxiedUrl() + tray tooltip + title polling glue
+            (+ rr:status listener for transient statuses such as SCAN)
+  proxy     proxiedUrl() + whenProxyReady() + tray tooltip + title polling
   visualizer  WebAudio spectrum bars (fail-safe, theme-reactive)
   render    rows/presets/history/tabs + right-click menu (textContent only!)
   search    query building, latest-query-wins, filter dropdowns
+  scan      SCAN roulette (+ rr:status busy feedback)
   sleep     SLEEP timer
+  sfx       interface blips + tuning static (own WebAudio graph, fail-silent)
+  service   SERVICE panel (toggles, data estimate, backup; imports themes)
   themes    ALL palettes as data → generates CSS at boot
   bridge    Tauri IPC: 500 ms poll loop (tray actions, mini state)
+  tz        countrycode → primary IANA zone (station local time)
 
 Rust (src-tauri/src/)
   main.rs   tray (+animated EQ icon), close-to-tray, mini geometry
@@ -305,12 +359,14 @@ goes silent while playback continues.
 
 - `npm run test` — browser specs: boot/render, paging, search, presets, transport
   state machine, history, themes, bitrate, visualizer visibility, right-click
-  menu (real clipboard), sleep cycle + custom minutes, emergency fallback,
-  EQ playing-glyph, SCAN + R, M/1–8 shortcuts, resume/forget on launch,
-  dead-stream retry + give-up (stubbed `play()`), sleep fade, plus
-  **tauri-sim.spec.mjs** which runs the real frontend with a stubbed
-  `__TAURI__` and a fake proxy serving a real WAV tone — asserts proxied src,
-  crossOrigin, polled title on LCD, tooltip, and lit canvas pixels.
+  menu (real clipboard), sleep cycle + custom minutes, emergency fallback +
+  stable emergency ids, EQ playing-glyph, SCAN + R, M/1–8 shortcuts,
+  resume/forget on launch, dead-stream retry + give-up (stubbed `play()`),
+  sleep fade, plus **quality.spec.mjs** (palette contrast pairs + font floors
+  in full and mini windows) and **tauri-sim.spec.mjs** which runs the real
+  frontend with a stubbed `__TAURI__` and a fake proxy serving a real WAV
+  tone — asserts proxied src, crossOrigin, polled title on LCD, tooltip, lit
+  canvas pixels, and the AUTO-PLAY boot path waiting for the proxy port.
 - `cd src-tauri && cargo clippy` — must be clean.
 - Rust proxy can be validated live: launch exe → `netstat -ano | findstr <pid>`
   → `curl -D - "http://127.0.0.1:<port>/stream?url=<encoded>"`.
@@ -376,4 +432,7 @@ d6cb5ff sleep timer + right-click station actions       ← tag v1.4.0
 67b898a v1.5.0: feel + native + service batches         ← tag v1.5.0
 46e216e v1.6.0: wide-window redesign (B2)               ← tag v1.6.0
 7e116f9 revert centered-chassis redesign; back to v1.5.0 source
+655fffa Round 7: full-width visualizer + compact usability
+(this)  Phase 0: contrast/legibility/ids/scan/hover/favicon-slot/
+        auto-play-race fixes + PWR removal + docs refresh (targets v1.7.0)
 ```

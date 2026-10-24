@@ -17,7 +17,7 @@ export const el = {
   list: $('list'), hits: $('hits'), btnMore: $('btnMore'),
   presetGrid: $('presetGrid'), presetCount: $('presetCount'),
   historyList: $('historyList'), btnClearHist: $('btnClearHist'),
-  netLed: $('netLed'), netStatus: $('netStatus'), ledPower: $('ledPower'),
+  netLed: $('netLed'), netStatus: $('netStatus'),
   btnSleep: $('btnSleep'),
 };
 

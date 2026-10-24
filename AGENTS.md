@@ -44,7 +44,7 @@ Module dependency graph (keep it acyclic):
 main → {dom, audio, render, search, themes, bridge, proxy, sleep, scan, sfx, service}
 audio → {dom, state, render, proxy, visualizer, tz}   render → {dom, state}
 search → {dom, api, state, render}                    themes → {dom, state}
-service → {dom, state, render}       sfx → {dom, state}       tz → ∅
+service → {dom, state, render, themes}   sfx → {dom, state}   tz → ∅
 bridge → {dom, audio}        visualizer → {dom}   proxy → ∅
 sleep → {dom, audio}         scan → {api, state}  api → ∅   state → ∅
 ```

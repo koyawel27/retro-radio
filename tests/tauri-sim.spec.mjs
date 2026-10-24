@@ -51,6 +51,35 @@ function station(i) {
   };
 }
 
+/* same IPC surface as the real stub, but get_proxy_port resolves late —
+   proves boot's AUTO-PLAY tune WAITS for the port instead of racing it */
+const STUB_SLOW_PORT = port => `
+  window.__invokes = [];
+  window.__FAKE_TITLE = null;
+  window.__TAURI__ = {
+    core: {
+      invoke: (cmd, args) => {
+        window.__invokes.push({ cmd, args });
+        if (cmd === 'get_proxy_port') return new Promise(r => setTimeout(() => r(${port}), 400));
+        if (cmd === 'get_last_title') return Promise.resolve(window.__FAKE_TITLE);
+        if (cmd === 'get_mini_mode') return Promise.resolve(false);
+        if (cmd === 'get_playpause_count') return Promise.resolve(0);
+        if (cmd === 'toggle_mini_mode') return Promise.resolve(false);
+        if (cmd === 'set_tray_tooltip') return Promise.resolve(null);
+        if (cmd === 'set_tray_eq') return Promise.resolve(null);
+        if (cmd.startsWith('win_')) return Promise.resolve(null);
+        return Promise.reject(new Error('unknown cmd ' + cmd));
+      },
+    },
+    event: {
+      listen: (name, fn) => {
+        (window.__listeners = window.__listeners || {})[name] = fn;
+        return Promise.resolve(() => {});
+      },
+    },
+  };
+`;
+
 const STUB = port => `
   window.__FAKE_PROXY_PORT = ${port};
   window.__invokes = [];
@@ -120,4 +149,32 @@ test('plays through the proxy, draws real bars, shows the polled song title', as
     return n;
   });
   expect(lit).toBeGreaterThan(10);
+});
+
+test('AUTO-PLAY at boot waits for the proxy port and streams through it (N1)', async ({ page }) => {
+  // resume station + AUTO-PLAY on: boot used to tune before the port arrived,
+  // loading the direct URL with no crossOrigin (no titles, tainted bars)
+  await page.addInitScript(() => {
+    localStorage.setItem('rr.autoplay', 'true');
+    localStorage.setItem('rr.last', JSON.stringify({
+      uuid: 'uuid-000', name: 'TEST STATION 00', countrycode: 'TS',
+      codec: 'MP3', bitrate: 128, url_resolved: 'http://upstream.example/0.mp3',
+    }));
+  });
+  await page.route(API, route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.includes('/stations/search')) return route.fulfill({ json: [station(0), station(1)] });
+    return route.fulfill({ json: [] });
+  });
+  await page.addInitScript(STUB_SLOW_PORT(proxyPort));
+  await page.goto(PAGE);
+
+  // the FIRST src the element ever gets must be the proxied URL — the direct
+  // upstream URL here would mean the race is back
+  await expect.poll(
+    () => page.evaluate(() => document.querySelector('audio') && document.querySelector('audio').src),
+    { timeout: 8000 },
+  ).toContain(`http://127.0.0.1:${proxyPort}/stream?url=`);
+  expect(await page.evaluate(() => document.querySelector('audio').crossOrigin)).toBe('anonymous');
+  await expect(page.locator('#lcdStatus')).toHaveText('ON AIR', { timeout: 8000 });
 });
