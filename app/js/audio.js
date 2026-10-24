@@ -5,8 +5,8 @@
    Render modules request playback via the DOM event 'rr:play' (see AGENTS.md). */
 
 import { el } from './dom.js';
-import { store, search, addHistory, save, load, LS, mini } from './state.js';
-import { refreshActiveRows, renderHistory } from './render.js';
+import { store, search, addHistory, addSong, save, load, LS, mini } from './state.js';
+import { refreshActiveRows, renderHistory, renderLog, stepPreset } from './render.js';
 import { proxiedUrl, whenProxyReady, setTrayTooltip, setTrayEq, listenMeta, getLastTitle } from './proxy.js';
 import { stationLocalTime } from './tz.js';
 import { initVisualizer } from './visualizer.js';
@@ -331,6 +331,8 @@ export function initAudio() {
     songTitle = title;
     showSong = true;
     document.body.classList.add('has-song');      // VFD ♪ ICY annunciator
+    addSong(title, store.current);                // LOG tape (Phase 3)
+    renderLog();
     if (inMini()) setMarquee(marqueeText());       // mini: alternates on line 1
     else if (!transTimer) paintSong();             // full: permanent line 2
     pushMediaSession();
@@ -363,6 +365,9 @@ export function initAudio() {
     try { navigator.mediaSession.setActionHandler('play', togglePlay); } catch { /* unsupported key */ }
     try { navigator.mediaSession.setActionHandler('pause', togglePlay); } catch { /* unsupported key */ }
     try { navigator.mediaSession.setActionHandler('stop', stopRadio); } catch { /* unsupported key */ }
+    // prev/next media keys step the preset slots (Phase 3)
+    try { navigator.mediaSession.setActionHandler('previoustrack', () => stepPreset(-1)); } catch { /* unsupported key */ }
+    try { navigator.mediaSession.setActionHandler('nexttrack', () => stepPreset(1)); } catch { /* unsupported key */ }
   }
   initVisualizer(audio);
   // resume the last session: station loaded and shown on the LCD, paused

@@ -345,6 +345,40 @@ export function renderHistory() {
   store.history.forEach((st, i) => el.historyList.appendChild(stationRow(st, i)));
 }
 
+/* ---- LOG: tape of heard song titles (Phase 3; click a row to copy) ---- */
+
+const two = n => String(n).padStart(2, '0');
+
+export function renderLog() {
+  el.logList.innerHTML = '';
+  if (!store.songs.length) {
+    el.logList.innerHTML = '<div class="hint">NO SONGS ON THE TAPE YET</div>';
+    return;
+  }
+  store.songs.forEach((song, i) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const main = document.createElement('div');
+    main.className = 'row-main';
+    const title = document.createElement('div');
+    title.className = 'row-name';
+    title.textContent = '\u266A ' + song.t;
+    const sub = document.createElement('div');
+    sub.className = 'row-sub';
+    const d = new Date(song.at || 0);
+    sub.textContent = [song.s, two(d.getHours()) + ':' + two(d.getMinutes())].filter(Boolean).join(' \u00B7 ');
+    main.append(title, sub);
+    row.appendChild(main);
+    row.title = 'click to copy the title';
+    row.addEventListener('click', () => {
+      copyText(song.t);
+      document.dispatchEvent(new CustomEvent('rr:status', { detail: { text: 'COPIED \u2713', kind: 'pause' } }));
+      setTimeout(() => document.dispatchEvent(new CustomEvent('rr:status', { detail: { restore: true } })), 1000);
+    });
+    el.logList.appendChild(row);
+  });
+}
+
 /* ---- tabs ---- */
 
 export function initTabs() {
@@ -352,13 +386,14 @@ export function initTabs() {
     const btn = e.target.closest('.tab');
     if (!btn) return;
     document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === btn));
-    ['browse', 'faves', 'history'].forEach(v => {
+    ['browse', 'faves', 'history', 'log'].forEach(v => {
       $('view-' + v).classList.toggle('hidden', v !== btn.dataset.tab);
     });
     // the search bar only affects the Browse list
     $('searchGrp').classList.toggle('hidden', btn.dataset.tab !== 'browse');
     if (btn.dataset.tab === 'faves') renderFaves();
     if (btn.dataset.tab === 'history') renderHistory();
+    if (btn.dataset.tab === 'log') renderLog();
   });
 
   el.btnClearHist.addEventListener('click', () => {

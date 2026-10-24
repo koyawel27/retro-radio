@@ -22,6 +22,7 @@ export const el = {
   list: $('list'), hits: $('hits'), btnMore: $('btnMore'),
   faveList: $('faveList'), presetCount: $('presetCount'),
   historyList: $('historyList'), btnClearHist: $('btnClearHist'),
+  logList: $('logList'),
   netLed: $('netLed'), netStatus: $('netStatus'),
   btnSleep: $('btnSleep'),
 };

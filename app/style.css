@@ -592,6 +592,24 @@ body.playing .reels i { animation: reel-spin 1.4s steps(8) infinite; }
 #searchInput { flex: 1 1 auto; width: 100%; min-width: 0; }
 #btnGo { display: none; }   /* compact: ENTER/debounce searches; wide shows GO */
 
+/* tabs (restored 2026-10-24 — the Phase 1 stylesheet rewrite lost this block) */
+.tab {
+  font-family: 'Press Start 2P', monospace; font-size: 8px;
+  color: var(--text-dim); background: var(--tab-bg);
+  border: 0; border-radius: 6px; padding: 0 6px; cursor: pointer;
+  min-height: 30px; white-space: nowrap;
+  box-shadow: inset -2px -2px 0 rgba(0,0,0,.5), inset 2px 2px 0 rgba(255,255,255,.08), 0 0 0 2px #000;
+}
+.tab.active { background: var(--accent); color: var(--accent-contrast); }
+.tab-count {
+  color: inherit; margin-left: 3px;
+  background: var(--field-bg); padding: 1px 3px; border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--field-edge);
+}
+/* compact: the FILTER toggle is the spec's bare ▾ (label would squeeze the
+   search box once four tabs share the row) */
+#btnFilters .flabel { display: none; }
+
 /* filter drawer: folded away in compact, inline selects when wide */
 .selects { display: none; }
 .selects.open {
@@ -864,9 +882,8 @@ body.mini .status-service { display: none; }   /* hatch needs the full screen */
   .foot-count .credit::before { content: 'STATION DATA: '; }
 }
 
-/* very narrow full windows: FILTER drops its label, MUTE drops its label */
+/* very narrow full windows: MUTE drops its label, keeps the icon */
 @media (max-width: 379px) {
-  #btnFilters .flabel { display: none; }
   .key-mute .klabel { display: none; }
   .key-mute .kic { display: block; }
   .key-mute { width: 44px; }

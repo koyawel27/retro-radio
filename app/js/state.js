@@ -15,6 +15,7 @@ export const LS = {
   konami: 'rr.konami',
   presets: 'rr.presets',     // 8 fixed preset slots (Direction A, D3/D4)
   favbak: 'rr.favbak',       // one-time snapshot of favorites before slot migration
+  songs: 'rr.songs',         // LOG tab: last 50 song titles (Phase 3)
 };
 
 export const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -49,6 +50,7 @@ export const store = {
   wantPlay: false,               // user intent (survives buffering gaps)
   playing: false,                // mirror of the transport (rows read it for the EQ glyph)
   presets: null,                 // filled below (needs store.favorites first)
+  songs: load(LS.songs, []),     // LOG tape: [{t: title, s: station, at: epoch ms}]
   /* settings (service panel, B5) */
   sfx: load(LS.sfx, true) !== false,
   autoplay: load(LS.autoplay, false) === true,
@@ -125,4 +127,13 @@ export function addHistory(st) {
   store.history.unshift(m);
   if (store.history.length > MAX_HISTORY) store.history.length = MAX_HISTORY;
   save(LS.hist, store.history);
+}
+
+/* LOG tape (Phase 3): newest song titles first, capped */
+const MAX_SONGS = 50;
+export function addSong(title, st) {
+  if (!title || !st) return;
+  store.songs.unshift({ t: String(title), s: st.name || '', at: Date.now() });
+  if (store.songs.length > MAX_SONGS) store.songs.length = MAX_SONGS;
+  save(LS.songs, store.songs);
 }

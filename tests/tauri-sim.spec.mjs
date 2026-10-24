@@ -141,6 +141,10 @@ test('plays through the proxy, draws real bars, shows the polled song title', as
   const tip = await page.evaluate(() => window.__invokes.filter(i => i.cmd === 'set_tray_tooltip').pop());
   expect(tip.args.text).toContain('FAKE SONG ONE');
 
+  // the polled title also lands on the LOG tape (Phase 3)
+  await page.locator('.tab[data-tab="log"]').click();
+  await expect(page.locator('#logList .row').first()).toContainText('FAKE SONG ONE');
+
   // real spectrum data: lit (bright green) pixels above the dim baseline
   await page.waitForTimeout(1500);
   const lit = await page.evaluate(() => {

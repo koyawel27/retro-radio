@@ -619,3 +619,58 @@ test('compact filters fold behind the FILTER toggle; chips clear them (D2)', asy
   await reqC;
   await expect(page.locator('#filterChips .chip')).toHaveCount(0);
 });
+
+test('LOG tab: heard titles land on the tape; click copies (Phase 3)', async ({ page }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await boot(page);
+  // seed the tape the way audio.js applyTitle does (no proxy in smoke specs)
+  await page.evaluate(async () => {
+    const s = await import('/js/state.js');
+    s.addSong('FIRST SONG', { name: 'TEST STATION 00' });
+    s.addSong('SECOND SONG', { name: 'TEST STATION 01' });
+  });
+  await page.locator('.tab[data-tab="log"]').click();
+  await expect(page.locator('#logList .row')).toHaveCount(2);
+  await expect(page.locator('#logList .row').first()).toContainText('♪ SECOND SONG');   // newest first
+  await expect(page.locator('#logList .row').first()).toContainText(/TEST STATION 01 · \d\d:\d\d/);
+  // clicking a row copies the bare title
+  await page.locator('#logList .row').first().click();
+  await expect(page.locator('#lcdStatus')).toHaveText('COPIED ✓');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('SECOND SONG');
+  // the tape caps at 50
+  const n = await page.evaluate(async () => {
+    const s = await import('/js/state.js');
+    for (let i = 0; i < 60; i++) s.addSong('FILLER ' + i, { name: 'X' });
+    return JSON.parse(localStorage.getItem('rr.songs')).length;
+  });
+  expect(n).toBe(50);
+});
+
+test('media prev/next keys step the preset slots (Phase 3)', async ({ page }) => {
+  // record the handlers the app registers with the OS media layer
+  await page.addInitScript(() => {
+    window.__mediaHandlers = {};
+    const ms = navigator.mediaSession;
+    if (ms && ms.setActionHandler) {
+      const orig = ms.setActionHandler.bind(ms);
+      ms.setActionHandler = (key, fn) => {
+        window.__mediaHandlers[key] = fn;
+        return orig(key, fn);
+      };
+    }
+  });
+  await boot(page);
+  const mediaKeys = await page.evaluate(() => Object.keys(window.__mediaHandlers));
+  expect(mediaKeys).toEqual(expect.arrayContaining(['play', 'pause', 'stop', 'previoustrack', 'nexttrack']));
+  // store two stations, then let the media keys walk the slots
+  await page.locator('#list .row').nth(0).click();
+  await page.keyboard.press('Shift+1');
+  await page.locator('#btnStop').click();
+  await page.locator('#list .row').nth(1).click();
+  await page.keyboard.press('Shift+2');
+  await page.locator('#btnStop').click();
+  await page.evaluate(() => window.__mediaHandlers.nexttrack());
+  await expect(page.locator('#lcdText')).toContainText('TEST STATION 00');
+  await page.evaluate(() => window.__mediaHandlers.previoustrack());
+  await expect(page.locator('#lcdText')).toContainText('TEST STATION 01');
+});

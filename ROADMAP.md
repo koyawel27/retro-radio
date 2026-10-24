@@ -395,8 +395,11 @@ skins; the ladder below manages both.
    targets v1.9.0): materials per skin (mouldled/machined/piano — D1),
    VFD annunciators, piano latch keys + VU ladder + dot-matrix LCD,
    visualizer fill modes, faint/err contrast raised to the full 4.5:1 bar
-   (38/38 green). Native acceptance and the version bumps/tags still
-   pending.
+   (38/38 green). **Phase 3 implemented** (2026-10-24): LOG tab (`rr.songs`,
+   last 50 heard titles, click to copy) + media prev/next keys stepping
+   the preset slots; the N2-conditional live-resume skipped pending native
+   confirmation (40/40 green). Native acceptance and the version
+   bumps/tags still pending.
 2. ~~Presets~~ — done in Phase 1 (stable slots, all favorites reachable).
 3. **Daily use** — D9 custom station URLs, D10 complete restore/file export,
    D4 explicit retry and similar-station suggestions.

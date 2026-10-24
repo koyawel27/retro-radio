@@ -23,7 +23,7 @@ see §5).
 |---|---|
 | Version | **1.5.0** (package.json, tauri.conf.json, Cargo.toml in sync). Direction A Phase 0 targets **v1.7.0** and Phase 1 targets **v1.8.0**; version bumps + tags are deliberately deferred until the user says "bump and tag". |
 | Tags | `v1.2.0` (14696b0) → `v1.3.0` (5d7c87a) → `v1.4.0` (d6cb5ff) → `v1.5.0` → `v1.6.0` (reverted chassis, kept as record) |
-| Tests | **38/38 Playwright specs passed** on 2026-10-24 (36 + Phase 2: material/data validation, six-skin parity). No Rust changed since the last clippy run. |
+| Tests | **40/40 Playwright specs passed** on 2026-10-24 (38 + Phase 3: LOG tab, media preset keys). No Rust changed since the last clippy run. |
 | Deliverables | Release exe and NSIS installer rebuilt successfully on 2026-10-23 (installer 2.92 MiB); version remains 1.5.0. |
 | Repo | Local git only — **no remote yet** (GitHub push + CI is the main backlog item) |
 | Docs | README (user-facing), AGENTS.md (editing invariants), this file |
@@ -394,6 +394,28 @@ permission. No Rust changes.
   height). Screenshots of all three materials eyeballed against the
   designs/png/Skins.png intent.
 
+### Round 11 — Direction A Phase 3: listening features (2026-10-24)
+
+Approved via PHASE-RULES §0.5. The N2-conditional live-resume was SKIPPED
+(no native confirmation reported — listed under Found, not fixed). Release
+exe rebuilt afterwards on the user's explicit permission.
+
+- **LOG tab**: `rr.songs` (state.js `addSong`, newest first, cap 50, records
+  `{t, s, at}`) pushed from `audio.js applyTitle` on every arriving title;
+  `renderLog()` lists ♪ title / station · HH:MM; clicking a row copies the
+  bare title (clipboard) with a `COPIED ✓` status flash. No clear button
+  (not in the phase scope — the 50-cap bounds it).
+- **Media prev/next → presets**: `mediaSession` previoustrack/nexttrack
+  handlers call `render.js stepPreset(±1)` (audio→render edge already
+  existed), so keyboard/SMTC skip keys walk the stored slots.
+- **Fixed a Phase 1 regression found here**: the Phase 1 stylesheet rewrite
+  had accidentally dropped the `.tab` / `.tab.active` / `.tab-count` rules
+  (tabs rendered as unstyled browser buttons since Phase 1). Restored per
+  DESIGN-SPEC; compact FILTER toggle became the spec's bare ▾ (label
+  removed at compact sizes) so four tabs + search fit at 430 px.
+- Tests 38 → **40** (LOG tape + copy + 50-cap; media handlers registered and
+  stepping presets; tauri-sim asserts the polled title lands on the tape).
+
 ## 4. Architecture map
 
 ```
@@ -516,4 +538,5 @@ d6cb5ff sleep timer + right-click station actions       ← tag v1.4.0
 (this)  Phase 1: faceplate + layout budget + stable preset slots/FAVES
         (targets v1.8.0)
         Phase 2: materials per skin + full-bar contrast (targets v1.9.0)
+        Phase 3: LOG tab + media preset keys (N2 live-resume skipped)
 ```
