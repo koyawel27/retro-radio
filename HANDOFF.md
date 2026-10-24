@@ -556,5 +556,5 @@ cb449ef Phase 1: faceplate + layout budget + stable preset slots/FAVES
 0b57c5a docs: Direction A design package + AGENTS notice + README
 c026c5b docs: regenerate theme screenshots
 7ad7381 v2.0.0: Direction A release commit               ← tag v2.0.0
-(this)  D9: ADD STATION — custom favorites by stream URL
+(this)  D9 ADD STATION + RETRY moved to the status bar
 ```

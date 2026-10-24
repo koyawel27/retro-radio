@@ -67,7 +67,7 @@ export async function loadFilters() {
   // placeholder while fetching; selects stay unusable until lists arrive
   el.selCountry.innerHTML = '<option value="" disabled selected>LOADING...</option>';
   el.selTag.innerHTML = '<option value="" disabled selected>LOADING...</option>';
-  $('filterRetryRow').classList.add('hidden');
+  $('btnRetryFilters').classList.add('hidden');
   try {
     const [countries, tags] = await Promise.all([
       api('/json/countries'),
@@ -95,7 +95,7 @@ export async function loadFilters() {
   } catch {
     el.selCountry.innerHTML = '<option value="" disabled selected>OFFLINE</option>';
     el.selTag.innerHTML = '<option value="" disabled selected>OFFLINE</option>';
-    $('filterRetryRow').classList.remove('hidden');
+    $('btnRetryFilters').classList.remove('hidden');
     setNet(false);
   }
 }

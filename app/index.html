@@ -133,9 +133,6 @@
           <option value="128">128K+</option>
           <option value="192">192K+</option>
         </select>
-        <div class="tuner-row hidden" id="filterRetryRow">
-          <button class="btn btn-tiny" id="btnRetryFilters" title="reload country/genre lists">RETRY FILTERS</button>
-        </div>
       </div>
     </div>
     <!-- active-filter chips (compact only, while filters are active) -->
@@ -175,6 +172,7 @@
 
   <footer class="statusbar">
     <span class="status-item net" id="netStatus">BOOTING...</span>
+    <button class="btn btn-tiny hidden" id="btnRetryFilters" title="station database unreachable — click to reload the country/genre lists">RETRY</button>
     <span class="status-actions">
       <button class="btn btn-tiny status-pin" id="btnPin" title="keep the radio on top of other windows">PIN</button>
       <button class="btn btn-tiny status-service" id="btnService" title="settings, backup & shortcuts">SERVICE</button>

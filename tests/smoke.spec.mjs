@@ -113,6 +113,7 @@ test('boots, fetches the API and renders 30 rows with STATIONS counter', async (
   await expect(page.locator('#list .row').first()).toContainText('TEST STATION 00');
   await expect(page.locator('#hits')).toHaveText('30+');
   await expect(page.locator('#netStatus')).toHaveText('NET: ONLINE');
+  await expect(page.locator('#btnRetryFilters')).toBeHidden();   // only when the database is unreachable
   await expect(page.locator('#selCountry')).toContainText(/testland/i);
 });
 
@@ -402,6 +403,14 @@ test('API total failure falls back to the emergency station list', async ({ page
   await expect(page.locator('#list .hint')).toContainText('DATABASE OFFLINE');
   await expect(page.locator('#list .row')).toHaveCount(10);
   await expect(page.locator('#netStatus')).toHaveText('NET: OFFLINE');
+  // filter lists failed too → RETRY appears in the status bar, beside the NET word
+  const retry = page.locator('#btnRetryFilters');
+  await expect(retry).toBeVisible();
+  const net = await page.locator('#netStatus').boundingBox();
+  const btn = await retry.boundingBox();
+  const cy = b => b.y + b.height / 2;            // compare vertical centers: the button is taller than the bare text
+  expect(Math.abs(cy(btn) - cy(net))).toBeLessThan(2);
+  expect(btn.x).toBeGreaterThan(net.x);          // to the right of NET: OFFLINE
 });
 
 test('emergency stations have stable ids: favoriting two keeps both (B5)', async ({ page }) => {

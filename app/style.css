@@ -616,7 +616,6 @@ body.playing .reels i { animation: reel-spin 1.4s steps(8) infinite; }
   display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   gap: 6px; flex-basis: 100%;
 }
-.tuner-row { display: flex; gap: 6px; grid-column: 1 / -1; }
 
 input[type="text"], select {
   font-family: 'VT323', monospace; font-size: 18px; color: var(--field-text);
