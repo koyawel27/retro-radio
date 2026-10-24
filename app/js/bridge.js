@@ -33,6 +33,7 @@ export function initBridge() {
   $('btnPin').addEventListener('click', () => {
     pinned = !pinned;
     $('btnPin').classList.toggle('pressed', pinned);
+    document.body.classList.toggle('pin-on', pinned);   // VFD PIN annunciator
     invoke('win_set_always_on_top', { on: pinned });
   });
 

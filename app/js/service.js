@@ -32,6 +32,7 @@ function toggleRow(label, lsKey, storeKey) {
     store[storeKey] = !store[storeKey];
     save(LS[lsKey], store[storeKey]);
     b.classList.toggle('pressed', store[storeKey]);
+    if (storeKey === 'datasaver') document.body.classList.toggle('lowbw', store.datasaver);  // VFD LOW BW annunciator
   });
   return b;
 }
@@ -186,4 +187,5 @@ function showServicePanel() {
 
 export function initService() {
   $('btnService').addEventListener('click', showServicePanel);
+  document.body.classList.toggle('lowbw', store.datasaver);   // VFD LOW BW annunciator
 }

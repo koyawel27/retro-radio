@@ -51,6 +51,7 @@ body[data-theme="crt"] {
   --lcd-bg-b: #071808;
   --lcd-fg: #3dff6e;
   --lcd-dim: #34b05a;
+  --lcd-err: #ff4b3e;
   --lcd-frame: #123c1c;
   --lcd-glow: rgba(61, 255, 110, 0.75);
   --accent: #ffb000;
@@ -334,11 +335,14 @@ body.tauri .win-controls { display: flex; }
 #lcdMeta { min-width: 0; overflow: hidden; text-overflow: ellipsis; flex: 1 1 auto; text-align: center; }
 #lcdStatus.st-on   { color: var(--lcd-fg); animation: blink 1.2s steps(1) infinite; text-shadow: 0 0 6px var(--lcd-glow); }
 #lcdStatus.st-buf  { color: var(--accent); animation: blink 0.5s steps(1) infinite; }
-#lcdStatus.st-err  { color: var(--red);  animation: blink 0.35s steps(1) infinite; }
+#lcdStatus.st-err  { color: var(--lcd-err); animation: blink 0.35s steps(1) infinite; }
 #lcdStatus.st-pause{ color: var(--accent); }
 #lcdStatus.st-off  { color: var(--lcd-dim); }
 @keyframes blink { 50% { opacity: 0.15; } }
 .st-meta { color: var(--lcd-dim); }
+
+/* VFD annunciators (machined): ghosted words, lit by body classes */
+.annunciators { display: none; }
 
 /* ---------- deck: faceplate + preset strip ---------- */
 
@@ -919,3 +923,195 @@ body.mini .status-actions { gap: 8px; }
   box-shadow: inset -2px -2px 0 rgba(0,0,0,.5), inset 2px 2px 0 rgba(255,255,255,.12);
   border: 2px solid var(--field-bg);
 }
+
+/* ============================================================
+   MATERIALS (Phase 2, D1) — one block per material, never per skin.
+   The base CSS above IS the moulded plastic look; machined and
+   piano override it via body[data-material].
+   ============================================================ */
+
+/* ---------- machined: brushed metal + engraved keys + VFD ---------- */
+
+body[data-material="machined"] .faceplate {
+  position: relative;
+  background-color: var(--mBase);
+  background-image:
+    repeating-linear-gradient(90deg, var(--mLine) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, rgba(255,255,255,0.06), rgba(0,0,0,0.18));
+}
+body[data-material="machined"] .faceplate::before,
+body[data-material="machined"] .faceplate::after {
+  content: ''; position: absolute; top: 5px; width: 5px; height: 5px;
+  border-radius: 50%; background: var(--mKeyHi);
+  box-shadow: inset -1px -1px 0 var(--mEdge), 0 0 0 1px var(--mEdge);
+}
+body[data-material="machined"] .faceplate::before { left: 5px; }
+body[data-material="machined"] .faceplate::after { right: 5px; }
+
+/* engraved metal keys (flat, 2px radius, no bevel) */
+body[data-material="machined"] .key {
+  background: var(--mKey);
+  color: var(--mText);
+  border-radius: 2px;
+  text-shadow: 0 1px 0 var(--mEngrave);
+  box-shadow: 0 0 0 2px var(--mEdge), inset 0 1px 0 var(--mKeyHi);
+}
+body[data-material="machined"] .key:hover:not(:disabled) { filter: brightness(1.12); }
+body[data-material="machined"] .key:active, body[data-material="machined"] .key.pressed {
+  transform: translateY(1px);
+  box-shadow: 0 0 0 2px var(--mEdge), inset 0 1px 2px var(--mEngrave);
+}
+body[data-material="machined"] #btnPlay.playing {
+  background: var(--playing-bg); color: var(--playing-text);
+  box-shadow: 0 0 0 2px var(--mEdge), inset 0 1px 0 rgba(255,255,255,0.2);
+}
+body[data-material="machined"] .key:disabled {
+  background: var(--mBase); color: var(--mText); opacity: 0.55;
+  box-shadow: 0 0 0 2px var(--mEdge);
+}
+/* round pilot lamps */
+body[data-material="machined"] .lamp,
+body[data-material="machined"] .mlamp,
+body[data-material="machined"] .p-lamp { border-radius: 50%; }
+body[data-material="machined"] .power-led { border-radius: 50%; }
+
+/* thin slot fader: dark slot + light-pipe level + ribbed cap */
+body[data-material="machined"] .vol-track {
+  height: 6px; background: var(--mEdge);
+  box-shadow: inset 0 1px 0 rgba(0,0,0,0.6), 0 0 0 1px var(--mKeyHi);
+}
+body[data-material="machined"] .vol-fill {
+  height: 2px; background: var(--meter);
+  box-shadow: 0 0 6px var(--meter);
+  background-image: none;
+}
+body[data-material="machined"] .vol-slider input[type="range"]::-webkit-slider-thumb {
+  width: 10px; border-radius: 1px;
+  background: repeating-linear-gradient(90deg, var(--mKeyHi) 0 1px, var(--mKey) 1px 3px);
+  box-shadow: 0 0 0 1px var(--mEdge);
+}
+body[data-material="machined"] .vol-pct { color: var(--mText); }
+
+/* VFD glass: vertical mesh over the dark display */
+body[data-material="machined"] .lcd {
+  background-image:
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.22) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, var(--lcd-bg-a), var(--lcd-bg-b));
+}
+/* annunciator row: ghosted words, lit by state */
+body[data-material="machined"] .annunciators {
+  display: flex; gap: 10px; margin-top: 4px;
+  font-family: 'Press Start 2P', monospace; font-size: 8px; line-height: 10px;
+  color: var(--vfdDim); opacity: 0.75;
+}
+body[data-material="machined"] .annunciators span { filter: saturate(0.6); }
+body[data-material="machined"].playing .annunciators [data-a="onair"] { color: var(--vfdFg); filter: none; text-shadow: 0 0 6px var(--lcd-glow); }
+body[data-material="machined"].has-song .annunciators [data-a="icy"] { color: var(--vfdFg); filter: none; }
+body[data-material="machined"].sleep-on .annunciators [data-a="sleep"] { color: var(--vfdFg); filter: none; }
+body[data-material="machined"].pin-on .annunciators [data-a="pin"] { color: var(--vfdFg); filter: none; }
+body[data-material="machined"].lowbw .annunciators [data-a="lowbw"] { color: var(--vfdFg); filter: none; }
+
+/* machined preset keys + lit display-window active tab */
+body[data-material="machined"] .pkey {
+  background: var(--mKey); color: var(--mText);
+  border: 2px solid var(--mEdge); border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--mKeyHi), inset 0 1px 0 var(--mKeyHi);
+  text-shadow: 0 1px 0 var(--mEngrave);
+}
+body[data-material="machined"] .pkey.empty {
+  background: transparent; box-shadow: none;
+  border: 2px dashed var(--mKeyHi); text-shadow: none;
+}
+body[data-material="machined"] .tab.active {
+  background: var(--vfdA); color: var(--vfdFg);
+  box-shadow: inset 0 0 0 1px var(--vfdDim), 0 0 0 2px #000;
+  text-shadow: 0 0 6px var(--lcd-glow);
+}
+
+/* ---------- piano: cassette-deck keys + VU ladder + dot matrix ---------- */
+
+/* D10: piano costs +18px (faceplate +12, presets +6) — accepted */
+body[data-material="piano"] .key {
+  height: 52px;
+  background: var(--pKey); color: var(--pText);
+  border: 3px solid #000; border-radius: 3px 3px 9px 9px;
+  box-shadow: 0 7px 0 var(--mEdge), 0 7px 0 2px #000;
+}
+body[data-material="piano"] .key:hover:not(:disabled) { filter: brightness(1.05); }
+body[data-material="piano"] .key:active,
+body[data-material="piano"] .key.pressed {
+  transform: translateY(5px);
+  box-shadow: 0 2px 0 var(--mEdge), 0 2px 0 2px #000;
+}
+/* PLAY latches DOWN while on air (D6 piano) — the key IS the indicator */
+body[data-material="piano"] [data-state="onair"] .key-play {
+  transform: translateY(5px);
+  box-shadow: 0 2px 0 var(--mEdge), 0 2px 0 2px #000;
+}
+body[data-material="piano"] #btnPlay.playing { background: var(--pKey); color: var(--pText); }
+body[data-material="piano"] .key:disabled {
+  background: var(--panel-2); color: var(--faint);
+  box-shadow: 0 3px 0 var(--mEdge), 0 3px 0 2px #000;
+}
+body[data-material="piano"] .pkey {
+  height: 46px;
+  background: var(--pKey); color: var(--pText);
+  border: 3px solid #000; border-radius: 3px 3px 8px 8px;
+  box-shadow: 0 5px 0 var(--mEdge), 0 5px 0 2px #000;
+}
+body[data-material="piano"] .pkey.active,
+body[data-material="piano"] .pkey.latched {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--mEdge), 0 1px 0 2px #000;
+}
+body[data-material="piano"] .pkey.empty {
+  background: transparent; box-shadow: none;
+  border: 2px dashed var(--field-edge);
+}
+/* VU-ladder fader: colored zones revealed up to the level */
+body[data-material="piano"] .vol-track {
+  background: linear-gradient(90deg,
+    var(--meter) 0 60%, var(--lamp-amber) 60% 85%, var(--red) 85% 100%);
+  box-shadow: inset 0 0 0 2px #000, inset 0 0 0 3px var(--mEdge);
+}
+body[data-material="piano"] .vol-fill {
+  /* inverted: dark cover hides the ladder above the current level */
+  left: var(--vol, 80%); right: 2px; width: auto;
+  background: rgba(0, 0, 0, 0.62); box-shadow: none;
+  background-image: repeating-linear-gradient(90deg, transparent 0 10px, rgba(255,255,255,0.05) 10px 12px);
+}
+body[data-material="piano"] .vol-slider input[type="range"]::-webkit-slider-thumb {
+  width: 16px; border-radius: 3px;
+  background: var(--pKey);
+  box-shadow: 0 0 0 3px #000, inset -2px -2px 0 rgba(0,0,0,0.3), inset 2px 2px 0 rgba(255,255,255,0.4);
+}
+body[data-material="piano"] .vol-pct { color: var(--pText); }
+/* dot-matrix LCD with a 4px accent outline; title in Press Start (half size) */
+body[data-material="piano"] .lcd {
+  border: 4px solid var(--accent);
+  background-image:
+    radial-gradient(circle, rgba(0,0,0,0.14) 1px, transparent 1.3px),
+    linear-gradient(180deg, var(--lcd-bg-a), var(--lcd-bg-b));
+  background-size: 4px 4px, 100% 100%;
+}
+body[data-material="piano"] .lcd-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 15px; line-height: 30px;
+  text-shadow: none;
+}
+body[data-material="piano"] .lcd-song { color: var(--lcd-fg); }
+/* speaker-grille dot strip in the titlebar */
+body[data-material="piano"] .masthead {
+  background-image:
+    radial-gradient(circle, rgba(0,0,0,0.35) 1.5px, transparent 2px),
+    linear-gradient(180deg, var(--head-a), var(--head-b));
+  background-size: 8px 8px, 100% 100%;
+}
+
+@media (min-width: 800px) {
+  body[data-material="piano"] .key { height: 56px; }
+  body[data-material="piano"] .pkey { min-height: 50px; }
+  body[data-material="piano"] .lcd-title { font-size: 19px; line-height: 38px; }
+}
+body.mini[data-material="piano"] .key { height: 30px; }
+body.mini[data-material="piano"] .lcd-title { font-size: 11px; line-height: 22px; }

@@ -23,7 +23,7 @@ see §5).
 |---|---|
 | Version | **1.5.0** (package.json, tauri.conf.json, Cargo.toml in sync). Direction A Phase 0 targets **v1.7.0** and Phase 1 targets **v1.8.0**; version bumps + tags are deliberately deferred until the user says "bump and tag". |
 | Tags | `v1.2.0` (14696b0) → `v1.3.0` (5d7c87a) → `v1.4.0` (d6cb5ff) → `v1.5.0` → `v1.6.0` (reverted chassis, kept as record) |
-| Tests | **36/36 Playwright specs passed** on 2026-10-24 (34 + Phase 1: preset migration, filter drawer/chips; layout/kb/service tests updated for the new shell). No Rust changed since the last clippy run. |
+| Tests | **38/38 Playwright specs passed** on 2026-10-24 (36 + Phase 2: material/data validation, six-skin parity). No Rust changed since the last clippy run. |
 | Deliverables | Release exe and NSIS installer rebuilt successfully on 2026-10-23 (installer 2.92 MiB); version remains 1.5.0. |
 | Repo | Local git only — **no remote yet** (GitHub push + CI is the main backlog item) |
 | Docs | README (user-facing), AGENTS.md (editing invariants), this file |
@@ -357,6 +357,43 @@ afterwards on explicit user permission. No Rust changes.
   the DESIGN-SPEC §2 band table; screenshots eyeballed. Native pass still
   owed (see Phase 1 report).
 
+### Round 10 — Direction A Phase 2: materials + skin refinement (2026-10-24, targets v1.9.0)
+
+Approved via PHASE-RULES §0.5 ("Phase 2 approved" = D1, D10, D13 at
+defaults). One commit; release exe rebuilt afterwards on explicit user
+permission. No Rust changes.
+
+- **D1 materials per skin**: `themes.js` entries gained `material`
+  (mouldled|machined|piano) + 15 new palette keys (meter, pKey/pText,
+  m*-machined metal, vfd*-VFD, lcd-err). `injectThemeStyles()` validates
+  material + keys (throws); `applyTheme()` sets `body[data-material]`.
+  - **Machined** (WALNUT, SUNSET): brushed-metal faceplate with corner
+    screws, engraved flat keys, ROUND pilot lamps, thin slot fader with a
+    light-pipe level, VFD glass LCD (WALNUT's cream LCD became a dark
+    amber VFD — its display colors now live in lcd-*), vertical mesh,
+    lit active tab, and an annunciator row (ON AIR · ♪ ICY · SLEEP ·
+    PIN · LOW BW) lit from body classes (playing/has-song/sleep-on/
+    pin-on/lowbw).
+  - **Piano** (BOOMBOX, GAME KID): cassette-deck keys (ivory face, 3px
+    black border, 3/3/9/9 radius, 7px hard shadow), PLAY LATCHES down
+    while on air (D6), preset keys latch, VU-ladder fader (green→amber→
+    red zones revealed up to the level), dot-matrix LCD with 4px accent
+    outline + Press Start title (half size), speaker-grille dots in the
+    titlebar. **D10**: piano costs +18px (keys 52px compact, 56 wide,
+    30 mini) — accepted.
+  - **Mouldled** (CRT, FIELD): the existing bevelled-plastic base look.
+- **visualizer.js**: bar fill mode per material (solid / segmented 2-on-
+  2-off / dotted narrower bars), re-read on `data-material` mutations.
+- **Contrast raised to the full bar (§5)**: every `faint` pair now ≥4.5:1
+  (retuned all six), new `lcd-err` key fixes the error-red-on-LCD word
+  per skin (the old "SUNSET red ≈2.6:1" finding), machined/piano key
+  label pairs added to the test. GG lcd-err darkened to pass 4.5 on its
+  lighter LCD stop.
+- Tests 36 → **38** (theme data validity + validation throws; six-skin
+  parity: play/pause/stop/mute/Shift-store/1-tune per skin + piano key
+  height). Screenshots of all three materials eyeballed against the
+  designs/png/Skins.png intent.
+
 ## 4. Architecture map
 
 ```
@@ -478,4 +515,5 @@ d6cb5ff sleep timer + right-click station actions       ← tag v1.4.0
         auto-play-race fixes + PWR removal + docs refresh (targets v1.7.0)
 (this)  Phase 1: faceplate + layout budget + stable preset slots/FAVES
         (targets v1.8.0)
+        Phase 2: materials per skin + full-bar contrast (targets v1.9.0)
 ```

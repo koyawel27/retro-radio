@@ -28,6 +28,7 @@ function setTimer(minutes) {
   remain = minutes * 60;
   const on = minutes > 0;
   el.btnSleep.classList.toggle('pressed', on);
+  document.body.classList.toggle('sleep-on', on);   // VFD SLEEP annunciator
   el.btnSleep.title = on ? 'sleep timer: ' + minutes + ' min — click: presets, right-click: custom'
                          : 'sleep timer — click: 15 / 30 / 60, right-click: set minutes';
   setClockDisplay(on ? () => fmt(remain) : null);

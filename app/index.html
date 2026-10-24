@@ -47,6 +47,11 @@
       <span id="lcdMeta" class="st-meta"></span>
       <span id="clock" class="st-meta">--:--:--</span>
     </div>
+    <!-- VFD annunciators (machined skins light these; CSS drives them from
+         body classes: playing / has-song / sleep-on / pin-on / lowbw) -->
+    <div class="annunciators" aria-hidden="true">
+      <span data-a="onair">ON AIR</span><span data-a="icy">&#9834; ICY</span><span data-a="sleep">SLEEP</span><span data-a="pin">PIN</span><span data-a="lowbw">LOW BW</span>
+    </div>
   </section>
 
   <!-- DECK: faceplate + preset keys (one row when wide) -->

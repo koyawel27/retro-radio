@@ -28,11 +28,13 @@ let raf = 0;
 let disabled = false;
 let fg = '#3dff6e';
 let dim = '#1c7c39';
+let material = 'moulded';               // bar fill mode (Phase 2): solid | segmented | dotted
 
 function readColors() {
   const cs = getComputedStyle(document.body);
   fg = cs.getPropertyValue('--lcd-fg').trim() || fg;
   dim = cs.getPropertyValue('--lcd-dim').trim() || dim;
+  material = document.body.dataset.material || 'moulded';
 }
 
 function resize() {
@@ -96,21 +98,25 @@ function draw() {
 
     if (!analyser) continue;                   // idle: axis only
 
+    // bar fill mode per material: moulded solid, machined segmented
+    // (2px on / 2px off), piano dotted (narrow + gapped)
+    const step = material === 'moulded' ? 1 : 2;
+    const w = material === 'piano' ? Math.max(CELL, barWidth - CELL) : barWidth;
     const lit = Math.round(levels[i] * rows);
-    // up from the axis
     ctx2d.fillStyle = fg;
-    for (let r = 1; r <= lit; r++) {
-      ctx2d.fillRect(x, axisY - CELL * r, barWidth, CELL);
+    // up from the axis
+    for (let r = step; r <= lit; r += step) {
+      ctx2d.fillRect(x, axisY - CELL * r, w, CELL);
     }
     // down from the axis
-    for (let r = 1; r <= lit; r++) {
-      ctx2d.fillRect(x, axisY + CELL * r, barWidth, CELL);
+    for (let r = step; r <= lit; r += step) {
+      ctx2d.fillRect(x, axisY + CELL * r, w, CELL);
     }
     // falling peak caps on both wings
     if (peaks[i] > 0.02) {
       const peak = Math.round(peaks[i] * rows);
-      ctx2d.fillRect(x, axisY - CELL * peak, barWidth, CELL);
-      ctx2d.fillRect(x, axisY + CELL * peak, barWidth, CELL);
+      ctx2d.fillRect(x, axisY - CELL * peak, w, CELL);
+      ctx2d.fillRect(x, axisY + CELL * peak, w, CELL);
     }
   }
 }
@@ -177,8 +183,8 @@ export function initVisualizer(audio) {
   readColors();
   resize();
   addEventListener('resize', resize);
-  // restyle with the skins
-  new MutationObserver(readColors).observe(document.body, { attributes: true, attributeFilter: ['data-theme'] });
+  // restyle with the skins — palette (data-theme) and bar mode (data-material)
+  new MutationObserver(readColors).observe(document.body, { attributes: true, attributeFilter: ['data-theme', 'data-material'] });
 
   audio.addEventListener('playing', () => {
     ensureChain(audio);

@@ -143,6 +143,7 @@ function playStation(st) {
   retries = 0;
   songTitle = null;
   showSong = false;
+  document.body.classList.remove('has-song');
   setMarquee(marqueeText());
   paintSong();
   updateMeta();
@@ -224,6 +225,7 @@ function stopRadio() {
   audio.load();
   save(LS.last, null);           // an explicit stop forgets the resume station
   setStatus('off', 'OFF');
+  document.body.classList.remove('has-song');
   el.lcdMeta.textContent = '';
   setMarquee(marqueeText());
   paintSong();
@@ -328,6 +330,7 @@ export function initAudio() {
     if (!store.current || !title || title === songTitle) return;
     songTitle = title;
     showSong = true;
+    document.body.classList.add('has-song');      // VFD ♪ ICY annunciator
     if (inMini()) setMarquee(marqueeText());       // mini: alternates on line 1
     else if (!transTimer) paintSong();             // full: permanent line 2
     pushMediaSession();
