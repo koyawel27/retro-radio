@@ -578,3 +578,11 @@ b39c90e D9: ADD STATION — custom favorites by stream URL
 3740823 RETRY FILTERS → status bar beside NET
 (this)  docs: native pass passed — Direction A/v2.0.0 closed
 ```
+
+## 2026-11-22 — Skin evolution (revision 3) implemented, uncommitted
+
+All five device skins (DECK, PLATTER, RACK, FLIP, TIMBER) over a new engine
+layer; CLASSIC (six themes) unchanged and default. Nothing committed. Start
+at `docs/design/skin-evolution/README.md` → `STATUS.md` (log + handoff) →
+`CURRENT-STATE.md`. Native acceptance pending: `milestones/M1-CHECKLIST.md`,
+`milestones/M2-CHECKLIST.md`.

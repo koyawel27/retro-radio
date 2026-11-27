@@ -1,11 +1,13 @@
 /* sfx.js — interface sounds (C4). CONTRACT: purely decorative — a tiny
    WebAudio graph of its own, fails silent on any error, never touches the
    <audio> element or the visualizer chain. Gated by the SFX toggle (service
-   panel, store.sfx) and silent while the sleep timer runs (the SLEEP
-   button's pressed lamp is the truth — no extra state). */
+   panel, store.sfx) and silent while the sleep timer runs (engine state:
+   snapshot sleep.active, published by engine/sleep.js — not any skin's
+   button lamp). The click blip fires for CLASSIC's chunky controls
+   (.btn, .tab, .preset, .skin) and for any element a skin marks [data-sfx]. */
 
 import { store } from './state.js';
-import { el } from './dom.js';
+import { getState } from './engine/snapshot.js';
 
 let ctx = null;
 let dead = false;
@@ -22,7 +24,7 @@ function ac() {
   }
 }
 
-const allowed = () => store.sfx && !el.btnSleep.classList.contains('pressed');
+const allowed = () => store.sfx && !getState().sleep.active;
 
 /* soft UI blip: a 60 ms square pip, very low */
 export function blip() {
@@ -65,10 +67,26 @@ export function staticBurst() {
   } catch { /* silent */ }
 }
 
+/* the dial needle landing on a station while turning (engine/dial.js
+   'rr:dialtick', CONCEPTS §4): the same static, at most one per 80 ms so a
+   fast spin is a crackle, not a pile-up. Gated like every other sound
+   (staticBurst checks allowed()). */
+const DIALTICK_GAP_MS = 80;
+let lastTick = -Infinity;
+function dialTick() {
+  if (!allowed()) return;
+  const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  if (now - lastTick < DIALTICK_GAP_MS) return;
+  lastTick = now;
+  staticBurst();
+}
+
 export function initSfx() {
   document.addEventListener('rr:play', staticBurst);
-  // delegated: one listener for every chunky button on the chassis
+  document.addEventListener('rr:dialtick', dialTick);
+  // delegated: one listener for every chunky button on the chassis;
+  // [data-sfx] lets other skins opt their own controls in
   document.addEventListener('click', e => {
-    if (e.target.closest('.btn, .tab, .preset, .skin')) blip();
+    if (e.target.closest('.btn, .tab, .preset, .skin, [data-sfx]')) blip();
   });
 }

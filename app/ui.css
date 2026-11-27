@@ -1,0 +1,27 @@
+/* ui.css — shared widget CSS for the device skins (skin-evolution T2.3,
+   SKIN-CONTRACT §1/§2). Injected once by ui/panels.js as
+   <link id="ui-css">. EVERY rule is scoped to a device skin
+   (body[data-skin] set and not "classic"), so CLASSIC's pixels never change. */
+
+/* §2 — CLASSIC's top-level blocks hidden while a device skin is active */
+body[data-skin]:not([data-skin="classic"]) :is(.flicker, #crt, .masthead, #lcd, .deck, #tapeLog, #seekRow, main.screen, footer.statusbar) { display: none !important; }
+
+/* the device skin's root: fills the window */
+body[data-skin]:not([data-skin="classic"]) #skinRoot {
+  display: block; position: fixed; inset: 0; overflow: hidden;
+}
+
+/* ui/stationlist.js grid mode (opts.layout 'grid') — neutral; skins style the cells */
+body[data-skin]:not([data-skin="classic"]) .sl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+  align-content: start;
+}
+
+/* ui/knob.js — no page scroll while dragging; a visible keyboard focus ring */
+body[data-skin]:not([data-skin="classic"]) .rr-knob { touch-action: none; cursor: ns-resize; }
+body[data-skin]:not([data-skin="classic"]) .rr-knob:focus { outline: none; }
+body[data-skin]:not([data-skin="classic"]) .rr-knob:focus-visible {
+  outline: 2px solid currentColor; outline-offset: 3px;
+}

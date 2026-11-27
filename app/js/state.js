@@ -16,6 +16,10 @@ export const LS = {
   presets: 'rr.presets',     // 8 fixed preset slots (Direction A, D3/D4)
   favbak: 'rr.favbak',       // one-time snapshot of favorites before slot migration
   songs: 'rr.songs',         // LOG tab: last 50 song titles (Phase 3)
+  skin: 'rr.skin',           // active device skin id; absent/'classic' = CLASSIC (skin-evolution T2.2)
+  skinBoot: 'rr.skinBoot',   // boot marker: device skin being loaded, cleared after its first paint
+  finish: 'rr.finish',       // {skinId: finishId} chosen finish per device skin
+  geom: 'rr.geom',           // {skinId: {x,y,w,h}} remembered window geometry per device skin
 };
 
 export const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -101,10 +105,12 @@ const MAX_HISTORY = 12;
 export function toggleFavorite(st) {
   const u = uuidOf(st);
   const i = store.favorites.findIndex(f => uuidOf(f) === u);
+  // at the cap a new favourite is refused outright (R1): pushing then
+  // truncating dropped the station just added while still reporting `true`
+  if (i < 0 && store.favorites.length >= MAX_FAVORITES) return false;
   const added = i < 0;
   if (added) store.favorites.push(mini(st));
   else store.favorites.splice(i, 1);
-  if (store.favorites.length > MAX_FAVORITES) store.favorites.length = MAX_FAVORITES;
   save(LS.fav, store.favorites);
   return added;
 }

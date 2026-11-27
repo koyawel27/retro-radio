@@ -3,6 +3,8 @@
    requires editing BOTH files (see AGENTS.md). No other module may call
    getElementById directly — import `el` from here instead. */
 
+import { publish } from './engine/snapshot.js';
+
 export const $ = id => document.getElementById(id);
 
 export const el = {
@@ -34,6 +36,7 @@ export function setNet(online) {
   el.netLed.classList.toggle('on', online);
   el.netStatus.classList.toggle('on', online);
   el.netStatus.textContent = online ? 'NET: ONLINE' : 'NET: OFFLINE';
+  publish({ net: !!online });
 }
 
 export function initNet() {

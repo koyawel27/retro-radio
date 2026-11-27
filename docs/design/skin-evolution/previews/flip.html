@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FLIP — desk clock radio</title>
+<link rel="stylesheet" href="sim.css">
+<style>
+/* CONCEPT SIMULATION — 1970s flip-clock radio. A small always-on desk object:
+   the clock is the hero, the radio is one press away. (ROADMAP E3 "FLIP-CLK".) */
+.fc { --case:#e9e2d0; --case2:#bdb39a; --ink:#17181b; --org:#f0782a; --amb:#ffb648;
+  width: 560px; height: 210px; border-radius: 22px; padding: 16px; position: relative;
+  background: linear-gradient(#f6f1e2, var(--case) 40%, var(--case2)); box-shadow: 0 14px 30px rgba(0,0,0,.6), inset 0 2px 0 #fff, inset 0 -4px 0 rgba(0,0,0,.18);
+  display: grid; grid-template-columns: 250px 1fr; gap: 14px; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; }
+.clock { border-radius: 12px; background: var(--ink); box-shadow: inset 0 0 0 3px #3a3c42, inset 0 6px 14px #000; display: flex; align-items: center; justify-content: center; gap: 6px; position: relative; }
+.card { width: 50px; height: 96px; border-radius: 5px; background: linear-gradient(#34363b 0 49%, #0c0c0e 49% 51%, #2a2b2f 51%); color: #f6f1e2; font: 700 76px/96px 'Arial Narrow', 'Segoe UI', sans-serif; text-align: center; box-shadow: 0 2px 0 #000, inset 0 1px 0 rgba(255,255,255,.14); }
+.colon { color: #f6f1e2; font: 700 44px/1 sans-serif; opacity: .8; }
+.clock small { position: absolute; left: 14px; bottom: 9px; font: 700 10px Consolas, monospace; letter-spacing: .16em; color: #8e929b; }
+.clock small + small { left: auto; right: 14px; color: var(--org); }
+body:not(.zz) .clock small + small { visibility: hidden; }
+.right { display: grid; grid-template-rows: 62px 1fr 40px; gap: 8px; min-width: 0; }
+.win { border-radius: 6px; background: #0b0906; box-shadow: inset 0 0 0 2px #6c6452, inset 0 0 14px #000; padding: 6px 10px; color: var(--amb); font-family: 'VT323', monospace; text-shadow: 0 0 6px rgba(255,182,72,.5); min-width: 0; }
+.win b { display: block; font-weight: 400; font-size: 22px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.win span { display: block; font-size: 16px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .85; }
+.win span.empty { opacity: .4; }
+.win em { float: right; font: 8px/20px 'Press Start 2P'; font-style: normal; margin-left: 8px; }
+body[data-state="nosignal"] .win em { color: #ff5a48; }
+/* preset thumbwheel: a drum of 8 detents */
+.drum { border-radius: 6px; background: linear-gradient(#8e8672, #d8d0ba 20%, #f6f1e2 50%, #d8d0ba 80%, #8e8672); box-shadow: inset 0 0 0 2px #6c6452; display: grid; grid-template-columns: repeat(8, 1fr); align-items: center; position: relative; overflow: hidden; }
+.drum i { font: 700 10px Consolas, monospace; font-style: normal; text-align: center; color: #4a4536; border-left: 1px solid rgba(0,0,0,.18); line-height: 30px; }
+.drum i.on { color: #fff; background: var(--org); box-shadow: inset 0 0 0 1px rgba(0,0,0,.3); }
+.drum i.e { opacity: .35; }
+.btns { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 44px; gap: 6px; }
+.b { border-radius: 5px; display: grid; place-items: center; font: 700 10px Consolas, monospace; letter-spacing: .1em; color: #2a2b2f; background: linear-gradient(#fff, #d8d0ba); box-shadow: 0 3px 0 #8e8672, 0 5px 6px rgba(0,0,0,.35); }
+.b.go { background: linear-gradient(#ff9a52, var(--org)); color: #fff; box-shadow: 0 3px 0 #a84a10, 0 5px 6px rgba(0,0,0,.35); }
+body[data-state="onair"] .b.go, body[data-state="tuning"] .b.go { transform: translateY(2px); box-shadow: 0 1px 0 #a84a10; }
+.wheel { border-radius: 5px; background: repeating-linear-gradient(0deg, #2a2b2f 0 2px, #55585f 2px 4px); box-shadow: inset 0 0 0 2px #17181b, inset 0 8px 8px rgba(0,0,0,.6), inset 0 -8px 8px rgba(0,0,0,.6); }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>FLIP — desk clock radio</h1>
+  <p class="lede">A cream flip-clock radio. It is the only concept that is small by nature: the whole device is 560×210 and is meant to sit on top of other windows all day. It reuses the roadmap's "FLIP-CLK" idea, but as a compact companion rather than the flagship.</p>
+
+  <h2>Full = mini — 560 × 210 (one size; list opens as a drawer)</h2>
+  <div class="stage">
+    <div class="dev"><p class="geom">fixed · browse drawer reuses the standard list (+ 320 px)</p>
+      <div class="fc">
+        <div class="clock"><span class="card">1</span><span class="card">4</span><span class="colon">:</span><span class="card">0</span><span class="card">7</span><small>LOCAL TIME</small><small>SLEEP 28</small></div>
+        <div class="right">
+          <div class="win"><em data-b="state"></em><b data-b="station"></b><span data-b="song" data-empty="No song title received"></span></div>
+          <div class="drum"><i>1</i><i class="on">2</i><i>3</i><i>4</i><i>5</i><i>6</i><i class="e">7</i><i>8</i></div>
+          <div class="btns"><span class="b go">RADIO</span><span class="b">MUTE</span><span class="b">SLEEP</span><span class="b">LIST</span><span class="wheel" title="volume thumbwheel"></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h3>How it maps to the live radio</h3>
+      <ul>
+        <li><b>Flip digits</b> = the real wall clock (the LCD clock that exists today, promoted). Cards flip once a minute — almost no repaint cost. <span class="tag real">clock</span></li>
+        <li><b>Drum</b> = presets P1–P8 as a detented thumbwheel; wheel/drag or keys 1–8. <span class="tag real">rr.presets</span></li>
+        <li><b>RADIO</b> = play/pause latch. <b>SLEEP</b> = the existing 15/30/60 cycle; the remaining minutes show under the clock. <span class="tag real">sleep.js</span></li>
+        <li><b>Ridged wheel</b> at the right = volume. <span class="tag real">volume</span></li>
+        <li><b>No alarm.</b> A clock radio suggests one, and Direction A put alarms out of scope; the face has no alarm hand or AL lamp so it does not promise one. <span class="tag no">no alarm</span></li>
+        <li><b>LIST</b> opens the ordinary dense station list in a drawer — this skin does not reinvent browsing.</li>
+      </ul>
+      <p>Lowest-cost concept of the five; a good third skin, not one of the first two.</p>
+    </div>
+  </div>
+</div>
+<script src="sim.js"></script>
+</body>
+</html>

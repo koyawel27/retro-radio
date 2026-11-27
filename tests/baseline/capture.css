@@ -1,0 +1,22 @@
+/* CAPTURE-ONLY stylesheet for the CLASSIC pixel baselines (T0.1).
+   Injected by tests/baseline/helpers.mjs after load; it is NOT part of app/
+   and must never be linked from index.html. It freezes every time-driven
+   paint at a defined frame so two runs give identical pixels. */
+
+/* no keyframe animation, no transition, no text caret anywhere */
+*, *::before, *::after {
+  animation: none !important;
+  transition: none !important;
+  caret-color: transparent !important;
+  scroll-behavior: auto !important;
+}
+
+/* CRT flicker overlay parked on its 0% keyframe (`flick`: opacity 0.55) */
+.flicker { opacity: 0.55 !important; }
+
+/* marquee text parked at its start (`scroll-x` from: translateX(0)) */
+.lcd-title.marquee { transform: translateX(0) !important; }
+
+/* blink lamps/status (`blink`), row EQ glyph (`eq-bounce`), cassette reels
+   (`reel-spin`), warm-up (`crt-warm`) and static jitter (`static-jitter`)
+   rest at their un-animated style via the global rule above */

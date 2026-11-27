@@ -1,0 +1,506 @@
+/* skins/platter/skin.css — PLATTER, the turntable, as PIXEL ART (the DECK
+   redraw recipe; behaviour, roles and layout zones as in T3.1).
+   Loaded by the skin host as <link data-skin-css="platter">; every rule is
+   scoped to .pl-host (the root PLATTER mounts into).
+   ART GRID: 1 art pixel = 2 CSS px. Every size, offset, border, bevel and
+   corner below is a multiple of 2 px; corners are stepped with clip-path
+   polygons on that grid; round parts (platter, disc, the 45, tonearm, its
+   base, the 45's volume rim, the sleeve disc) and the plinth wood are
+   sprites (sprites/*.png, drawn at art resolution by sprites/gen-sprites.mjs)
+   scaled 2x with image-rendering: pixelated.
+   NO BLUR: no blurred box-shadow, no filter, no text-shadow, no radial
+   gradient, no border-radius; shading is 3-4 flat tones per material as hard
+   2 px bands (the "px" recipe below), dithered (2 px checker) where two
+   tones meet.
+   FONTS: only 'Press Start 2P' (>= 8 px) and 'VT323' (>= 15 px).
+   The front strip gets CLASSIC's LCD treatment: flat glass, 2/4 px
+   scanlines and a stepped sheen (.pl-sheen) over the text.
+   Finishes are palette swaps: the plinth tile (wood-<finish>.png, one grain
+   drawn in three 4-tone palettes) and the plate colours from skin.js.
+   MOTION is stepped: the disc turns as 16 sprite frames via steps(16) (on
+   air 1.8 s per turn, tuning 7 s), the tonearm jumps between three drawn
+   positions (rest / cue / on the record, no transition), the tuning lamp
+   blinks between two flat colours (step-end). All of it only under
+   body:not(.rr-still); under rr-still everything sits at the position the
+   transport state gives it. The platter never follows the pointer. */
+
+.pl-host {
+  --pl-px: 'Press Start 2P', monospace;
+  --pl-vt: 'VT323', monospace;
+  --pl-amber: #ffb648;
+  --pl-amber-dim: #d99a45;
+  --pl-red: #ff5a48;
+  --pl-green: #6dff8f;
+  --pl-ink: #e1e3e7;
+  --pl-cap: #9a9da5;
+  --pl-out: #070708;
+  /* stepped corners on the 2 px grid */
+  --pl-step: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px,
+    100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px),
+    calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px),
+    0 4px, 2px 4px, 2px 2px, 4px 2px);
+  --pl-notch: polygon(2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px), 0 2px, 2px 2px);
+  position: absolute; inset: 0; overflow: hidden;
+  background: #0c0c0e;
+  color: var(--pl-ink);
+  font: 18px/1 var(--pl-vt);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pl-host *, .pl-host *::before, .pl-host *::after { box-sizing: border-box; }
+/* CLASSIC's #crt scanlines over the whole device: 2 px rows every 4 px */
+.pl-host::after {
+  content: ''; position: absolute; inset: 0; z-index: 20; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, 0.07) 2px 4px);
+}
+:where(.pl-host) button { font: inherit; color: inherit; margin: 0; padding: 0; cursor: pointer; }
+:where(.pl-host) button:disabled { cursor: default; }
+/* focus ring INSIDE the part (stepped corners clip anything outside) */
+.pl-host :focus-visible { outline: 2px solid var(--pl-amber); outline-offset: -6px; }
+.pl-host .pl-platter:focus-visible, .pl-host .pl-45:focus-visible { outline-offset: -2px; }
+.pl-host .pl-fader:focus-visible, .pl-host .pl-mvol:focus-visible { outline-offset: 2px; }
+
+/* ---------- the "px" recipe: outline, corner pixels, hard bevel bands ----------
+   --o outline · --dot inner corner pixel (stepped corners) · --hi/--lo bevel
+   · --b base · --fill extra pattern layer · --bw bevel width · --clip corner */
+.pl-deck, .pl-brand, .pl-chip, .pl-strip, .pl-crate, .pl-tab, .pl-search, .pl-filter, .pl-row,
+.pl-mini, .pl-fader, .pl-rest, .pl-mvol, .pl-hub, .pl-sleeve {
+  --o: var(--pl-out); --dot: var(--o);
+  --hi: #4a4b50; --lo: #151517; --b: #2e2f33;
+  --fill: none; --bw: 2px; --clip: var(--pl-step);
+  border: 2px solid var(--o);
+  background:
+    linear-gradient(var(--dot), var(--dot)) left top / 2px 2px no-repeat,
+    linear-gradient(var(--dot), var(--dot)) right top / 2px 2px no-repeat,
+    linear-gradient(var(--dot), var(--dot)) left bottom / 2px 2px no-repeat,
+    linear-gradient(var(--dot), var(--dot)) right bottom / 2px 2px no-repeat,
+    linear-gradient(var(--hi), var(--hi)) left top / 100% var(--bw) no-repeat,
+    linear-gradient(var(--hi), var(--hi)) left top / var(--bw) 100% no-repeat,
+    linear-gradient(var(--lo), var(--lo)) left bottom / 100% var(--bw) no-repeat,
+    linear-gradient(var(--lo), var(--lo)) right top / var(--bw) 100% no-repeat,
+    var(--fill);
+  background-color: var(--b);
+  clip-path: var(--clip);
+}
+
+/* ---------- pixel icons: one 2x2 cell + box-shadows in currentColor ---------- */
+.pl-ic { position: relative; display: block; flex: none; }
+.pl-ic::before { content: ''; position: absolute; left: -2px; top: -2px; width: 2px; height: 2px; }
+.pl-ic-stop { width: 10px; height: 10px; }
+.pl-ic-stop::before { box-shadow: 2px 2px, 4px 2px, 6px 2px, 8px 2px, 10px 2px, 2px 4px, 4px 4px, 6px 4px, 8px 4px, 10px 4px, 2px 6px, 4px 6px, 6px 6px, 8px 6px, 10px 6px, 2px 8px, 4px 8px, 6px 8px, 8px 8px, 10px 8px, 2px 10px, 4px 10px, 6px 10px, 8px 10px, 10px 10px; }
+.pl-ic-heart { width: 14px; height: 12px; }
+/* outline heart (not a favourite) … */
+.pl-ic-heart::before { box-shadow: 4px 2px, 6px 2px, 10px 2px, 12px 2px, 2px 4px, 8px 4px, 14px 4px, 2px 6px, 14px 6px, 4px 8px, 12px 8px, 6px 10px, 10px 10px, 8px 12px; }
+/* … filled when it is one (and always on the FAV key) */
+.pl-heart.on .pl-ic-heart::before, .pl-fav .pl-ic-heart::before { box-shadow: 4px 2px, 6px 2px, 10px 2px, 12px 2px, 2px 4px, 4px 4px, 6px 4px, 8px 4px, 10px 4px, 12px 4px, 14px 4px, 2px 6px, 4px 6px, 6px 6px, 8px 6px, 10px 6px, 12px 6px, 14px 6px, 4px 8px, 6px 8px, 8px 8px, 10px 8px, 12px 8px, 6px 10px, 8px 10px, 10px 10px, 8px 12px; }
+.pl-ic-min { width: 10px; height: 8px; }
+.pl-ic-min::before { box-shadow: 2px 8px, 4px 8px, 6px 8px, 8px 8px, 10px 8px; }
+.pl-ic-x { width: 10px; height: 10px; }
+.pl-ic-x::before { box-shadow: 2px 2px, 10px 2px, 4px 4px, 8px 4px, 6px 6px, 4px 8px, 8px 8px, 2px 10px, 10px 10px; }
+
+/* ---------- full layout (720x470 = 360x235 art) ---------- */
+
+.pl-full { width: 720px; display: flex; flex-direction: column; }
+
+/* the plinth: a wood tile per finish under an outline and a hard top band */
+.pl-device {
+  position: relative; width: 720px; height: 470px; flex: none;
+  border: 2px solid var(--pl-wood-out, #1a0e06);
+  background:
+    linear-gradient(var(--pl-wood-hi, #9a6a3e), var(--pl-wood-hi, #9a6a3e)) left top / 100% 2px no-repeat,
+    linear-gradient(var(--pl-wood-d, #3f2613), var(--pl-wood-d, #3f2613)) left bottom / 100% 2px no-repeat,
+    url(sprites/wood-walnut.png) 0 0 / 192px 96px repeat;
+  background-color: var(--pl-wood-b, #6b4426);
+  image-rendering: pixelated;
+  clip-path: var(--pl-step);
+}
+.pl-host[data-finish="maple"] .pl-device {
+  background:
+    linear-gradient(var(--pl-wood-hi), var(--pl-wood-hi)) left top / 100% 2px no-repeat,
+    linear-gradient(var(--pl-wood-d), var(--pl-wood-d)) left bottom / 100% 2px no-repeat,
+    url(sprites/wood-maple.png) 0 0 / 192px 96px repeat;
+  background-color: var(--pl-wood-b);
+}
+.pl-host[data-finish="smoke"] .pl-device {
+  background:
+    linear-gradient(var(--pl-wood-hi), var(--pl-wood-hi)) left top / 100% 2px no-repeat,
+    linear-gradient(var(--pl-wood-d), var(--pl-wood-d)) left bottom / 100% 2px no-repeat,
+    url(sprites/wood-smoke.png) 0 0 / 192px 96px repeat;
+  background-color: var(--pl-wood-b);
+}
+
+/* top edge of the plinth: the drag region + chrome */
+.pl-top {
+  position: absolute; left: 10px; right: 10px; top: 0; height: 28px; padding-top: 4px;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; cursor: default;
+}
+.pl-brand {
+  --b: var(--pl-plate, #2a180c); --hi: var(--pl-plate-hi, #3e2614); --lo: #000; --clip: var(--pl-notch); --dot: transparent;
+  display: flex; align-items: center; gap: 8px; height: 20px; padding: 0 8px; pointer-events: none;
+}
+.pl-brand-a { font: 8px/1 var(--pl-px); color: var(--pl-plate-ink, #f0dcb8); }
+.pl-brand-b { font: 8px/1 var(--pl-px); color: var(--pl-plate-soft, #ffb648); }
+.pl-topbtns { display: flex; align-items: center; gap: 4px; }
+.pl-wins { display: none; gap: 4px; }
+body.tauri .pl-wins { display: inline-flex; }
+
+/* chips: small hard-bevelled keys (CLASSIC .btn, on the 2 px grid) */
+.pl-chip {
+  --o: #000; --b: #2e2f33; --hi: #55575d; --lo: #151517; --clip: var(--pl-notch); --dot: transparent;
+  height: 20px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font: 8px/1 var(--pl-px) !important; white-space: nowrap;
+  color: #eceef1 !important;
+}
+.pl-chip:active, .pl-chip[aria-pressed="true"] { --hi: #151517; --lo: #55575d; padding-top: 2px; }
+.pl-chip[aria-pressed="true"] { --b: #ffc44a; --hi: #d0901c; --lo: #ffe7a6; color: #17181b !important; }
+.pl-winbtn { width: 22px; padding: 0; }
+
+/* the deck: flat dark top plate, hard bevel, a darker lower band */
+.pl-deck {
+  position: absolute; left: 10px; top: 28px; width: 696px; height: 382px;
+  --b: #202023; --hi: #3a3b40; --lo: #0e0e10; --o: #000;
+  --fill: linear-gradient(#1a1a1d, #1a1a1d) left 0 bottom 2px / 100% 70px no-repeat,
+    repeating-conic-gradient(#1a1a1d 0 25%, transparent 0 50%) left 0 bottom 72px / 4px 4px repeat-x;
+}
+
+/* platter: rim + strobe dots + mat (one sprite); the disc turns above it */
+.pl-platter {
+  position: absolute; left: 14px; top: 12px; width: 356px; height: 356px; padding: 0; border: 0;
+  background: url(sprites/platter.png) 0 0 / 356px 356px no-repeat transparent;
+  image-rendering: pixelated;
+  touch-action: none;
+  -webkit-user-drag: none;
+}
+/* the label: a plain square in the station colour; the disc sprite above it
+   has a round stepped hole, so only a pixel circle of it shows */
+.pl-label { position: absolute; left: 116px; top: 116px; width: 124px; height: 124px; background-color: #e8dcc0; color: #2a2418; pointer-events: none; }
+.pl-spin {
+  position: absolute; left: 16px; top: 16px; width: 324px; height: 324px; pointer-events: none;
+  background: url(sprites/record.png) 0 0 / 5184px 324px no-repeat;
+  image-rendering: pixelated;
+}
+.pl-lbl-text { position: absolute; left: 116px; top: 116px; width: 124px; height: 124px; pointer-events: none; color: #2a2418; }
+.pl-lbl-name {
+  position: absolute; left: 16px; right: 16px; top: 22px;
+  font: 18px/16px var(--pl-vt); text-align: center;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  word-break: normal; overflow-wrap: normal;
+}
+.pl-full:not(.has-station) .pl-lbl-name::before { content: 'RADIO-TRON'; }
+.pl-lbl-meta {
+  position: absolute; left: 0; right: 0; bottom: 22px;
+  font: 8px/8px var(--pl-px); text-align: center; white-space: nowrap;
+}
+
+/* the disc turns only on air (1.8 s per turn), slowly while tuning: 16
+   drawn frames, never a free rotation */
+body:not(.rr-still) .pl-full[data-transport="onair"] .pl-spin { animation: pl-rev 1.8s steps(16) infinite; }
+body:not(.rr-still) .pl-full[data-transport="tuning"] .pl-spin { animation: pl-rev 7s steps(16) infinite; }
+@keyframes pl-rev { from { background-position: 0 0; } to { background-position: -5184px 0; } }
+
+/* tonearm: rest (standby / no signal) → cue (tuning) → on the record (on
+   air): three drawn frames, no transition. .pl-head marks where each frame
+   draws the headshell (centres printed by gen-sprites.mjs) */
+.pl-pivot {
+  position: absolute; left: 408px; top: 28px; width: 64px; height: 64px; pointer-events: none;
+  background: url(sprites/pivot.png) 0 0 / 64px 64px no-repeat;
+  image-rendering: pixelated;
+}
+.pl-rest {
+  position: absolute; left: 446px; top: 286px; width: 28px; height: 12px; pointer-events: none;
+  --b: #3a3b3f; --hi: #6a6c72; --lo: #1d1d20; --o: #000; --clip: var(--pl-notch); --dot: transparent;
+}
+.pl-arm {
+  position: absolute; left: 280px; top: 16px; width: 200px; height: 316px; z-index: 2; pointer-events: none;
+  background: url(sprites/arm.png) 0 0 / 600px 316px no-repeat;
+  image-rendering: pixelated;
+  transition: none;
+}
+.pl-arm[data-arm="cue"] { background-position: -200px 0; }
+.pl-arm[data-arm="play"] { background-position: -400px 0; }
+.pl-head { position: absolute; left: 166px; top: 274px; width: 24px; height: 24px; }
+.pl-arm[data-arm="cue"] .pl-head { left: 66px; top: 260px; }
+.pl-arm[data-arm="play"] .pl-head { left: 28px; top: 242px; }
+
+/* preset spines: flat station colours in a dark rack, 2 px apart */
+.pl-spcap { position: absolute; left: 492px; top: 10px; font: 8px/8px var(--pl-px); color: var(--pl-cap); white-space: nowrap; }
+.pl-spines {
+  position: absolute; left: 490px; top: 26px; width: 146px; height: 236px; padding: 2px;
+  display: grid; grid-template-columns: repeat(8, 16px); grid-template-rows: minmax(0, 1fr); gap: 2px;
+  background: #0a0a0c;
+}
+.pl-spine {
+  display: flex; align-items: flex-start; justify-content: center; min-width: 0; min-height: 0; overflow: hidden;
+  padding: 8px 0; border: 0;
+  background: linear-gradient(#3a3b3f, #3a3b3f) left top / 100% 2px no-repeat;
+  background-color: #26272a; color: var(--pl-cap);
+}
+.pl-spine.filled { background-image: linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.3)), linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)); background-size: 100% 2px, 100% 2px; background-position: left top, left bottom; background-repeat: no-repeat; }
+/* the tuned slot: amber blocks at both ends (never under the name) */
+.pl-spine.on {
+  background-image:
+    linear-gradient(var(--pl-amber), var(--pl-amber)), linear-gradient(#000, #000),
+    linear-gradient(var(--pl-amber), var(--pl-amber)), linear-gradient(#000, #000);
+  background-size: 100% 4px, 100% 2px, 100% 4px, 100% 2px;
+  background-position: left top, left 0 top 4px, left bottom, left 0 bottom 4px;
+  background-repeat: no-repeat;
+  padding: 8px 0;
+}
+.pl-spine-t {
+  writing-mode: vertical-rl; max-height: 100%;
+  font: 16px/16px var(--pl-vt);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext;
+}
+
+/* fader column: lamp, VOLUME fader, value, MUTE */
+.pl-col { position: absolute; left: 640px; top: 8px; width: 48px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pl-lamp {
+  width: 12px; height: 12px; flex: none;
+  background: linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.55)) left 2px top 2px / 2px 2px no-repeat;
+  background-color: #3a2a14; box-shadow: inset 0 0 0 2px #000;
+  clip-path: var(--pl-notch);
+}
+.pl-full[data-transport="onair"] .pl-lamp { background-color: var(--pl-green); }
+.pl-full[data-transport="tuning"] .pl-lamp { background-color: var(--pl-amber); }
+.pl-full[data-transport="nosignal"] .pl-lamp { background-color: var(--pl-red); }
+body:not(.rr-still) .pl-full[data-transport="tuning"] .pl-lamp { animation: pl-blink 1s step-end infinite; }
+@keyframes pl-blink { 50% { background-color: #6a4a1c; } }
+.pl-cap { font: 8px/8px var(--pl-px); color: var(--pl-cap); }
+.pl-fader {
+  position: relative; width: 24px; height: 180px; flex: none;
+  --b: #0c0c0d; --hi: #000; --lo: #3a3b3f; --o: #000; --clip: var(--pl-notch); --dot: transparent;
+  clip-path: none;
+}
+.pl-slot { position: absolute; left: 8px; top: 6px; bottom: 6px; width: 4px; background: #55585f; box-shadow: inset 2px 0 0 #2a2b2e; pointer-events: none; }
+/* the cap jumps in 2 px steps (skin.js sets top: an even px value) */
+.pl-thumb {
+  position: absolute; left: -6px; width: 32px; height: 16px; pointer-events: none; top: 38px;
+  border: 2px solid #000;
+  background:
+    linear-gradient(#2a2b2e, #2a2b2e) left 4px top 5px / calc(100% - 8px) 2px no-repeat,
+    linear-gradient(#ffffff, #ffffff) left top / 100% 2px no-repeat,
+    linear-gradient(#8c8f97, #8c8f97) left bottom / 100% 4px no-repeat;
+  background-color: #d9dbe0;
+  clip-path: var(--pl-notch);
+}
+.pl-full.is-muted .pl-thumb { background-color: #ff9c8c; }
+.pl-volval { font: 18px/16px var(--pl-vt); color: var(--pl-amber); min-height: 16px; }
+.pl-mute { width: 48px; height: 24px; }
+
+/* keys: face + hard side block; pressed = face drops */
+.pl-keys { position: absolute; left: 494px; top: 292px; width: 192px; display: grid; grid-template-columns: repeat(3, 60px); grid-template-rows: 34px 38px; gap: 6px; }
+.pl-btn {
+  --o: #000; --b: #3a3b40; --hi: #55575d; --lo: #26272a; --side: #0e0e10; --sh: 6px;
+  align-self: stretch; margin-top: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  padding: 0 0 var(--sh); border: 2px solid var(--o); white-space: nowrap;
+  font: 8px/8px var(--pl-px) !important;
+  color: var(--pl-ink) !important;
+  background:
+    linear-gradient(var(--hi), var(--hi)) left top / 100% 2px no-repeat,
+    linear-gradient(var(--hi), var(--hi)) left top / 2px calc(100% - var(--sh)) no-repeat,
+    linear-gradient(var(--lo), var(--lo)) left 0 bottom var(--sh) / 100% 2px no-repeat,
+    linear-gradient(var(--lo), var(--lo)) right top / 2px calc(100% - var(--sh)) no-repeat,
+    linear-gradient(var(--o), var(--o)) left 0 bottom calc(var(--sh) - 2px) / 100% 2px no-repeat,
+    linear-gradient(var(--side), var(--side)) left bottom / 100% var(--sh) no-repeat;
+  background-color: var(--b);
+  clip-path: polygon(2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px),
+    calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px),
+    2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px), 0 2px, 2px 2px);
+}
+.pl-btn > span { display: flex; align-items: center; gap: 6px; }
+.pl-btn:active { margin-top: 4px; --sh: 2px; }
+/* disabled: flat and dimmer, but still >= 4.5:1 (no opacity tricks) */
+.pl-btn:disabled { --b: #232427; --hi: #2c2d31; --lo: #1a1a1c; --side: #0e0e10; color: #b9bcc2 !important; margin-top: 0; --sh: 6px; }
+.pl-go { --b: #d9dbe0; --hi: #f4f5f7; --lo: #a9acb4; --side: #55585f; color: #111 !important; }
+.pl-go[aria-pressed="true"] { margin-top: 4px; --sh: 2px; --hi: #a9acb4; --lo: #f4f5f7; }
+.pl-btn[aria-pressed="true"]:not(.pl-go) { --b: #ffc44a; --hi: #d0901c; --lo: #ffe7a6; --side: #7a4e08; color: #17181b !important; margin-top: 4px; --sh: 2px; }
+.pl-mute { --sh: 4px; }
+.pl-mute[aria-pressed="true"]:not(.pl-go) { --b: #ff9c8c; --hi: #d8604c; --lo: #ffd0c8; --side: #6a1a10; margin-top: 2px; --sh: 2px; }
+.pl-sleepmins:empty { display: none; }
+.pl-sleepmins { font: 16px/8px var(--pl-vt); }
+
+/* front display strip: LCD glass (CLASSIC .lcd + .lcd-sheen on the 2 px grid) */
+.pl-strip {
+  position: absolute; left: 10px; right: 10px; top: 416px; height: 44px; overflow: hidden;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto 92px; gap: 12px; align-items: center; padding: 0 10px;
+  --b: #0b0906; --hi: #000; --lo: #2a1c0e; --o: #000; --clip: var(--pl-notch); --dot: transparent;
+  color: var(--pl-amber);
+}
+.pl-sheen {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, 0.26) 2px 4px),
+    linear-gradient(rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.05)) 0 0 / 36% 46% no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.04)) 0 0 / 16% 100% no-repeat;
+}
+.pl-status { min-width: 64px; max-width: 256px; font: 8px/12px var(--pl-px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-status[data-kind="nosignal"] { color: var(--pl-red); }
+.pl-mid { min-width: 0; display: grid; grid-template-rows: 20px 18px; }
+.pl-station, .pl-song { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; text-align: start; }
+.pl-station { font: 22px/20px var(--pl-vt); }
+.pl-station:empty::before { content: '- NO STATION -'; color: var(--pl-amber-dim); }
+.pl-song { font: 18px/18px var(--pl-vt); color: #f2c27a; }
+.pl-song.pl-nosong { color: var(--pl-amber-dim); }
+.pl-meta { display: block; min-width: 12px; height: 20px; font: 18px/20px var(--pl-vt); color: var(--pl-amber-dim); white-space: nowrap; }
+.pl-spec { position: relative; width: 92px; height: 24px; }
+.pl-spec::before { content: ''; position: absolute; left: 0; right: 2px; bottom: 0; height: 2px; background: #6a4a1c; }
+.pl-canvas { position: absolute; left: 0; top: 0; width: 90px; height: 22px; display: block; image-rendering: pixelated; }
+.pl-full:not([data-transport="onair"]) .pl-canvas, body.rr-still .pl-host .pl-canvas { visibility: hidden; }
+
+/* ---------- the crate (drawer) ---------- */
+
+.pl-crate {
+  width: 720px; height: 300px; flex: none; padding: 8px 10px 10px;
+  display: grid; grid-template-rows: 24px 24px minmax(0, 1fr); gap: 6px;
+  --b: #1d1d1f; --hi: #2e2f33; --lo: #0e0e10; --o: #000; --bw: 4px;
+  --fill: repeating-linear-gradient(90deg, transparent 0 86px, #18181a 86px 88px);
+  color: #d9dbe0;
+}
+.pl-crate[hidden] { display: none; }
+.pl-bar { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.pl-tabs { display: flex; gap: 4px; flex: none; }
+.pl-tab {
+  --b: #2e2f33; --hi: #4a4b50; --lo: #151517; --o: #000; --clip: var(--pl-notch); --dot: transparent;
+  height: 24px; padding: 0 8px; flex: none; display: inline-flex; align-items: center;
+  font: 8px/1 var(--pl-px) !important; white-space: nowrap;
+  color: #e6e7ea !important;
+}
+/* lit once a tab is picked (aria-selected is already right from the start) */
+.pl-tab.pl-tab-sel, .pl-tab[aria-selected="true"] { --b: var(--pl-amber); --hi: #ffe0a8; --lo: #b07018; color: #111 !important; }
+.pl-panel { display: contents; }
+.pl-tab:disabled { --b: #1d1d1f; --hi: #1d1d1f; --lo: #1d1d1f; --o: #3a3b3f; color: #c9ccd2 !important; }
+.pl-tabcount { margin-left: 6px; }
+.pl-view[aria-pressed="true"] { --b: #4a4b50; --hi: #2e2f33; --lo: #5a5c63; }
+.pl-search {
+  flex: 1 1 auto; min-width: 90px; height: 24px; padding: 0 8px; outline-offset: -4px;
+  --b: #0c0c0d; --hi: #000; --lo: #3a3b3f; --o: #000; --clip: var(--pl-notch); --dot: transparent;
+  color: #e6e7ea; font: 20px/20px var(--pl-vt);
+}
+.pl-search::placeholder { color: #8d9098; }
+.pl-filter {
+  flex: none; width: 128px; height: 24px; padding: 0 20px 0 6px; appearance: none; -webkit-appearance: none; cursor: pointer;
+  --b: #2e2f33; --hi: #4a4b50; --lo: #151517; --o: #000; --clip: var(--pl-notch); --dot: transparent;
+  /* a pixel caret (3 stepped rows) instead of the native arrow */
+  --fill:
+    linear-gradient(#d9dbe0, #d9dbe0) right 6px top 6px / 10px 2px no-repeat,
+    linear-gradient(#d9dbe0, #d9dbe0) right 8px top 8px / 6px 2px no-repeat,
+    linear-gradient(#d9dbe0, #d9dbe0) right 10px top 10px / 2px 2px no-repeat;
+  color: #e6e7ea; font: 16px/20px var(--pl-vt);
+}
+.pl-filter option { background: #1d1d1f; color: #e6e7ea; }
+.pl-count { flex: none; margin-left: auto; font: 8px/1 var(--pl-px); color: #c9ccd2; white-space: nowrap; }
+.pl-more { flex: none; }
+.pl-more[hidden] { display: none; }
+
+.pl-list { overflow-y: auto; min-height: 0; padding: 2px 4px 4px 2px; scrollbar-color: #4a4b50 #0c0c0d; }
+#skinRoot .pl-host .pl-list.sl-grid { display: grid; grid-template-columns: repeat(7, 88px); grid-auto-rows: 92px; gap: 10px 8px; align-content: start; }
+#skinRoot .pl-host .pl-list.pl-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; align-content: start; }
+
+/* sleeves (GRID): the station colour, stepped corners, a hard outline */
+.pl-sleeve {
+  position: relative; height: 92px; min-width: 0; overflow: hidden; cursor: pointer;
+  display: flex; flex-direction: column; justify-content: flex-start; gap: 0; padding: 4px 6px 2px;
+  --o: #000; --hi: rgba(255, 255, 255, 0.28); --lo: rgba(0, 0, 0, 0.3); --b: transparent; --clip: var(--pl-notch); --dot: transparent;
+}
+.pl-sl-name {
+  position: relative; z-index: 1;
+  font: 18px/16px var(--pl-vt);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+  word-break: normal; overflow-wrap: normal; text-align: start;
+}
+/* one word of a name: wraps only between words; a single word wider than
+   the line ellipsizes instead of splitting */
+.pl-host .pl-run { unicode-bidi: isolate; }
+.pl-host .pl-w { display: inline-block; max-width: 100%; vertical-align: top; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-sl-meta {
+  position: relative; z-index: 1; align-self: flex-start; flex: none; max-width: 100%; margin-top: auto; order: 1;
+  background-color: inherit; padding-right: 2px;
+  font: 16px/16px var(--pl-vt); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pl-sl-disc {
+  position: absolute; right: -24px; bottom: -24px; width: 56px; height: 56px; pointer-events: none;
+  background: url(sprites/sleeve-disc.png) 0 0 / 56px 56px no-repeat;
+  image-rendering: pixelated;
+}
+.pl-heart {
+  position: relative; order: 2; align-self: flex-end; flex: none; z-index: 2; width: 20px; height: 14px; padding: 0; border: 0;
+  display: grid; place-items: center; background: transparent; color: inherit !important;
+}
+.pl-sleeve.active { --o: var(--pl-amber); }
+.pl-sleeve.selected { --o: #f6f3ec; }
+
+/* dense rows (LIST) and the song log */
+.pl-row {
+  height: 26px; min-width: 0; overflow: hidden; cursor: pointer;
+  display: grid; grid-template-columns: 30px minmax(0, 1fr) auto 22px; gap: 8px; align-items: center;
+  --b: #2a2b2e; --hi: #3a3b40; --lo: #151517; --o: #000; --clip: var(--pl-notch); --dot: transparent;
+  color: var(--pl-ink);
+}
+.pl-logrow { grid-template-columns: 50px minmax(0, 1fr) minmax(0, 34%); }
+.pl-band { align-self: stretch; display: grid; place-items: center; font: 8px/1 var(--pl-px); overflow: hidden; }
+.pl-row-name { font: 18px/22px var(--pl-vt); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; text-align: start; }
+.pl-row-meta { font: 16px/1 var(--pl-vt); color: #c9ccd2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; padding-right: 2px; }
+.pl-logrow .pl-row-meta { max-width: none; padding-right: 6px; }
+.pl-row .pl-heart { position: static; align-self: center; width: 22px; height: 22px; color: #c9ccd2 !important; }
+.pl-row .pl-heart.on { color: var(--pl-amber) !important; }
+.pl-row.active { --o: var(--pl-amber); }
+.pl-row.playing .pl-row-name { color: var(--pl-amber); }
+.pl-row.selected { --o: #f6f3ec; }
+.pl-empty { grid-column: 1 / -1; padding: 18px 8px; text-align: center; font: 20px/1.2 var(--pl-vt); color: #d9dbe0; }
+
+/* ---------- mini: the 45 (250x250, square window) ---------- */
+
+.pl-mini {
+  position: relative; width: 250px; height: 250px; overflow: hidden; cursor: default;
+  --b: #141416; --hi: #26272a; --lo: #08080a; --o: #000;
+  --fill: repeating-conic-gradient(#101012 0 25%, transparent 0 50%) 0 0 / 4px 4px;
+}
+.pl-45 {
+  position: absolute; left: 24px; top: 24px; width: 200px; height: 200px; padding: 0; border: 0;
+  background: transparent;
+  touch-action: none;
+}
+.pl-45 .pl-label { left: 38px; top: 38px; }
+.pl-45 .pl-spin { left: 0; top: 0; width: 200px; height: 200px; background-image: url(sprites/record45.png); background-size: 3200px 200px; }
+.pl-45 .pl-lbl-text { left: 38px; top: 38px; }
+.pl-45 .pl-lbl-name { top: 22px; left: 16px; right: 16px; }
+.pl-45 .pl-lbl-meta { display: none; }
+.pl-mini:not(.has-station) .pl-45-name::before { content: 'RADIO-TRON'; }
+/* the 45 turns on air too (16 frames); its words stay upright */
+body:not(.rr-still) .pl-mini[data-transport="onair"] .pl-spin { animation: pl-rev45 1.4s steps(16) infinite; }
+@keyframes pl-rev45 { from { background-position: 0 0; } to { background-position: -3200px 0; } }
+/* the volume rim: 20 lit segments (skin.js picks one of 21 frames; the
+   second sprite row is the muted grey) */
+.pl-arc {
+  position: absolute; left: 0; top: 0; width: 200px; height: 200px; pointer-events: none;
+  background: url(sprites/arc.png) 0 0 / 4200px 400px no-repeat;
+  image-rendering: pixelated;
+}
+.pl-hub {
+  position: absolute; left: 0; right: 0; top: 122px; width: fit-content; max-width: 180px; height: 16px; margin: 0 auto;
+  padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  --b: #0a0a0a; --hi: #0a0a0a; --lo: #0a0a0a; --o: var(--pl-amber); --clip: var(--pl-notch); --dot: transparent;
+  color: #fff; font: 8px/12px var(--pl-px);
+}
+.pl-hub[data-kind="nosignal"] { --o: var(--pl-red); }
+.pl-mtl { position: absolute; left: 4px; top: 4px; display: flex; gap: 4px; }
+.pl-mbtn { padding: 0 6px; }
+.pl-mini .pl-wins { position: absolute; right: 4px; top: 4px; }
+.pl-msong {
+  position: absolute; left: 6px; right: 68px; bottom: 2px; height: 20px;
+  font: 16px/20px var(--pl-vt); color: #f2c27a;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; text-align: start;
+}
+.pl-msong.pl-nosong { color: var(--pl-amber-dim); }
+.pl-mvol {
+  position: absolute; right: 4px; bottom: 2px; width: 60px; height: 20px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  --b: #2a2b2e; --hi: #3a3b40; --lo: #151517; --o: #000; --clip: var(--pl-notch); --dot: transparent;
+  font: 8px/1 var(--pl-px); color: var(--pl-ink);
+}
+/* the level bar grows in 2 px steps (skin.js sets an even width) */
+.pl-mvol-bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--pl-amber); pointer-events: none; }
+.pl-mini.is-muted .pl-mvol-bar { background: #6a6c72; }
+.pl-mvol-n { position: relative; white-space: nowrap; }

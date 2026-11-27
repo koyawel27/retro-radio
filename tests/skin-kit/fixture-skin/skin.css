@@ -1,0 +1,118 @@
+/* Skin-kit fixture skin stylesheet (test-only; see skin.js). Text floors:
+   Press Start 2P 8 px, VT323 >= 15 px. Full 640x380 (+240 drawer), mini 400x110. */
+
+body[data-skin] .kf {
+  --kf-bg: #23262b; --kf-panel: #14161a; --kf-fg: #e8e2c8; --kf-accent: #f0a020;
+  position: relative; width: 640px; height: 380px;
+  background: var(--kf-bg); color: var(--kf-fg);
+  font: 16px 'VT323', monospace; overflow: hidden; direction: ltr;
+}
+body[data-skin] .kf.drawer { height: 620px; }
+
+body[data-skin] .kf-btn {
+  font: 8px 'Press Start 2P', monospace; color: var(--kf-fg);
+  background: var(--kf-panel); border: 1px solid var(--kf-accent);
+  padding: 0 6px; height: 22px; cursor: pointer; white-space: nowrap;
+}
+body[data-skin] .kf-btn.on,
+body[data-skin] .kf-btn[aria-pressed="true"] { background: var(--kf-accent); color: var(--kf-panel); }
+
+/* title bar */
+body[data-skin] .kf-top {
+  position: absolute; left: 0; top: 0; width: 640px; height: 28px;
+  display: flex; align-items: center; gap: 4px; padding: 0 4px; box-sizing: border-box;
+  background: var(--kf-panel);
+}
+body[data-skin] .kf-drag {
+  flex: 1; height: 28px; line-height: 28px; font: 8px/28px 'Press Start 2P', monospace;
+  overflow: hidden; white-space: nowrap;
+}
+body:not(.tauri) .kf .kf-win { display: none; }
+
+/* display */
+body[data-skin] .kf-station, body[data-skin] .kf-song, body[data-skin] .kf-meta {
+  position: absolute; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+body[data-skin] .kf-station { left: 12px; top: 36px; width: 616px; height: 30px; font-size: 26px; line-height: 30px; }
+body[data-skin] .kf-song { left: 12px; top: 70px; width: 616px; height: 22px; font-size: 18px; line-height: 22px; }
+body[data-skin] .kf-status { position: absolute; left: 12px; top: 104px; width: 110px; font: 8px/16px 'Press Start 2P', monospace; }
+body[data-skin] .kf-meta { left: 132px; top: 100px; width: 410px; height: 20px; font-size: 16px; line-height: 20px; }
+body[data-skin] .kf-lamp { position: absolute; left: 560px; top: 104px; width: 12px; height: 12px; border-radius: 50%; background: #402010; }
+body[data-skin] .kf[data-transport="onair"] .kf-lamp { background: var(--kf-accent); }
+body:not(.rr-still) .kf[data-transport="onair"] .kf-lamp { animation: kf-blink 1.2s steps(2) infinite; }
+@keyframes kf-blink { 50% { opacity: 0.35; } }
+body[data-skin] .kf-reel {
+  position: absolute; left: 592px; top: 98px; width: 24px; height: 24px; border-radius: 50%;
+  border: 3px dashed var(--kf-fg); box-sizing: border-box;
+}
+
+/* presets */
+body[data-skin] .kf-presets {
+  position: absolute; left: 12px; top: 132px; width: 616px; height: 52px;
+  display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px;
+}
+body[data-skin] .kf-preset { height: 52px; padding: 2px 4px; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+body[data-skin] .kf-preset-num { font: 8px/12px 'Press Start 2P', monospace; }
+body[data-skin] .kf-preset-name {
+  font: 15px/18px 'VT323', monospace; display: block; max-width: 100%;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+
+/* keys + knob */
+body[data-skin] .kf-keys { position: absolute; left: 12px; top: 204px; width: 530px; height: 56px; display: flex; gap: 6px; }
+body[data-skin] .kf-keys .kf-btn { width: 68px; height: 56px; padding: 0; }
+body[data-skin] .kf-fav { font: 18px 'VT323', monospace !important; }
+body[data-skin] .kf-sleep { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+body[data-skin] .kf-sleep-time { font: 15px/16px 'VT323', monospace; }
+body[data-skin] .kf-knob {
+  position: absolute; left: 566px; top: 202px; width: 60px; height: 60px; border-radius: 50%;
+  background: var(--kf-panel); border: 2px solid var(--kf-accent); box-sizing: border-box;
+}
+body[data-skin] .kf-knob-dot {
+  position: absolute; left: 50%; top: 50%; width: 4px; height: 22px; margin: -22px 0 0 -2px;
+  background: var(--kf-accent); transform-origin: 50% 100%; transform: rotate(var(--knob-angle, 0deg));
+}
+
+/* drawer */
+body[data-skin] .kf-drawer {
+  position: absolute; left: 0; top: 380px; width: 640px; height: 240px; display: none;
+  background: var(--kf-panel); padding: 6px 8px; box-sizing: border-box;
+}
+body[data-skin] .kf.drawer .kf-drawer { display: flex; flex-direction: column; gap: 4px; }
+body[data-skin] .kf-tabs, body[data-skin] .kf-filters { display: flex; gap: 4px; height: 24px; flex: none; }
+body[data-skin] .kf-tab { height: 24px; }
+body[data-skin] .kf-search {
+  flex: 1; min-width: 0; height: 24px; box-sizing: border-box; font: 16px 'VT323', monospace;
+  background: var(--kf-bg); color: var(--kf-fg); border: 1px solid var(--kf-accent);
+}
+body[data-skin] .kf-filter {
+  flex: 1; min-width: 0; height: 24px; font: 15px 'VT323', monospace;
+  background: var(--kf-bg); color: var(--kf-fg); border: 1px solid var(--kf-accent);
+}
+body[data-skin] .kf-more { height: 24px; }
+body[data-skin] .kf-more[hidden] { display: none; }
+body[data-skin] .kf-list { flex: 1; min-height: 0; overflow-y: auto; }
+body[data-skin] .kf-row { display: flex; align-items: center; gap: 8px; height: 24px; cursor: pointer; }
+body[data-skin] .kf-row.active { color: var(--kf-accent); }
+body[data-skin] .kf-row-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 17px; }
+body[data-skin] .kf-row-sub { flex: none; max-width: 160px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15px; }
+body[data-skin] .kf-heart { flex: none; width: 28px; height: 20px; padding: 0; font: 16px 'VT323', monospace; }
+body[data-skin] .kf-empty { font: 8px/24px 'Press Start 2P', monospace; }
+
+/* mini 400x110: title bar, station, song, transport row */
+body[data-skin] .kf.mini { width: 400px; height: 110px; }
+body[data-skin] .kf.mini .kf-full,
+body[data-skin] .kf.mini .kf-meta,
+body[data-skin] .kf.mini .kf-lamp,
+body[data-skin] .kf.mini .kf-reel,
+body[data-skin] .kf.mini .kf-presets,
+body[data-skin] .kf.mini .kf-drawer { display: none !important; }
+body[data-skin] .kf.mini .kf-top { width: 400px; height: 24px; }
+body[data-skin] .kf.mini .kf-drag { height: 24px; line-height: 24px; }
+body[data-skin] .kf.mini .kf-station { left: 8px; top: 26px; width: 384px; height: 24px; font-size: 22px; line-height: 24px; }
+body[data-skin] .kf.mini .kf-song { left: 8px; top: 52px; width: 384px; height: 20px; font-size: 16px; line-height: 20px; }
+body[data-skin] .kf.mini .kf-keys { left: 8px; top: 78px; width: 140px; height: 26px; }
+body[data-skin] .kf.mini .kf-keys .kf-btn { width: 64px; height: 26px; }
+body[data-skin] .kf.mini .kf-status { left: 160px; top: 83px; width: 120px; }
+body[data-skin] .kf.mini .kf-knob { left: 362px; top: 76px; width: 30px; height: 30px; }
+body[data-skin] .kf.mini .kf-knob-dot { height: 11px; margin-top: -11px; }

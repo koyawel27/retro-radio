@@ -1,0 +1,2 @@
+/* shared fake-skin stylesheet: scoped like a real skin's would be */
+body[data-skin] .fx-body { background: var(--fx-bg, #000); color: #fff; padding: 8px; font: 16px monospace; }

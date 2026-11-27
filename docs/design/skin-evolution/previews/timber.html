@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TIMBER — wooden analog receiver</title>
+<link rel="stylesheet" href="sim.css">
+<style>
+/* CONCEPT SIMULATION — 1950s/60s table receiver. The dial is a real control:
+   its ticks are the stations of the selected band (presets / faves / results). */
+.rx { --w1:#7a4a24; --w2:#56321a; --ivory:#efe3c4; --brass:#c9a455; --glow:#ffd98a; --ink:#2a1a0c; --red:#d8402a;
+  width: 900px; height: 400px; position: relative; border-radius: 26px 26px 12px 12px; padding: 20px;
+  background: linear-gradient(180deg, rgba(255,220,170,.22), transparent 14%, transparent 80%, rgba(0,0,0,.35)),
+    repeating-linear-gradient(88deg, var(--w1) 0 9px, #84522a 9px 12px, var(--w2) 12px 24px, #6a3f20 24px 31px);
+  box-shadow: 0 16px 34px rgba(0,0,0,.65), inset 0 0 0 3px rgba(40,18,6,.6);
+  display: grid; grid-template-columns: 300px 1fr; gap: 18px; font-family: Georgia, 'Times New Roman', serif; user-select: none; }
+/* speaker cloth */
+.grille { border-radius: 14px; position: relative; overflow: hidden; box-shadow: inset 0 0 0 4px var(--brass), inset 0 0 0 6px #5a431c, inset 0 6px 24px rgba(0,0,0,.7);
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 2px, transparent 2px 4px), repeating-linear-gradient(90deg, rgba(0,0,0,.28) 0 2px, transparent 2px 4px), linear-gradient(135deg, #b89a62, #8c7040); }
+.grille::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 46%, rgba(0,0,0,.42) 0 34%, transparent 35%); }
+.badge { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 1; padding: 5px 12px; border-radius: 3px; background: linear-gradient(#e2c477, #a8843c); color: var(--ink); font: italic 700 13px Georgia, serif; letter-spacing: .04em; box-shadow: 0 2px 3px rgba(0,0,0,.6); white-space: nowrap; }
+.face { display: grid; grid-template-rows: 1fr auto; gap: 14px; min-width: 0; }
+/* dial glass */
+.dial { position: relative; border-radius: 10px; overflow: hidden; box-shadow: inset 0 0 0 4px var(--brass), inset 0 0 0 6px #5a431c, inset 0 0 40px rgba(0,0,0,.75);
+  background: radial-gradient(ellipse at 50% 120%, #ffe7a8 0, #d9a84a 34%, #6e4716 78%, #2c1a08 100%); padding: 16px 20px 0; color: var(--ink); }
+body[data-state="standby"] .dial { filter: brightness(.55) saturate(.7); }
+.plaque { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; height: 46px; white-space: nowrap; padding-right: 40px; }
+.plaque b { font: 700 20px Georgia, serif; letter-spacing: .04em; }
+.plaque span { font: italic 14px/20px Georgia, serif; overflow: hidden; text-overflow: ellipsis; flex: 0 0 100%; order: 3; }
+.plaque span.empty { opacity: .5; }
+.plaque em { font: 700 10px/1 Consolas, monospace; font-style: normal; letter-spacing: .12em; padding: 4px 6px; border: 1px solid var(--ink); border-radius: 2px; }
+body[data-state="nosignal"] .plaque em { background: var(--red); color: #fff; border-color: var(--red); }
+.band { position: relative; height: 48px; margin-top: 8px; border-top: 1px solid rgba(42,26,12,.6); display: grid; align-items: start; }
+.band small { position: absolute; left: -6px; top: 9px; font: 700 10px Consolas, monospace; letter-spacing: .1em; width: 54px; }
+.band.on small { background: var(--ink); color: var(--glow); padding: 2px 3px; left: -9px; top: 7px; }
+.ticks { margin-left: 56px; display: grid; height: 100%; }
+.ticks i { font: 11px/1.1 Georgia, serif; font-style: normal; border-left: 1px solid var(--ink); padding: 3px 0 0 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; opacity: .8; }
+.band.on .ticks i { opacity: 1; font-weight: 700; }
+.ticks i.e { opacity: .35; font-style: italic; }
+.t8 { grid-template-columns: repeat(8, 1fr); }
+.t14 { grid-template-columns: repeat(14, 1fr); }
+.t14 i { font-size: 0; }                                   /* too many to label: ticks only, the plaque names the one under the needle */
+.t30 { grid-template-columns: repeat(30, 1fr); }
+.t30 i { font-size: 0; }
+.needle { position: absolute; top: 64px; bottom: 0; left: calc(20px + 56px + (100% - 96px) * .1875); width: 2px; background: var(--red); box-shadow: 0 0 6px rgba(216,64,42,.9); transition: left .6s cubic-bezier(.3,.1,.2,1); }
+body[data-state="tuning"] .needle { animation: hunt .35s ease-in-out infinite alternate; }
+@keyframes hunt { to { transform: translateX(5px); } }
+/* magic eye: the tuning indicator valve */
+.eye { position: absolute; right: 14px; top: 12px; width: 30px; height: 30px; border-radius: 50%; background: conic-gradient(from 180deg, #0c2a10 0 40deg, #5dff7a 40deg 320deg, #0c2a10 320deg); box-shadow: 0 0 0 3px #2a1a0c, 0 0 10px rgba(93,255,122,.6); }
+body[data-state="tuning"] .eye { background: conic-gradient(from 180deg, #0c2a10 0 110deg, #5dff7a 110deg 250deg, #0c2a10 250deg); animation: flick .3s steps(2) infinite; }
+body[data-state="standby"] .eye { background: #0c2a10; box-shadow: 0 0 0 3px #2a1a0c; }
+body[data-state="nosignal"] .eye { background: conic-gradient(from 180deg, #0c2a10 0 170deg, #5dff7a 170deg 190deg, #0c2a10 190deg); }
+@keyframes flick { 50% { opacity: .7; } }
+.eye::after { content: ''; position: absolute; inset: 9px; border-radius: 50%; background: #06140a; }
+/* knobs + keys */
+.ctl { display: grid; grid-template-columns: 92px 1fr 92px; gap: 16px; align-items: center; }
+.knob { text-align: center; font: 700 10px Consolas, monospace; letter-spacing: .14em; color: #f0dcb4; }
+.knob i { display: block; width: 74px; height: 74px; margin: 0 auto 6px; border-radius: 50%; position: relative; background: radial-gradient(circle at 35% 30%, #fff8e0, var(--ivory) 40%, #b9a878 100%); box-shadow: 0 5px 8px rgba(0,0,0,.6), inset 0 0 0 5px rgba(0,0,0,.08), 0 0 0 4px var(--brass); }
+.knob i::after { content: ''; position: absolute; left: 50%; top: 6px; width: 3px; height: 20px; margin-left: -1.5px; background: var(--ink); border-radius: 2px; transform-origin: 50% 31px; transform: rotate(var(--a, 40deg)); }
+.keys { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.key { height: 52px; border-radius: 3px 3px 7px 7px; display: grid; place-items: center; text-align: center; font: 700 10px/1.3 Consolas, monospace; letter-spacing: .1em; color: var(--ink); background: linear-gradient(#fff8e0, var(--ivory) 55%, #cdbd8e); box-shadow: 0 5px 0 #6a5a30, 0 7px 8px rgba(0,0,0,.6); }
+.key.dn { transform: translateY(4px); box-shadow: 0 1px 0 #6a5a30, 0 2px 3px rgba(0,0,0,.6); background: linear-gradient(#e8d9aa, #cdbd8e); }
+.key.pw { background: linear-gradient(#e8604a, #a82a18); color: #fff3e0; box-shadow: 0 5px 0 #5a1408, 0 7px 8px rgba(0,0,0,.6); }
+body[data-state="onair"] .key.pw, body[data-state="tuning"] .key.pw { transform: translateY(4px); box-shadow: 0 1px 0 #5a1408, 0 2px 3px rgba(0,0,0,.6); }
+
+/* ---- log card drawer (search / long lists) ---- */
+.card { width: 900px; padding: 16px 22px; border-radius: 4px; background: #efe3c4; color: #2a1a0c; font-family: Georgia, serif; box-shadow: 0 6px 14px rgba(0,0,0,.5); background-image: repeating-linear-gradient(transparent 0 27px, rgba(60,90,140,.28) 27px 28px); background-position: 0 50px; }
+.card .hd { display: flex; gap: 14px; align-items: baseline; height: 34px; }
+.card .hd b { font: italic 700 17px Georgia, serif; }
+.card .hd span { font: 700 10px Consolas, monospace; letter-spacing: .12em; padding: 3px 6px; border: 1px solid #2a1a0c; border-radius: 2px; }
+.card .hd span.on { background: #2a1a0c; color: #efe3c4; }
+.card .hd .q { flex: 1; border: 0; border-bottom: 1px solid #2a1a0c; border-radius: 0; font: italic 13px Georgia, serif; letter-spacing: 0; opacity: .6; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 34px; }
+.r { display: grid; grid-template-columns: 22px 1fr auto 16px; gap: 8px; height: 28px; align-items: center; font-size: 15px; }
+.r small { font: 10px Consolas, monospace; opacity: .7; }
+.r i { font-style: normal; color: #b8352a; }
+.r.now { font-weight: 700; }
+.r.now::before { content: '\25B6'; font-size: 10px; }
+.r:not(.now)::before { content: ''; }
+
+/* ---- mini: dial strip ---- */
+.strip { width: 400px; height: 120px; border-radius: 12px; padding: 10px; display: grid; grid-template-columns: 1fr 64px; gap: 10px;
+  background: repeating-linear-gradient(88deg, #7a4a24 0 9px, #84522a 9px 12px, #56321a 12px 24px, #6a3f20 24px 31px); box-shadow: 0 10px 22px rgba(0,0,0,.6), inset 0 0 0 2px rgba(40,18,6,.6); font-family: Georgia, serif; }
+.strip .dial { padding: 8px 12px 0; }
+.strip .plaque { height: 22px; padding-right: 0; flex-wrap: nowrap; }
+.strip .plaque b { font-size: 15px; }
+.strip .plaque span { font-size: 12px; }
+.strip .band { height: 30px; margin-top: 6px; }
+.strip .band small { display: none; }
+.strip .ticks { margin-left: 0; }
+.strip .ticks i { font-size: 12px; font-weight: 700; text-align: center; padding-left: 0; }
+.strip .needle { top: 34px; left: calc(12px + (100% - 24px) * .1875); }
+.strip .eye { display: none; }
+.strip .knob i { width: 52px; height: 52px; margin-top: 14px; }
+.strip .knob i::after { height: 14px; transform-origin: 50% 20px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>TIMBER — wooden analog receiver</h1>
+  <p class="lede">A walnut table radio with a backlit slide-rule dial, speaker cloth, ivory piano keys and a magic-eye tuning valve. The dial is the browsing control: each band key puts a different set of stations on the scale, and the red needle is always on the one you are hearing.</p>
+
+  <h2>Full — 900 × 400 (fixed landscape)</h2>
+  <div class="stage">
+    <div class="dev"><p class="geom">landscape, fixed · log-card drawer opens below (+ 280 px)</p>
+      <div class="rx">
+        <div class="grille"><span class="badge">Radio-Tron &ldquo;Timber&rdquo;</span></div>
+        <div class="face">
+          <div class="dial">
+            <div class="plaque"><b data-b="station"></b><span data-b="song" data-empty="No song title received"></span><em data-b="status"></em></div>
+            <div class="band on"><small>PRESETS</small><div class="ticks t8"><i>Lisboa</i><i>Kosmos</i><i>N. Train</i><i>Manila</i><i>D. Drift</i><i>Nordlys</i><i class="e">empty</i><i>Tokyo</i></div></div>
+            <div class="band"><small>FAVES</small><div class="ticks t14"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+            <div class="band"><small>WORLD</small><div class="ticks t30"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+            <div class="needle"></div><div class="eye"></div>
+          </div>
+          <div class="ctl">
+            <div class="knob"><i style="--a:38deg"></i>VOLUME</div>
+            <div class="keys">
+              <span class="key pw">ON<br>OFF</span><span class="key dn">PRE-<br>SETS</span><span class="key">FAVES</span><span class="key">WORLD</span><span class="key">LOG<br>CARD</span><span class="key">SCAN</span>
+            </div>
+            <div class="knob"><i style="--a:-64deg"></i>TUNING</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h3>How it maps to the live radio</h3>
+      <ul>
+        <li><b>Dial scale = a list, not frequencies.</b> No MHz/kHz numbers are printed, because internet stations have none. Each tick is one station of the selected band. <span class="tag no">no fake frequencies</span></li>
+        <li><b>TUNING knob</b> (drag, wheel, ←/→) moves the needle one station at a time; it tunes after a 400 ms rest so spinning past stations does not open ten streams. <span class="tag new">new</span></li>
+        <li><b>Band keys</b>: PRESETS (8 named ticks) · FAVES (up to 48) · WORLD (the current Browse results page). Latching, like a real band switch. <span class="tag real">existing lists</span></li>
+        <li><b>Magic eye</b> = transport state: dark (standby), flickering half-open (tuning), fully closed green ring (on air), a thin sliver (no signal). <span class="tag real">data-state</span></li>
+        <li><b>Plaque</b>: station, then the song in italics once a title has been received; until then "No song title received". <span class="tag real">rr:meta</span></li>
+        <li><b>VOLUME knob</b>: drag vertically or wheel; arrow keys still work. Rotary was "deferred" in Direction A (D7) — this skin is where it belongs. <span class="tag new">new control, same setVolume</span></li>
+        <li>Between-station static uses the existing tuning-static SFX. <span class="tag real">sfx.js</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Browsing — the log card (drawer for search and long lists)</h2>
+  <div class="stage">
+    <div class="dev"><p class="geom">900 wide · a dial cannot search, so the card can</p>
+      <div class="card">
+        <div class="hd"><b>Station log</b><span class="on">WORLD</span><span>FAVES 14</span><span>HISTORY</span><span>HEARD</span><span class="q">search&hellip;</span><span>FILTER</span></div>
+        <div class="cols">
+          <div class="r"><span>Radio Lisboa 91.6</span><small>PT &middot; MP3 128</small><i>&hearts;</i></div>
+          <div class="r"><span>Tokyo City Pop</span><small>JP &middot; MP3 128</small><i></i></div>
+          <div class="r now"><span>Kosmos FM</span><small>PT &middot; AAC 128</small><i>&hearts;</i></div>
+          <div class="r"><span>Radio Sert&atilde;o</span><small>BR &middot; MP3 96</small><i></i></div>
+          <div class="r"><span>Night Train Jazz</span><small>US &middot; MP3 192</small><i></i></div>
+          <div class="r"><span>Highlife Classics</span><small>GH &middot; MP3 128</small><i></i></div>
+          <div class="r"><span>Manila Easy 96.3</span><small>PH &middot; AAC 64</small><i></i></div>
+          <div class="r"><span>Baltic News Radio</span><small>LT &middot; AAC 96</small><i></i></div>
+          <div class="r"><span>Nordlys Klassisk</span><small>NO &middot; MP3 320</small><i></i></div>
+          <div class="r"><span>Cumbia Sin Fin</span><small>CO &middot; MP3 128</small><i></i></div>
+          <div class="r"><span>Deep Drift Ambient</span><small>DE &middot; AAC 128</small><i>&hearts;</i></div>
+          <div class="r"><span>Alpine Folk</span><small>CH &middot; MP3 128</small><i></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <ul>
+        <li>Opening the card grows the window downward; closing it returns to 900×400. Search results become the WORLD band on the dial.</li>
+        <li>16 rows in two columns at 15 px serif — more than Browse shows today at 430×660.</li>
+        <li>"HEARD" is the LOG tab (song titles), renamed in this skin's voice only.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Mini — dial strip, 400 × 120</h2>
+  <div class="stage">
+    <div class="dev"><p class="geom">preset band + plaque + volume knob</p>
+      <div class="strip">
+        <div class="dial">
+          <div class="plaque"><b data-b="station"></b></div>
+          <div class="band on"><div class="ticks t8"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i class="e">7</i><i>8</i></div></div>
+          <div class="needle"></div>
+        </div>
+        <div class="knob"><i style="--a:38deg"></i></div>
+      </div>
+    </div>
+    <div class="notes">
+      <ul>
+        <li>Ticks are numbered P1–P8 (names do not fit at a readable size in 35 px cells; the plaque names the one under the needle). Click a tick to tune that preset; ←/→ step, as today. Click the plaque = play/pause.</li>
+        <li>The plaque alternates station and song every 8 s, as today's mini does on its single title line.</li>
+        <li>Half the height of today's mini (400×250 → 400×120): another per-skin mini size.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+<script src="sim.js"></script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DECK — cassette boombox</title>
+<link rel="stylesheet" href="sim.css">
+<style>
+/* CONCEPT SIMULATION — 80s boombox. Reels show "on air", never tape position:
+   both spools stay the same size and there are no REW / FF keys. */
+.bb { --sil:#c9ccd2; --sil2:#8e929b; --blk:#17181b; --red:#e23b2a; --amb:#ffb648; --grn:#6dff8f;
+  width: 880px; height: 420px; border-radius: 16px; padding: 14px; position: relative;
+  background: linear-gradient(#dfe1e6, var(--sil) 30%, var(--sil2)); box-shadow: 0 16px 34px rgba(0,0,0,.65), inset 0 2px 0 #fff, inset 0 -3px 0 rgba(0,0,0,.25);
+  display: grid; grid-template-columns: 210px 1fr 210px; gap: 14px; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; }
+.spk { border-radius: 10px; background: var(--blk); position: relative; box-shadow: inset 0 0 0 3px #3a3c42; }
+.spk::before { content: ''; position: absolute; left: 50%; top: 50%; width: 180px; height: 180px; margin: -90px; border-radius: 50%;
+  background: radial-gradient(circle, #2a2b2f 0 14%, #0c0c0e 15% 30%, #232428 31% 33%, #121214 34% 82%, #6c6f76 83% 86%, #2a2b2f 87%);
+  box-shadow: 0 0 0 4px #0c0c0e; transform: scale(calc(1 + var(--lvl, 0) * .025)); }
+.spk::after { content: ''; position: absolute; left: 50%; top: 26px; width: 44px; height: 44px; margin-left: -22px; border-radius: 50%; background: radial-gradient(circle, #2a2b2f 0 30%, #0c0c0e 32% 70%, #55585f 72% 80%, #1c1d20 82%); }
+.spk b { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font: 700 10px Consolas, monospace; letter-spacing: .2em; color: #7d8088; }
+.mid { display: grid; grid-template-rows: 78px 1fr 58px; gap: 10px; min-width: 0; }
+/* tuner strip */
+.tuner { border-radius: 6px; background: #0b0906; box-shadow: inset 0 0 0 2px #2a2b2f, inset 0 0 16px #000; padding: 8px 12px; display: grid; grid-template-columns: 1fr 110px; gap: 12px; color: var(--amb); font-family: 'VT323', monospace; text-shadow: 0 0 6px rgba(255,182,72,.5); }
+.tuner .t { min-width: 0; }
+.tuner .t b { display: block; font-weight: 400; font-size: 24px; line-height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tuner .t span { display: block; font-size: 17px; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .85; }
+.tuner .t span.empty { opacity: .4; }
+.tuner .t small { display: flex; gap: 10px; font: 8px/14px 'Press Start 2P'; }
+body[data-state="nosignal"] .tuner .t small em { color: var(--red); }
+.tuner em { font-style: normal; }
+/* VU meters (two needles, one mono-summed level each side: honest about what the analyser gives) */
+.vu { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.vu i { border-radius: 3px; background: linear-gradient(#fff3d0, #e2c98a); position: relative; overflow: hidden; box-shadow: inset 0 0 0 1px #6a5a30; }
+.vu i::before { content: ''; position: absolute; left: 8%; right: 8%; top: 30%; height: 60%; border-radius: 50% 50% 0 0 / 100% 100% 0 0; border: 1px solid #2a1c06; border-bottom: 0; border-right-color: var(--red); }
+.vu i::after { content: ''; position: absolute; left: 50%; bottom: -4px; width: 1.5px; height: 46px; background: #17181b; transform-origin: 50% 100%; transform: rotate(calc(-42deg + var(--lvl, 0) * 78deg)); }
+.vu i:last-child::after { transform: rotate(calc(-42deg + var(--lvl, 0) * 70deg)); }
+/* cassette door */
+.door { border-radius: 8px; background: linear-gradient(#2a2b2f, #17181b); box-shadow: inset 0 0 0 2px #55585f, inset 0 3px 10px #000; display: grid; place-items: center; position: relative; }
+.door::after { content: ''; position: absolute; inset: 6px; border-radius: 5px; background: linear-gradient(120deg, rgba(255,255,255,.14), transparent 30%, transparent 70%, rgba(255,255,255,.06)); pointer-events: none; }
+.tape { width: 300px; height: 176px; border-radius: 7px; background: linear-gradient(#3a3c42, #232428); box-shadow: inset 0 0 0 2px #0c0c0e, inset 0 1px 0 3px rgba(255,255,255,.08); position: relative; }
+.jl { position: absolute; left: 14px; right: 14px; top: 12px; height: 114px; border-radius: 4px; background: linear-gradient(#fff8e6, #efe3c4); box-shadow: inset 0 0 0 1px #b9a878; }
+.jl::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 9px; border-radius: 4px 4px 0 0; background: repeating-linear-gradient(90deg, var(--red) 0 22px, #f0a020 22px 44px, #2a7a9a 44px 66px); }
+.jl b { position: absolute; left: 12px; right: 12px; top: 9px; font: italic 700 17px/1.7 'Segoe Print', 'Comic Sans MS', cursive; color: #1c2a6a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jl small { position: absolute; left: 12px; bottom: 5px; font: 700 10px Consolas, monospace; letter-spacing: .12em; color: #6a5a30; }
+.jl small + small { left: auto; right: 12px; }
+.win { position: absolute; left: 50%; top: 54px; width: 176px; height: 50px; margin-left: -88px; border-radius: 27px; background: #17181b; box-shadow: inset 0 0 0 2px #6a5a30; display: flex; justify-content: space-between; align-items: center; padding: 0 9px; }
+.win::after { content: ''; position: absolute; left: 50px; right: 50px; top: 14px; bottom: 14px; background: linear-gradient(#4a2d18, #2a180c); border-radius: 2px; }
+.reel { width: 36px; height: 36px; border-radius: 50%; background: repeating-conic-gradient(#e8eaee 0 20deg, #17181b 20deg 60deg); box-shadow: 0 0 0 3px #4a2d18, 0 0 0 4px #17181b; -webkit-mask: radial-gradient(circle, transparent 0 22%, #000 23%); mask: radial-gradient(circle, transparent 0 22%, #000 23%); }
+body[data-state="onair"] .reel { animation: rev 2.4s linear infinite; }
+@keyframes rev { to { transform: rotate(360deg); } }
+.tape .scr { position: absolute; bottom: 8px; left: 50%; width: 150px; margin-left: -75px; height: 30px; border-radius: 3px 3px 12px 12px; background: #1c1d20; box-shadow: inset 0 0 0 1px #55585f; }
+.cnt { position: absolute; right: 10px; top: 5px; z-index: 2; font: 15px/1 'VT323', monospace; color: #fff; background: #0c0c0e; padding: 3px 5px; border-radius: 2px; box-shadow: inset 0 0 0 1px #55585f; }
+.cnt small { font: 8px 'Press Start 2P'; color: #8e929b; margin-right: 5px; }
+/* piano keys */
+.keys { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.key { border-radius: 3px 3px 6px 6px; display: grid; place-items: center; text-align: center; font: 700 10px/1.3 Consolas, monospace; letter-spacing: .08em; color: #17181b; background: linear-gradient(#fafbfc, #c9ccd2 60%, #9a9da5); box-shadow: 0 5px 0 #55585f, 0 7px 8px rgba(0,0,0,.5); }
+.key.play { background: linear-gradient(#ffd98a, #e2a43a); }
+body[data-state="onair"] .key.play, body[data-state="tuning"] .key.play { transform: translateY(4px); box-shadow: 0 1px 0 #55585f, 0 2px 3px rgba(0,0,0,.5); }
+/* side panel: volume + lamps */
+.side { position: absolute; right: 24px; top: 24px; }
+.dials { position: absolute; left: 14px; right: 14px; bottom: 14px; display: none; }
+.volk { position: absolute; top: 250px; left: 50%; width: 64px; height: 64px; margin-left: -32px; border-radius: 50%; z-index: 2; background: radial-gradient(circle at 35% 30%, #fff, #c9ccd2 45%, #6c6f76); box-shadow: 0 4px 6px #000, 0 0 0 3px #17181b, 0 0 0 5px #6c6f76; }
+.volk::after { content: ''; position: absolute; left: 50%; top: 6px; width: 3px; height: 16px; margin-left: -1.5px; background: var(--red); border-radius: 2px; transform-origin: 50% 26px; transform: rotate(40deg); }
+.volcap { position: absolute; top: 326px; left: 0; right: 0; text-align: center; z-index: 2; font: 700 10px Consolas, monospace; letter-spacing: .2em; color: #c9ccd2; }
+
+/* ---- tape shelf (browse) ---- */
+.shelf { width: 880px; padding: 12px; border-radius: 8px; background: #2a180c; box-shadow: inset 0 0 0 3px #4a2d18, inset 0 8px 20px rgba(0,0,0,.6); font-family: 'Segoe UI', sans-serif; }
+.shelf .bar { display: flex; gap: 6px; margin-bottom: 10px; font: 700 10px Consolas, monospace; letter-spacing: .1em; color: #c9a878; align-items: center; }
+.shelf .bar span { padding: 5px 8px; border-radius: 3px; background: #4a2d18; }
+.shelf .bar span.on { background: #ffb648; color: #17181b; }
+.shelf .bar .q { flex: 1; background: #17100a; font-weight: 400; color: #8a6d50; }
+.spines { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 12px; }
+.sp { height: 26px; border-radius: 2px; display: grid; grid-template-columns: 10px 1fr auto 14px; gap: 8px; align-items: center; padding: 0 8px 0 0; background: linear-gradient(#fff8e6, #e8dcc0); color: #1c2a6a; box-shadow: 0 2px 0 rgba(0,0,0,.5); overflow: hidden; }
+.sp::before { content: ''; align-self: stretch; background: var(--c, #e23b2a); }
+.sp b { font: italic 700 13px 'Segoe Print', 'Comic Sans MS', cursive; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp small { font: 700 10px Consolas, monospace; color: #6a5a30; letter-spacing: .08em; }
+.sp i { font-style: normal; color: #e23b2a; }
+.sp.now { outline: 2px solid #ffb648; outline-offset: 1px; }
+
+/* ---- mini: pocket player ---- */
+.pocket { width: 400px; height: 110px; border-radius: 10px; padding: 8px; display: grid; grid-template-columns: 150px 1fr; gap: 8px; background: linear-gradient(#dfe1e6, #c9ccd2 30%, #8e929b); box-shadow: 0 10px 22px rgba(0,0,0,.6), inset 0 2px 0 #fff; font-family: 'Segoe UI', sans-serif; }
+.pocket .door { border-radius: 5px; }
+.pocket .win { position: static; margin: 0; width: 124px; height: 44px; }
+.pocket .win::after { left: 40px; right: 40px; top: 12px; bottom: 12px; }
+.pocket .door { position: relative; }
+.pocket .reel { width: 30px; height: 30px; }
+.pocket .r { display: grid; grid-template-rows: 1fr 34px; gap: 6px; min-width: 0; }
+.pocket .tuner { grid-template-columns: 1fr; padding: 4px 8px; }
+.pocket .tuner .t b { font-size: 20px; line-height: 18px; }
+.pocket .tuner .t span { font-size: 15px; line-height: 15px; }
+.pocket .keys { grid-template-columns: repeat(5, 1fr); }
+.pocket .key { box-shadow: 0 3px 0 #55585f; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>DECK — cassette boombox</h1>
+  <p class="lede">A silver two-speaker boombox. The cassette in the door is the station you are tuned to, with its name hand-written on the label; the reels turn while it is on air; favourites live on a tape shelf. It replaces the current BOOMBOX colour theme's small CSS reels with a whole device.</p>
+
+  <h2>Full — 880 × 420 (fixed landscape)</h2>
+  <div class="stage">
+    <div class="dev"><p class="geom">landscape, fixed · tape shelf opens below (+ 260 px)</p>
+      <div class="bb">
+        <div class="spk"><b>L</b></div>
+        <div class="mid">
+          <div class="tuner">
+            <div class="t"><b data-b="station"></b><span data-b="song" data-empty="No song title received"></span><small><em data-b="state"></em><span data-b="meta" style="display:inline;font:inherit;opacity:.7"></span></small></div>
+            <div class="vu"><i></i><i></i></div>
+          </div>
+          <div class="door">
+            <span class="cnt"><small>ON AIR</small><span data-b="elapsed"></span></span>
+            <div class="tape">
+              <div class="jl"><b data-b="station"></b><small>P2 &middot; SIDE A</small><small>AAC 128 &middot; PT</small></div>
+              <div class="win"><span class="reel"></span><span class="reel"></span></div>
+              <div class="scr"></div>
+            </div>
+          </div>
+          <div class="keys">
+            <span class="key play">&#9654; PLAY</span><span class="key">&#9632; STOP</span><span class="key">MUTE</span><span class="key">&#9664; TAPE</span><span class="key">TAPE &#9654;</span><span class="key">SCAN</span><span class="key">&#9167; SHELF</span>
+          </div>
+        </div>
+        <div class="spk"><b>R</b><span class="volk"></span><span class="volcap">VOLUME</span></div>
+      </div>
+    </div>
+    <div class="notes">
+      <h3>How it maps to the live radio</h3>
+      <ul>
+        <li><b>Reels turn only while on air</b> and both spools stay the same size. There is no tape counter that implies position: the door counter is labelled <b>ON AIR</b> and counts session time. <span class="tag no">no tape position</span></li>
+        <li><b>No REW, FF or REC keys.</b> The keys that would be rewind/fast-forward are <b>◀ TAPE / TAPE ▶</b> = previous/next preset. Recording is out of scope (Direction A "Rejected"). <span class="tag real">stepPreset</span> <span class="tag no">no rewind</span></li>
+        <li><b>⏏ SHELF</b> (the eject key) opens the tape shelf = browse. Choosing a tape "loads" it: the door flips, static burst, new label. <span class="tag new">new animation</span></li>
+        <li><b>VU needles</b> follow the real analyser level under the Tauri proxy; they rest at zero in a plain browser. Both needles show the same mono-summed level today — true L/R needs a channel splitter (small, flagged). <span class="tag real">analyser</span> <span class="tag new">L/R split</span></li>
+        <li><b>Speaker cones</b> pulse subtly with level; off under reduced-motion.</li>
+        <li><b>Label</b>: station name, preset slot, codec/bitrate/country. "SIDE A" is decoration and never flips.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Browsing — the tape shelf</h2>
+  <div class="stage">
+    <div class="dev"><p class="geom">880 wide · spine colour = stable hash of station id</p>
+      <div class="shelf">
+        <div class="bar"><span class="on">BROWSE</span><span>FAVES 14</span><span>HISTORY</span><span>LOG</span><span class="q">search&hellip;</span><span>FILTER</span><span>MORE</span></div>
+        <div class="spines">
+          <div class="sp" style="--c:#e8c860"><b>Radio Lisboa 91.6</b><small>PT MP3 128</small><i>&hearts;</i></div>
+          <div class="sp" style="--c:#f0a070"><b>Tokyo City Pop</b><small>JP MP3 128</small><i></i></div>
+          <div class="sp now" style="--c:#e23b2a"><b>Kosmos FM</b><small>PT AAC 128</small><i>&hearts;</i></div>
+          <div class="sp" style="--c:#2e5a34"><b>Radio Sert&atilde;o</b><small>BR MP3 96</small><i></i></div>
+          <div class="sp" style="--c:#24406a"><b>Night Train Jazz</b><small>US MP3 192</small><i></i></div>
+          <div class="sp" style="--c:#d8a020"><b>Highlife Classics</b><small>GH MP3 128</small><i></i></div>
+          <div class="sp" style="--c:#7fb8a8"><b>Manila Easy 96.3</b><small>PH AAC 64</small><i></i></div>
+          <div class="sp" style="--c:#8a93a8"><b>Baltic News Radio</b><small>LT AAC 96</small><i></i></div>
+          <div class="sp" style="--c:#b88ac8"><b>Nordlys Klassisk</b><small>NO MP3 320</small><i></i></div>
+          <div class="sp" style="--c:#a8324a"><b>Cumbia Sin Fin</b><small>CO MP3 128</small><i></i></div>
+          <div class="sp" style="--c:#3a2a4a"><b>Deep Drift Ambient</b><small>DE AAC 128</small><i>&hearts;</i></div>
+          <div class="sp" style="--c:#4a6a3a"><b>Alpine Folk</b><small>CH MP3 128</small><i></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <ul>
+        <li>A list in costume: one tape spine per station, 26 px rows, two columns → 16+ visible. Same tabs, search and filters as the engine provides everywhere.</li>
+        <li>Presets P1–P8 are the first eight spines of FAVES with a slot number, and ◀ TAPE / TAPE ▶ walks them.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Mini — pocket player, 400 × 110</h2>
+  <div class="stage">
+    <div class="dev"><p class="geom">cassette window + two-line display + five keys</p>
+      <div class="pocket">
+        <div class="door"><div class="win" style="position:absolute;left:50%;top:50%;margin:-22px 0 0 -62px"><span class="reel"></span><span class="reel"></span></div></div>
+        <div class="r">
+          <div class="tuner"><div class="t"><b data-b="station"></b><span data-b="song" data-empty=""></span></div></div>
+          <div class="keys"><span class="key play">&#9654;</span><span class="key">&#9632;</span><span class="key">&#9664;</span><span class="key">&#9654;&#9654;|</span><span class="key">VOL</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <ul>
+        <li>Everything today's mini offers (play, stop, preset step, volume, song line) in under half the height.</li>
+        <li>Wheel = volume; the VOL key opens a small fader for mouse-only use.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+<script src="sim.js"></script>
+</body>
+</html>

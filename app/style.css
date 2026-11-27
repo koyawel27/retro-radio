@@ -90,6 +90,35 @@ body[data-theme="crt"] {
   --lamp-red: #ff4b3e;
 }
 
+/* ---------------- spacing + outline system (T8.2) ----------------
+   ONE outline: every pressable control and every panel frame draws a
+   --line (2 px) border in the theme's ink; raised keys add a --drop (2 px)
+   hard drop below (no blur), pressed/latched keys sink by --drop and lose
+   it. Gaps and paddings come from the 4 px scale --s1…--s4. --gut is the
+   window's outer margin and --gap the vertical gap between the major blocks
+   (masthead / LCD / faceplate / preset strip / screen / status bar):
+   8 px compact, 12 px in the B2 wide layout (redefined there). */
+:root {
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --line: 2px;
+  --drop: 2px;
+  --gut: var(--s2);
+  --gap: var(--s2);
+  --radius: 4px;
+  --ctl: 26px;          /* small keys, tabs, search field, selects */
+}
+/* composites live on body: the theme palette is set on body[data-theme], and
+   a var() inside a custom property resolves where it is declared */
+body {
+  /* raised moulded bevel (inside the border) + the one hard drop */
+  --bevel: inset -2px -2px 0 var(--plastic-lo), inset 2px 2px 0 var(--plastic-hi);
+  --bevel-in: inset 2px 2px 0 var(--plastic-lo), inset -2px -2px 0 var(--plastic-hi);
+  --raised: var(--bevel), 0 var(--drop) 0 var(--ink);
+}
+
 /* ---------------- base ---------------- */
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -144,18 +173,19 @@ body {
 /* ---------- pixel chrome utilities ---------- */
 
 .px-inset {
-  border: 3px solid var(--ink);
-  box-shadow: inset 0 0 0 2px var(--edge), 0 0 0 1px #000;
+  border: var(--line) solid var(--ink);
 }
+/* the LCD keeps its 2 px glass bezel (theme edge) inside the one outline */
+.lcd.px-inset { box-shadow: inset 0 0 0 2px var(--edge); }
 
 /* ---------- titlebar (one row) ---------- */
 
 .masthead {
   display: flex; align-items: center; justify-content: space-between;
-  height: 40px;
-  padding: 0 10px;
+  height: 36px;
+  padding: 0 var(--gut);
   background: linear-gradient(180deg, var(--head-a), var(--head-b));
-  border-bottom: 3px solid var(--ink);
+  border-bottom: var(--line) solid var(--ink);
   flex: 0 0 auto;
 }
 .logo { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -200,30 +230,32 @@ body {
   font-size: 8px; color: var(--accent); margin-top: 4px; letter-spacing: 1px;
   white-space: nowrap;
 }
-.mast-right { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+.mast-right { display: flex; align-items: center; gap: var(--s2); flex: 0 0 auto; }
 
 /* compact SKIN button (wide shows the swatch row instead) */
 .skin-btn {
   display: flex; align-items: center; gap: 6px;
   font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--btn-text);
-  background: var(--plastic); border: 0; border-radius: 4px; cursor: pointer;
-  padding: 5px 8px 4px;
-  box-shadow: inset -2px -2px 0 var(--plastic-lo), inset 2px 2px 0 var(--plastic-hi), 0 0 0 2px #000;
+  background: var(--plastic); border: var(--line) solid var(--ink);
+  border-radius: var(--radius); cursor: pointer;
+  height: 24px; padding: 0 var(--s2);
+  box-shadow: var(--bevel);
 }
 .skin-btn:hover:not(:disabled) { filter: brightness(1.15); }
 .skin-chip {
-  width: 14px; height: 14px; border-radius: 2px;
+  width: 12px; height: 12px; border-radius: 2px;
   background: linear-gradient(135deg, #161a10 50%, #3dff6e 50%);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
 }
-.skins { display: none; gap: 6px; align-items: center; }
+.skins { display: none; gap: var(--s2); align-items: center; }
 .skin {
-  width: 16px; height: 16px; padding: 0; border: 0; border-radius: 3px; cursor: pointer;
-  box-shadow: 0 0 0 2px #000, inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+  width: 20px; height: 20px; padding: 0; cursor: pointer;
+  border: var(--line) solid var(--ink); border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
 }
-.skin.active { box-shadow: 0 0 0 2px #000, inset 0 0 0 2px rgba(255, 255, 255, 0.75); }
+.skin.active { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.8); }
 .power-led {
-  width: 12px; height: 12px; border: 2px solid #000;
+  width: 12px; height: 12px; border: var(--line) solid var(--ink);
   background: var(--led-off); box-shadow: inset 1px 1px 0 rgba(255,255,255,.3);
 }
 .power-led.on {
@@ -233,21 +265,17 @@ body {
 
 /* frameless-window controls (custom titlebar). Hidden in a plain browser —
    only the real shell has window chrome to control. */
-.win-controls { display: none; align-items: center; gap: 4px; }
+.win-controls { display: none; align-items: center; gap: var(--s1); }
 body.tauri .win-controls { display: flex; }
 .win-btn {
   width: 22px; height: 18px; padding: 0;
   display: flex; align-items: center; justify-content: center;
   background: var(--plastic); color: var(--btn-text);
-  border: 0; border-radius: 4px; cursor: pointer;
-  box-shadow: inset -2px -2px 0 var(--plastic-lo), inset 2px 2px 0 var(--plastic-hi),
-              0 0 0 2px #000;
+  border: var(--line) solid var(--ink); border-radius: var(--radius); cursor: pointer;
+  box-shadow: var(--bevel);
 }
 .win-btn:hover:not(:disabled) { background: var(--hover-bg); }
-.win-btn:active:not(:disabled) {
-  box-shadow: inset 2px 2px 0 var(--plastic-lo), inset -2px -2px 0 var(--plastic-hi),
-              0 0 0 2px #000;
-}
+.win-btn:active:not(:disabled) { box-shadow: var(--bevel-in); }
 .win-btn.close:hover:not(:disabled) { background: var(--primary-bg); color: var(--primary-text); }
 .win-btn:disabled { color: var(--faint); background: var(--panel-2); }
 .win-btn i { display: block; pointer-events: none; }
@@ -264,7 +292,7 @@ body.tauri .win-controls { display: flex; }
 /* ---------- LCD ---------- */
 
 .lcd {
-  margin: 8px 10px 0; padding: 6px 12px; flex: 0 0 auto;
+  margin: var(--gap) var(--gut) 0; padding: var(--s1) var(--s3); flex: 0 0 auto;
   position: relative; overflow: hidden;
   background: linear-gradient(180deg, var(--lcd-bg-a), var(--lcd-bg-b));
 }
@@ -324,10 +352,10 @@ body.tauri .win-controls { display: flex; }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .lcd-song.trans { color: var(--accent); }
-#viz { display: block; width: 100%; height: 32px; margin-top: 4px; }
+#viz { display: block; width: 100%; height: 28px; margin-top: var(--s1); }
 .lcd-statusrow {
-  display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
-  margin-top: 4px;
+  display: flex; justify-content: space-between; align-items: baseline; gap: var(--s2);
+  margin-top: var(--s1);
   font-family: 'Press Start 2P', monospace; font-size: 8px; line-height: 12px;
   color: var(--lcd-dim);
 }
@@ -347,17 +375,17 @@ body.tauri .win-controls { display: flex; }
 /* ---------- deck: faceplate + preset strip ---------- */
 
 .deck {
-  display: flex; flex-direction: column; gap: 6px;
-  margin: 6px 10px 0; flex: 0 0 auto;
+  display: flex; flex-direction: column; gap: var(--gap);
+  margin: var(--gap) var(--gut) 0; flex: 0 0 auto;
 }
 
 /* faceplate: PLAY · STOP · MUTE · fader · readout in one bezel */
 .faceplate {
-  display: flex; align-items: center; gap: 5px;
-  padding: 3px 10px;
+  display: flex; align-items: center; gap: var(--s2);
+  /* 4 px around the keys; the bottom also holds their 2 px drop */
+  padding: var(--s1) var(--s2) calc(var(--s1) + var(--drop));
   background: var(--panel);
-  border: 3px solid var(--ink);
-  box-shadow: inset 0 0 0 2px var(--edge), 0 0 0 1px #000;
+  border: var(--line) solid var(--ink);
   flex: 0 0 auto;
 }
 /* transport state lives here: standby | tuning | onair | nosignal
@@ -365,7 +393,7 @@ body.tauri .win-controls { display: flex; }
 .key {
   position: relative;
   display: flex; align-items: center; justify-content: center; gap: 6px;
-  height: 40px; flex: 0 0 auto; padding: 0 10px;
+  height: 40px; flex: 0 0 auto; padding: 0 var(--s2);
 }
 .key-play { width: 80px; }
 .key-stop .klabel { display: none; }   /* compact: icon only */
@@ -387,8 +415,11 @@ body.tauri .win-controls { display: flex; }
 }
 .k-pause::before { left: 0; }
 .k-pause::after { right: 0; }
-[data-state="onair"] .key-play .k-play { display: none; }
-[data-state="onair"] .key-play .k-pause { display: block; }
+/* icon follows the same truth as the label (lcd.js transport(): .playing ⇔
+   PAUSE), never the LCD status — TUNING while playing is ‖ PAUSE, a stream
+   that ended with ON AIR still on the LCD is ▶ PLAY (T8.1 bug 1) */
+#btnPlay.playing .k-play { display: none; }
+#btnPlay.playing .k-pause { display: block; }
 .k-stop { width: 11px; height: 11px; background: currentColor; }
 .k-mute { width: 13px; height: 11px; position: relative; }
 .k-mute::before {  /* speaker */
@@ -425,10 +456,10 @@ body.tauri .win-controls { display: flex; }
 .lamp {
   position: absolute; top: 4px; right: 4px;
   width: 6px; height: 6px; background: var(--lamp-off);
-  box-shadow: 0 0 0 1px #000;
+  box-shadow: 0 0 0 1px var(--ink);
 }
 [data-state="tuning"] .key-play .lamp { background: var(--lamp-amber); animation: blink 0.5s steps(1) infinite; }
-[data-state="onair"] .key-play .lamp { background: var(--lamp-green); box-shadow: 0 0 0 1px #000, 0 0 6px var(--lamp-green); }
+[data-state="onair"] .key-play .lamp { background: var(--lamp-green); box-shadow: 0 0 0 1px var(--ink), 0 0 6px var(--lamp-green); }
 [data-state="nosignal"] .key-play .lamp { background: var(--lamp-red); animation: blink 0.35s steps(1) infinite; }
 @media (prefers-reduced-motion: reduce) {
   [data-state="tuning"] .key-play .lamp,
@@ -438,17 +469,20 @@ body.tauri .win-controls { display: flex; }
 .key-mute .mlamp {
   position: absolute; top: 4px; right: 4px;
   width: 6px; height: 6px; background: var(--lamp-off);
-  box-shadow: 0 0 0 1px #000;
+  box-shadow: 0 0 0 1px var(--ink);
 }
-.key-mute.pressed .mlamp { background: var(--lamp-red); box-shadow: 0 0 0 1px #000, 0 0 6px var(--lamp-red); }
+.key-mute.pressed .mlamp { background: var(--lamp-red); box-shadow: 0 0 0 1px var(--ink), 0 0 6px var(--lamp-red); }
 
 /* cassette reels (C2): BOOMBOX skin only; spin while body.playing */
 .reels { display: none; gap: 10px; margin-left: auto; padding-right: 4px; }
 body[data-theme="boombox"] .reels { display: flex; }
+/* the reels take ~60px: let the fader give way so the volume readout stays
+   inside .vol instead of overflowing onto the first reel (compact 430px) */
+body[data-theme="boombox"] .vol-slider { min-width: 92px; }
 .reels i {
   width: 20px; height: 20px; border-radius: 50%; box-sizing: border-box;
-  border: 3px dashed var(--red);
-  box-shadow: 0 0 0 2px #000;
+  border: 2px dashed var(--red);
+  box-shadow: inset 0 0 0 2px var(--ink);   /* hub ring inside: no outer ring */
 }
 body.playing .reels i { animation: reel-spin 1.4s steps(8) infinite; }
 @keyframes reel-spin { to { transform: rotate(360deg); } }
@@ -460,37 +494,40 @@ body.playing .reels i { animation: reel-spin 1.4s steps(8) infinite; }
   font-family: 'Press Start 2P', monospace;
   font-size: 10px; color: var(--btn-text); letter-spacing: 1px;
   background: var(--plastic);
-  border: 0; border-radius: 6px; cursor: pointer;
-  box-shadow: inset -3px -3px 0 var(--plastic-lo), inset 3px 3px 0 var(--plastic-hi),
-              0 0 0 3px #000;
+  border: var(--line) solid var(--ink); border-radius: var(--radius); cursor: pointer;
+  box-shadow: var(--raised);
 }
 .btn:hover:not(:disabled) { filter: brightness(1.15); }   /* one step lighter */
+/* pressed / latched: the key sinks by its drop and loses it */
 .btn:active, .btn.pressed {
-  transform: translate(2px, 2px);
-  box-shadow: inset 3px 3px 0 var(--plastic-lo), inset -3px -3px 0 var(--plastic-hi),
-              0 0 0 3px #000;
+  transform: translateY(var(--drop));
+  box-shadow: var(--bevel-in);
 }
 .btn:disabled {
   color: var(--faint); cursor: default; background: var(--panel-2);
-  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.35), inset 2px 2px 0 rgba(255, 255, 255, 0.05),
-              0 0 0 3px #000;
+  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.35), inset 2px 2px 0 rgba(255, 255, 255, 0.05);
 }
 .btn:disabled:active { transform: none; }
 .btn-primary { background: var(--primary-bg); color: var(--primary-text); }
-.btn-tiny { font-size: 8px; padding: 9px 10px 8px; border-radius: 5px; }
+/* small keys: one height (--ctl) in the header and list footer */
+.btn-tiny {
+  font-size: 8px; height: var(--ctl); padding: 0 var(--s2);
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 0 auto; white-space: nowrap;
+}
 #btnPlay.playing { background: var(--playing-bg); color: var(--playing-text); }
 
 /* segmented volume fader: painted from --vol (audio.js), native input on top */
-.vol { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; }
+.vol { display: flex; align-items: center; gap: var(--s2); flex: 1 1 auto; min-width: 0; }
 .vol-slider { position: relative; flex: 1 1 auto; min-width: 120px; height: 26px; }
 .vol-track {
   position: absolute; left: 2px; right: 2px; top: 50%; height: 12px;
   transform: translateY(-50%);
   background: var(--field-bg);
-  box-shadow: inset 0 0 0 2px #000, inset 0 0 0 3px var(--field-edge);
+  border: var(--line) solid var(--ink);
 }
 .vol-fill {
-  position: absolute; left: 4px; top: 50%; height: 12px;
+  position: absolute; left: 4px; top: 50%; height: 8px;
   transform: translateY(-50%);
   width: calc(var(--vol, 80%) - 8px);
   background: repeating-linear-gradient(90deg, var(--accent) 0 8px, transparent 8px 12px);
@@ -505,63 +542,80 @@ body.playing .reels i { animation: reel-spin 1.4s steps(8) infinite; }
 .vol-slider input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none; appearance: none;
   width: 14px; height: 26px; background: var(--accent); cursor: pointer;
-  box-shadow: inset -2px -2px 0 rgba(0,0,0,.45), inset 2px 2px 0 rgba(255,255,255,.35), 0 0 0 2px #000;
+  border: var(--line) solid var(--ink); box-sizing: border-box;
+  box-shadow: inset -2px -2px 0 rgba(0,0,0,.45), inset 2px 2px 0 rgba(255,255,255,.35);
 }
 .vol-slider input[type="range"]::-moz-range-thumb {
-  width: 14px; height: 26px; background: var(--accent); border: 2px solid #000; cursor: pointer;
+  width: 14px; height: 26px; background: var(--accent); border: var(--line) solid var(--ink); cursor: pointer;
 }
 .vol-pct {
   font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--text);
   min-width: 28px; text-align: right; flex: 0 0 auto;
 }
 
-/* preset key strip: 8 fixed slots, always visible (compact) */
+/* preset key strip: 8 fixed slots, always visible (compact). Equal keys,
+   equal --s1 gaps, inside the --gut margin (never touching the window). */
 .preset-strip {
-  display: flex; gap: 4px; flex: 0 0 auto;
+  display: grid; grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: var(--s1); flex: 0 0 auto;
 }
 .pkey {
-  position: relative; flex: 1 1 0; min-width: 0;
-  height: 40px; padding: 3px 4px 2px;
-  display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
-  font-family: 'VT323', monospace; font-size: 16px; cursor: pointer;
+  position: relative; min-width: 0;
+  /* tag row (8) + two VT323 name lines (2 × 15) inside 2 px padding/border */
+  height: 48px; padding: 2px 3px;
+  display: flex; flex-direction: column; align-items: stretch; gap: 2px;
+  font-family: 'VT323', monospace; font-size: 15px; cursor: pointer; text-align: left;
   background: var(--panel-2); color: var(--text-strong);
-  border: 2px solid var(--ink); border-radius: 5px;
-  box-shadow: inset -2px -2px 0 rgba(0,0,0,.45), inset 2px 2px 0 rgba(255,255,255,.07), 0 0 0 1px #000;
+  border: var(--line) solid var(--ink); border-radius: var(--radius);
+  box-shadow: inset -2px -2px 0 rgba(0,0,0,.35), inset 2px 2px 0 rgba(255,255,255,.07),
+              0 var(--drop) 0 var(--ink);
 }
 .pkey:hover:not(.empty) { filter: brightness(1.15); }
-.pkey:active, .pkey.latched {
-  transform: translate(1px, 1px);
-  box-shadow: inset 2px 2px 0 rgba(0,0,0,.45), 0 0 0 1px #000;
+.pkey:active:not(.empty), .pkey.latched {
+  transform: translateY(var(--drop));
+  box-shadow: inset 2px 2px 0 rgba(0,0,0,.35);
 }
 .pkey .p-tag {
   font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--faint);
-  line-height: 1;
+  line-height: 8px; flex: 0 0 auto;
 }
+/* two-line name: wraps at words, long words break, line 2 ends in "…" */
 .pkey .p-name {
-  font-size: 16px; line-height: 1.05; color: var(--text-strong);
-  width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: 15px; line-height: 15px; color: var(--text-strong);
+  max-height: 30px; flex: 0 0 auto;
+  white-space: normal; overflow: hidden; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
 }
 .pkey .p-lamp {
-  position: absolute; top: 4px; right: 4px;
+  position: absolute; top: 3px; right: 3px;
   width: 5px; height: 5px; background: var(--lamp-off);
-  box-shadow: 0 0 0 1px #000;
+  box-shadow: 0 0 0 1px var(--ink);
 }
-.pkey.active .p-lamp { background: var(--lamp-green); box-shadow: 0 0 0 1px #000, 0 0 5px var(--lamp-green); }
+.pkey.active .p-lamp { background: var(--lamp-green); box-shadow: 0 0 0 1px var(--ink), 0 0 5px var(--lamp-green); }
 .pkey.active .p-tag { color: var(--active-bar); }
-.pkey.empty {
-  background: transparent;
-  box-shadow: none;
-  border: 2px dashed var(--field-edge);
-  color: var(--faint); cursor: pointer;
+/* empty slot (C): ONE recessed style in every theme and material — a sunk
+   field-coloured well with "--", no drop, no dashed per-theme variants */
+.pkey.empty,
+body[data-material] .pkey.empty {
+  background: var(--field-bg); color: var(--field-text);
+  border: var(--line) solid var(--ink); border-radius: var(--radius);
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.35);
+  text-shadow: none; transform: none;
 }
+.pkey.empty .p-tag,
+body[data-material] .pkey.empty .p-tag { color: var(--field-text); }
 .pkey.empty .p-name { display: none; }
-.pkey .p-empty { display: none; font-size: 16px; line-height: 1; }
-.pkey .p-hint { display: none; font-size: 15px; line-height: 1.1; letter-spacing: 1px; }
+.pkey .p-empty { display: none; font-size: 15px; line-height: 15px; }
+.pkey .p-hint { display: none; }
 .pkey.empty .p-empty { display: block; }
 
 /* mini seek row (mini mode only: ◀ P3 · STATION NAME ▶) */
 .seek { display: none; }
-.key-seek { width: 34px; height: 26px; padding: 0; flex: 0 0 auto; }
+.key-seek {
+  width: 32px; height: 26px; padding: 0; flex: 0 0 auto;
+  /* centre the CSS glyph (a block <i> would sit on the left edge) */
+  display: inline-flex; align-items: center; justify-content: center;
+}
 .seek-label {
   flex: 1 1 auto; min-width: 0;
   font-family: 'VT323', monospace; font-size: 17px; color: var(--text);
@@ -572,7 +626,7 @@ body.playing .reels i { animation: reel-spin 1.4s steps(8) infinite; }
 /* ---------- main screen ---------- */
 
 .screen {
-  flex: 1 1 auto; margin: 8px 10px 8px; min-height: 0; min-width: 0;
+  flex: 1 1 auto; margin: var(--gap) var(--gut); min-height: 0; min-width: 0;
   display: flex; flex-direction: column;
   overflow-y: auto; /* short windows scroll controls instead of losing the station list */
   background: var(--panel);
@@ -583,12 +637,13 @@ body.playing .reels i { animation: reel-spin 1.4s steps(8) infinite; }
 
 /* header: tabs + search (+ FILTER toggle compact / inline selects wide) */
 .toprow {
-  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-  padding: 5px 8px; flex: 0 0 auto;
-  border-bottom: 3px solid var(--ink);
+  display: flex; align-items: center; gap: var(--s1); flex-wrap: wrap;
+  padding: var(--s1) var(--s1) calc(var(--s1) + var(--drop)); flex: 0 0 auto;
+  border-bottom: var(--line) solid var(--ink);
   background: var(--panel-2);
 }
-.searchgrp { display: flex; gap: 6px; flex: 1 1 100px; min-width: 90px; }
+.tabs { display: flex; gap: var(--s1); flex: 0 0 auto; }
+.searchgrp { display: flex; align-items: center; gap: var(--s1); flex: 1 1 100px; min-width: 90px; }
 #searchInput { flex: 1 1 auto; width: 100%; min-width: 0; }
 #btnGo { display: none; }   /* compact: ENTER/debounce searches; wide shows GO */
 
@@ -596,15 +651,22 @@ body.playing .reels i { animation: reel-spin 1.4s steps(8) infinite; }
 .tab {
   font-family: 'Press Start 2P', monospace; font-size: 8px;
   color: var(--text-dim); background: var(--tab-bg);
-  border: 0; border-radius: 6px; padding: 0 6px; cursor: pointer;
-  min-height: 30px; white-space: nowrap;
-  box-shadow: inset -2px -2px 0 rgba(0,0,0,.5), inset 2px 2px 0 rgba(255,255,255,.08), 0 0 0 2px #000;
+  border: var(--line) solid var(--ink); border-radius: var(--radius);
+  padding: 0 5px; cursor: pointer;
+  height: var(--ctl); white-space: nowrap;
+  display: inline-flex; align-items: center;
+  box-shadow: inset -2px -2px 0 rgba(0,0,0,.4), inset 2px 2px 0 rgba(255,255,255,.08),
+              0 var(--drop) 0 var(--ink);
 }
-.tab.active { background: var(--accent); color: var(--accent-contrast); }
+/* the active tab is latched down: sunk by its drop */
+.tab.active {
+  background: var(--accent); color: var(--accent-contrast);
+  transform: translateY(var(--drop));
+  box-shadow: inset 2px 2px 0 rgba(0,0,0,.25);
+}
 .tab-count {
   color: inherit; margin-left: 3px;
-  background: var(--field-bg); padding: 1px 3px; border-radius: 3px;
-  box-shadow: 0 0 0 1px var(--field-edge);
+  background: var(--field-bg); padding: 1px 3px; border-radius: 2px;
 }
 /* compact: the FILTER toggle is the spec's bare ▾ (label would squeeze the
    search box once four tabs share the row) */
@@ -617,11 +679,21 @@ body.playing .reels i { animation: reel-spin 1.4s steps(8) infinite; }
   gap: 6px; flex-basis: 100%;
 }
 
+/* base field look (unchanged since v2.0.0): device skins inside #skinRoot
+   inherit exactly this — their accepted pixel baselines were captured with it */
 input[type="text"], select {
   font-family: 'VT323', monospace; font-size: 18px; color: var(--field-text);
   background: var(--field-bg); border: 0; outline: none;
   padding: 4px 10px; min-width: 0;
   box-shadow: inset 0 0 0 2px #000, inset 0 0 0 3px var(--field-edge);
+}
+/* CLASSIC fields (polish 2026-11-27): 2 px outline system. :where() keeps the
+   specificity identical to the base rule and excludes every device skin. */
+input[type="text"]:where(:not(#skinRoot *)), select:where(:not(#skinRoot *)) {
+  font-family: 'VT323', monospace; font-size: 18px; color: var(--field-text);
+  background: var(--field-bg); border: var(--line) solid var(--ink); outline: none;
+  padding: 0 var(--s2); min-width: 0; height: var(--ctl);
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.3);
 }
 input[type="text"]::placeholder { color: var(--placeholder); }
 select {
@@ -636,13 +708,13 @@ select option { background: var(--field-bg); color: var(--field-text); }
 
 /* active-filter chips (compact only) */
 .chips { display: none; }
-.chips.has { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px 8px; flex: 0 0 auto; }
+.chips.has { display: flex; flex-wrap: wrap; gap: var(--s1); padding: var(--s1); flex: 0 0 auto; }
 .chip {
-  display: flex; align-items: center; gap: 5px;
+  display: flex; align-items: center; gap: var(--s1);
   font-family: 'VT323', monospace; font-size: 15px; line-height: 1;
   color: var(--field-text); background: var(--field-bg);
-  border: 0; cursor: pointer; padding: 2px 7px;
-  box-shadow: inset 0 0 0 2px #000, inset 0 0 0 3px var(--field-edge);
+  border: var(--line) solid var(--ink); border-radius: 2px;
+  cursor: pointer; padding: 2px 6px;
 }
 .chip:hover { filter: brightness(1.15); }
 .chip i {
@@ -739,22 +811,24 @@ select option { background: var(--field-bg); color: var(--field-text); }
 .heart.on { color: var(--red); text-shadow: 0 0 7px var(--red-glow); }
 
 .list-foot {
-  display: flex; align-items: center; gap: 8px;
-  padding: 0 10px; height: 30px; flex: 0 0 auto;
+  display: flex; align-items: center; gap: var(--s1);
+  /* --ctl keys + their 2 px drop */
+  padding: 0 var(--s1) 0 var(--s2); height: 32px; flex: 0 0 auto;
   overflow: hidden;
-  border-top: 3px solid var(--ink);
+  border-top: var(--line) solid var(--ink);
   background: var(--panel-2);
   font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--text-dim);
 }
+.list-foot .btn-tiny { margin-bottom: var(--drop); }
 .foot-count { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1 1 auto; overflow: hidden; }
 .credit { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- footer (one row) ---------- */
 
 .statusbar {
-  display: flex; align-items: center; gap: 10px;
-  padding: 0 10px; height: 28px;
-  background: var(--foot-bg); border-top: 3px solid var(--ink);
+  display: flex; align-items: center; gap: var(--s2);
+  padding: 0 var(--gut); height: 28px;
+  background: var(--foot-bg); border-top: var(--line) solid var(--ink);
   font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--text-dim);
   flex: 0 0 auto;
 }
@@ -762,12 +836,13 @@ select option { background: var(--field-bg); color: var(--field-text); }
 /* NET LED + word */
 .status-item.net::before {
   content: ''; width: 8px; height: 8px; background: var(--led-off);
-  border: 1px solid #000; flex: 0 0 auto;
+  border: 1px solid var(--ink); flex: 0 0 auto;
 }
 .status-item.net.on::before { background: var(--lcd-fg); box-shadow: 0 0 6px var(--glow); }
 .status-item.net:not(.on)::before { background: var(--red); }
-.status-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: 0 0 auto; }
-.status-pin, .status-service, .status-sleep, .status-mini { font-size: 8px; padding: 4px 7px 3px; }
+.status-actions { display: flex; align-items: center; gap: var(--s1); margin-left: auto; flex: 0 0 auto; }
+/* status keys: one height (22 px + 2 px drop) in every size, incl. RESTORE */
+.statusbar .btn-tiny { height: 22px; padding: 0 6px; margin-bottom: var(--drop); }
 body.mini .status-service { display: none; }   /* hatch needs the full screen */
 /* very narrow windows: the NET lamp stays, its word clips away */
 @media (max-width: 419px) {
@@ -780,7 +855,7 @@ body.mini .status-service { display: none; }   /* hatch needs the full screen */
   position: fixed; z-index: 300; min-width: 170px;
   display: flex; flex-direction: column; padding: 4px;
   background: var(--panel-2); border: 2px solid var(--ink);
-  box-shadow: 0 0 0 2px #000, 4px 4px 0 rgba(0, 0, 0, 0.5);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
 }
 .menu-item {
   font-family: 'VT323', monospace; font-size: 18px; text-align: left;
@@ -794,7 +869,7 @@ body.mini .status-service { display: none; }   /* hatch needs the full screen */
 #sleepPanel {  position: fixed; z-index: 300;
   display: flex; flex-direction: column; gap: 6px; padding: 8px;
   background: var(--panel-2); border: 2px solid var(--ink);
-  box-shadow: 0 0 0 2px #000, 4px 4px 0 rgba(0, 0, 0, 0.5);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
   font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--field-text);
 }
 .sleep-row { display: flex; gap: 4px; align-items: center; }
@@ -812,7 +887,7 @@ body.mini .status-service { display: none; }   /* hatch needs the full screen */
   display: flex; flex-direction: column; gap: 8px; padding: 10px;
   max-width: calc(100vw - 20px); max-height: calc(100vh - 90px); overflow-y: auto;
   background: var(--panel-2); border: 2px solid var(--ink);
-  box-shadow: 0 0 0 2px #000, 4px 4px 0 rgba(0, 0, 0, 0.5);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
   font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--field-text);
 }
 .svc-title { color: var(--accent); letter-spacing: 1px; }
@@ -833,7 +908,7 @@ body.mini .status-service { display: none; }   /* hatch needs the full screen */
   display: flex; flex-direction: column; gap: 8px; padding: 10px;
   max-width: calc(100vw - 20px);
   background: var(--panel-2); border: 2px solid var(--ink);
-  box-shadow: 0 0 0 2px #000, 4px 4px 0 rgba(0, 0, 0, 0.5);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
   font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--field-text);
 }
 .add-input {
@@ -850,8 +925,8 @@ body.mini .status-service { display: none; }   /* hatch needs the full screen */
 /* ---------- wide windows (≥800px) ---------- */
 
 @media (min-width: 800px) {
-  .masthead { height: 44px; padding: 0 10px; }
-  .logo { gap: 10px; }
+  .masthead { height: 44px; }
+  .logo { gap: var(--s2); }
   .logo-mark { width: 28px; height: 28px; }
   .logo-mark::after { transform: scale(0.778); }
   .logo-text h1 { font-size: 13px; }
@@ -859,46 +934,45 @@ body.mini .status-service { display: none; }   /* hatch needs the full screen */
   .skin-btn { display: none; }
   .skins { display: flex; }
 
-  .lcd { padding: 8px 14px; }
-  .lcd-title { font-size: 38px; }
-  .lcd-song { font-size: 24px; min-height: 24px; }
-  #viz { height: 56px; }
+  /* wide LCD: one title line, the song line, a 36 px full-width mirrored
+     visualizer and the status row — no tall empty glass (≤ 20 % of 720) */
+  .lcd { padding: 6px var(--s4); }
+  .lcd-title { font-size: 34px; }
+  .lcd-song { font-size: 22px; min-height: 22px; }
+  #viz { height: 36px; }
 
-  .deck { flex-direction: row; gap: 8px; margin: 8px 10px 0; }
-  .faceplate { flex: 1 1 560px; gap: 8px; padding: 5px 10px; }
+  .deck { flex-direction: row; gap: var(--gap); }
+  .faceplate { flex: 1 1 560px; }
   .key { height: 44px; }
   .key-play { width: 116px; }
   .key-stop { width: 86px; }
   .key-stop .klabel { display: inline; }
   .key-mute { width: 86px; }
   .key-mute .kic { display: block; }
-  .preset-strip { flex: 1 1 640px; gap: 5px; }
-  .pkey { min-height: 44px; height: auto; padding: 4px 6px; }
-  .pkey .p-name {
-    white-space: normal; overflow: hidden; display: -webkit-box;
-    -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-  }
-  .pkey.empty .p-empty { display: none; }
-  .pkey.empty .p-hint { display: block; }
+  .preset-strip { flex: 1 1 640px; align-self: center; }
 
   /* inline filter selects in the header row */
   #btnFilters { display: none; }
-  #btnGo { display: inline-block; }
-  .selects { display: grid; grid-template-columns: repeat(4, minmax(0, 168px)); gap: 6px; }
+  #btnGo { display: inline-flex; }
+  .selects { display: grid; grid-template-columns: repeat(4, minmax(0, 168px)); gap: var(--s1); }
   .selects.open { grid-template-columns: repeat(4, minmax(0, 168px)); flex-basis: auto; }
 
   /* table-style rows */
   .row { gap: 10px; }
   .row-sub { display: none; }
   .row .col { display: block; flex: 0 0 auto; font-size: 16px; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* fixed-width bitrate cell: "64K" vs "128K" no longer shifts the country
+     and genre columns (row-main absorbs the slack) */
+  .row-meta .badge { width: 40px; text-align: right; overflow: hidden; white-space: nowrap; }
   .col-country { width: 92px; }
   .col-genre { width: 120px; }
   .row.active .col { color: var(--active-bar); }
   .chips { display: none !important; }   /* selects are already visible */
 
-  .list-foot { height: 32px; }
   .foot-count { flex: 0 1 auto; }
-  .foot-count .credit::before { content: 'STATION DATA: '; }
+  /* "30+ STATIONS · RADIO-BROWSER.INFO" — the old 'STATION DATA: ' prefix
+     landed before the markup's "·" ("DATA: · RADIO…") */
+  .foot-count #hits::after { content: ' STATIONS'; }
 }
 
 /* very narrow full windows: MUTE drops its label, keeps the icon */
@@ -933,6 +1007,8 @@ body.mini .status-service { display: none; }   /* hatch needs the full screen */
    (faceplate in column layout + presets 4×2 + TAPE LOG), browse right ---------- */
 
 @media (min-width: 900px) {
+  /* wide spacing: 12 px outer margin and 12 px between every block */
+  body:not(.mini) { --gut: var(--s3); --gap: var(--s3); }
   body:not(.mini) {
     display: grid;
     grid-template-columns: 360px minmax(0, 1fr);
@@ -943,95 +1019,111 @@ body.mini .status-service { display: none; }   /* hatch needs the full screen */
       "deck  screen"
       "tape  screen"
       "status status";
-    column-gap: 8px;
+    column-gap: var(--gap);
   }
   body:not(.mini) .masthead { grid-area: mast; }
-  body:not(.mini) .lcd { grid-area: lcd; margin-bottom: 8px; }
+  body:not(.mini) .lcd { grid-area: lcd; }
   body:not(.mini) .deck {
     grid-area: deck;
-    flex-direction: column; gap: 8px; margin: 0 0 8px 10px;
+    flex-direction: column; gap: var(--gap); margin: var(--gap) 0 0 var(--gut);
   }
-  body:not(.mini) .screen { grid-area: screen; margin: 0 10px 8px 0; min-height: 0; }
+  body:not(.mini) .screen { grid-area: screen; margin: var(--gap) var(--gut) var(--gap) 0; min-height: 0; }
   body:not(.mini) .statusbar { grid-area: status; }
 
-  /* faceplate column layout: PLAY/STOP/MUTE stacked, fader full-width */
-  body:not(.mini) .faceplate { flex-direction: column; align-items: stretch; gap: 6px; padding: 8px; flex: 1 1 auto; min-height: 0; }
-  body:not(.mini) .faceplate .key { width: 100%; height: 42px; }
-  body:not(.mini) .key-stop .klabel { display: inline; }
-  body:not(.mini) .key-mute .kic { display: block; }
-  body:not(.mini) .key-play .lamp,
-  body:not(.mini) .key-mute .mlamp { top: 6px; right: 6px; }
-  body:not(.mini) .vol { flex: 1 0 auto; align-items: center; }
-  body:not(.mini) .reels { margin-left: 0; align-self: center; }
-
-  /* presets 4×2 */
-  body:not(.mini) .preset-strip {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;
+  /* faceplate: PLAY · STOP · MUTE as one row of keys, the fader below
+     (BOOMBOX: fader + reels share the second row) */
+  body:not(.mini) .faceplate {
+    display: grid; grid-template-columns: 1.3fr 1fr 1fr;
+    grid-template-areas: "play stop mute" "vol vol vol";
+    align-items: center; gap: var(--s2);
+    padding: var(--s2) var(--s2) calc(var(--s2) + var(--drop));
     flex: 0 0 auto;
   }
-  body:not(.mini) .pkey { min-height: 48px; height: auto; }
-  body:not(.mini) .pkey.empty .p-empty { display: none; }
-  body:not(.mini) .pkey.empty .p-hint { display: none; }
-  body:not(.mini) .pkey.empty::after { content: '—'; font-size: 16px; color: var(--faint); }
+  body[data-theme="boombox"]:not(.mini) .faceplate { grid-template-areas: "play stop mute" "vol vol reels"; }
+  body:not(.mini) .faceplate .key { width: auto; min-width: 0; height: 44px; }
+  body:not(.mini) .key-play { grid-area: play; }
+  body:not(.mini) .key-stop { grid-area: stop; }
+  body:not(.mini) .key-mute { grid-area: mute; }
+  body:not(.mini) .key-stop .klabel { display: inline; }
+  body:not(.mini) .key-mute .kic { display: block; }
+  body:not(.mini) .vol { grid-area: vol; }
+  body:not(.mini) .reels { grid-area: reels; margin: 0; padding: 0; justify-self: center; }
+  body[data-theme="boombox"]:not(.mini) .vol-slider { min-width: 0; }
+
+  /* presets 4×2, equal keys, equal 8 px gaps */
+  body:not(.mini) .preset-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2);
+    flex: 0 0 auto; align-self: stretch;
+  }
+  body:not(.mini) .pkey { height: 52px; padding: 3px var(--s1); }
+  body:not(.mini) .pkey .p-name { font-size: 16px; line-height: 16px; max-height: 32px; overflow-wrap: break-word; }
 
   /* TAPE LOG fills the rest of the left column */
   body:not(.mini) .tape-log {
-    display: flex; flex-direction: column; gap: 4px;
+    display: flex; flex-direction: column; gap: var(--s1);
     grid-area: tape;
     min-height: 0; flex: 1 1 auto;
-    margin: 0 0 0 10px; padding: 8px;
+    margin: var(--gap) 0 var(--gap) var(--gut); padding: var(--s2);
     background: var(--panel);
-    border: 3px solid var(--ink);
-    box-shadow: inset 0 0 0 2px var(--edge), 0 0 0 1px #000;
+    border: var(--line) solid var(--ink);
   }
 
-  /* piano keys keep their taller profile in the column */
-  body[data-material="piano"] .faceplate .key { height: 46px; }
+  /* piano keys keep a taller (cassette) profile in the row */
+  body[data-material="piano"]:not(.mini) .faceplate .key { height: 52px; }
 }
 
 /* ---------- mini mode (fixed 400×250, set by Rust) ---------- */
 
-body.mini .masthead {
-  height: 28px; padding: 0 6px; border-bottom: 2px solid var(--ink);
-}
+body.mini { --gut: var(--s2); --gap: var(--s2); }
+body.mini .masthead { height: 28px; padding: 0 var(--gut); }
 body.mini .logo { gap: 6px; }
 body.mini .logo-mark { display: none; }   /* pixel art needs room the mini strip hasn't got */
 body.mini .logo-text p { display: none; }
 body.mini .logo-text h1 { font-size: 9px; }
 body.mini .skin-btn, body.mini .skins { display: none; }  /* F2 still cycles themes */
-body.mini .mast-right { gap: 8px; }
-body.mini .win-controls { gap: 3px; }
-body.mini .win-btn { width: 20px; height: 16px; }
+body.mini .mast-right { gap: var(--s2); }
+body.mini .win-controls { gap: var(--s1); }
+body.mini .win-btn { width: 20px; height: 18px; }
 
-body.mini .lcd { margin: 8px 6px 0; padding: 6px 8px; }
-body.mini .lcd-title { font-size: 22px; }
+body.mini .lcd { padding: var(--s1) var(--s2); }
+body.mini .lcd-title { font-size: 24px; }
 body.mini .lcd-song { display: none; }        /* mini keeps the 8s title alternation */
-body.mini #viz { height: 28px; }
+body.mini #viz { height: 32px; }
 
-body.mini .deck { margin: 6px 6px 0; flex-direction: column; gap: 0; }
+/* the faceplate is bare in mini: its keys sit straight on the chassis */
+body.mini .deck { flex-direction: column; gap: 0; }
 body.mini .preset-strip { display: none; }    /* the seek row replaces it */
-body.mini .faceplate { padding: 6px; gap: 6px; border-width: 0; box-shadow: none; background: transparent; }
+body.mini .faceplate {
+  padding: 0 0 var(--drop); gap: var(--s2);
+  border-width: 0; box-shadow: none; background: transparent;
+}
 body.mini .key { height: 32px; }
 body.mini .key-play { width: 52px; }
 body.mini .key-play .klabel { display: none; }   /* icon only */
-body.mini .key-stop { width: 36px; }
-body.mini .key-mute { width: 54px; }
+body.mini .key-stop { width: 40px; }
+body.mini .key-mute { width: 60px; padding: 0 6px; }
+/* 32 px key: the 44 px MUTE label fills it — the lamp rides the top corner */
+body.mini .key-mute .mlamp, body.mini .key-play .lamp { top: 2px; right: 2px; }
 body.mini .vol-pct { min-width: 26px; }
+/* G: the BOOMBOX reels read as noise in the 400 px strip */
+body.mini .reels { display: none; }
 body.mini #btnMini { background: var(--playing-bg); color: var(--playing-text); }
 
 body.mini .seek {
-  display: flex; align-items: center; gap: 6px;
-  margin: 6px 6px 0; height: 30px; flex: 0 0 auto;
+  display: flex; align-items: center; gap: var(--s2);
+  margin: var(--gap) var(--gut) 0; height: 28px; flex: 0 0 auto;
 }
 
 body.mini .screen,
 body.mini .chips { display: none; }
-body.mini .statusbar { height: 30px; padding: 0 6px; gap: 8px; }
+body.mini .statusbar { margin-top: auto; height: 30px; padding: 0 var(--gut); gap: var(--s2); }
 body.mini .status-item.net { display: none; }  /* masthead LED already shows NET */
-body.mini .status-actions { gap: 8px; }
+body.mini .status-actions { gap: var(--s1); }
 
 /* ---------- scrollbar ---------- */
 
+/* base scrollbar (unchanged since v2.0.0): device skins inside #skinRoot keep
+   exactly this look — their accepted pixel baselines were captured with it */
 ::-webkit-scrollbar { width: 12px; }
 ::-webkit-scrollbar-track { background: var(--field-bg); }
 ::-webkit-scrollbar-thumb {
@@ -1040,10 +1132,37 @@ body.mini .status-actions { gap: 8px; }
   border: 2px solid var(--field-bg);
 }
 
+/* CLASSIC pixel scrollbar (polish 2026-11-27): square track + bevelled thumb
+   in the theme's colours, no native arrow buttons, no rounded corners.
+   Scoped to everything OUTSIDE #skinRoot (zero-specificity :where) so it
+   never restyles a device skin.
+   Never set scrollbar-color / scrollbar-width here: Chromium 121+ then
+   ignores every rule below and draws the native (Windows) scrollbar again. */
+:where(:not(#skinRoot):not(#skinRoot *))::-webkit-scrollbar { width: 12px; height: 12px; }
+:where(:not(#skinRoot):not(#skinRoot *))::-webkit-scrollbar-track {
+  background: var(--field-bg);
+  box-shadow: inset 2px 0 0 var(--ink);
+  border-radius: 0;
+  margin-bottom: var(--row-rem, 0px);   /* browse list: clear of the whole-row clip (rows.js) */
+}
+:where(:not(#skinRoot):not(#skinRoot *))::-webkit-scrollbar-thumb {
+  background: var(--plastic);
+  box-shadow: inset -2px -2px 0 var(--plastic-lo), inset 2px 2px 0 var(--plastic-hi);
+  border: 2px solid var(--field-bg);
+  border-radius: 0;
+  min-height: 24px;
+}
+:where(:not(#skinRoot):not(#skinRoot *))::-webkit-scrollbar-thumb:hover { background: var(--hover-bg); }
+:where(:not(#skinRoot):not(#skinRoot *))::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+:where(:not(#skinRoot):not(#skinRoot *))::-webkit-scrollbar-corner { background: var(--field-bg); }
+
 /* ============================================================
    MATERIALS (Phase 2, D1) — one block per material, never per skin.
    The base CSS above IS the moulded plastic look; machined and
-   piano override it via body[data-material].
+   piano override it via body[data-material]. T8.2: every material
+   keeps the ONE 2 px ink outline (border) and the 2 px hard drop;
+   the character lives inside the outline (bevel / brushed face /
+   key lip), never in extra rings.
    ============================================================ */
 
 /* ---------- machined: brushed metal + engraved keys + VFD ---------- */
@@ -1057,33 +1176,38 @@ body[data-material="machined"] .faceplate {
 }
 body[data-material="machined"] .faceplate::before,
 body[data-material="machined"] .faceplate::after {
-  content: ''; position: absolute; top: 5px; width: 5px; height: 5px;
+  content: ''; position: absolute; top: 3px; width: 4px; height: 4px;
   border-radius: 50%; background: var(--mKeyHi);
-  box-shadow: inset -1px -1px 0 var(--mEdge), 0 0 0 1px var(--mEdge);
+  box-shadow: inset -1px -1px 0 var(--mEdge);
 }
-body[data-material="machined"] .faceplate::before { left: 5px; }
-body[data-material="machined"] .faceplate::after { right: 5px; }
+body[data-material="machined"] .faceplate::before { left: 3px; }
+body[data-material="machined"] .faceplate::after { right: 3px; }
+body.mini[data-material="machined"] .faceplate::before,
+body.mini[data-material="machined"] .faceplate::after { display: none; }
 
-/* engraved metal keys (flat, 2px radius, no bevel) */
+/* engraved metal keys (flat, 2px radius, a 1 px top highlight) */
 body[data-material="machined"] .key {
   background: var(--mKey);
   color: var(--mText);
   border-radius: 2px;
   text-shadow: 0 1px 0 var(--mEngrave);
-  box-shadow: 0 0 0 2px var(--mEdge), inset 0 1px 0 var(--mKeyHi);
+  box-shadow: inset 0 1px 0 var(--mKeyHi), 0 var(--drop) 0 var(--ink);
 }
 body[data-material="machined"] .key:hover:not(:disabled) { filter: brightness(1.12); }
 body[data-material="machined"] .key:active, body[data-material="machined"] .key.pressed {
-  transform: translateY(1px);
-  box-shadow: 0 0 0 2px var(--mEdge), inset 0 1px 2px var(--mEngrave);
+  transform: translateY(var(--drop));
+  box-shadow: inset 0 2px 0 var(--mEngrave);
 }
 body[data-material="machined"] #btnPlay.playing {
   background: var(--playing-bg); color: var(--playing-text);
-  box-shadow: 0 0 0 2px var(--mEdge), inset 0 1px 0 rgba(255,255,255,0.2);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 var(--drop) 0 var(--ink);
+}
+body[data-material="machined"] #btnPlay.playing:active {
+  box-shadow: inset 0 2px 0 var(--mEngrave);
 }
 body[data-material="machined"] .key:disabled {
   background: var(--mBase); color: var(--mText); opacity: 0.55;
-  box-shadow: 0 0 0 2px var(--mEdge);
+  box-shadow: none;
 }
 /* round pilot lamps */
 body[data-material="machined"] .lamp,
@@ -1093,18 +1217,17 @@ body[data-material="machined"] .power-led { border-radius: 50%; }
 
 /* thin slot fader: dark slot + light-pipe level + ribbed cap */
 body[data-material="machined"] .vol-track {
-  height: 6px; background: var(--mEdge);
-  box-shadow: inset 0 1px 0 rgba(0,0,0,0.6), 0 0 0 1px var(--mKeyHi);
+  height: 8px; background: var(--mEdge);
+  box-shadow: 0 1px 0 var(--mKeyHi);
 }
 body[data-material="machined"] .vol-fill {
   height: 2px; background: var(--meter);
-  box-shadow: 0 0 6px var(--meter);
   background-image: none;
 }
 body[data-material="machined"] .vol-slider input[type="range"]::-webkit-slider-thumb {
-  width: 10px; border-radius: 1px;
+  width: 12px; border-radius: 1px;
   background: repeating-linear-gradient(90deg, var(--mKeyHi) 0 1px, var(--mKey) 1px 3px);
-  box-shadow: 0 0 0 1px var(--mEdge);
+  box-shadow: none;
 }
 body[data-material="machined"] .vol-pct { color: var(--mText); }
 
@@ -1114,97 +1237,110 @@ body[data-material="machined"] .lcd {
     repeating-linear-gradient(90deg, rgba(0,0,0,0.22) 0 1px, transparent 1px 3px),
     linear-gradient(180deg, var(--lcd-bg-a), var(--lcd-bg-b));
 }
-/* annunciator row: ghosted words, lit by state */
-body[data-material="machined"] .annunciators {
-  display: flex; gap: 10px; margin-top: 4px;
-  font-family: 'Press Start 2P', monospace; font-size: 8px; line-height: 10px;
-  color: var(--vfdDim); opacity: 0.75;
+/* annunciators (D): only the LIT words show, at the right end of the LCD
+   status row (no extra line, no always-on ghost row). ON AIR is not
+   repeated: the status word already says it. A grid puts them beside the
+   status row; every other LCD line spans the full width. */
+body[data-material="machined"] .lcd {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s2);
 }
-body[data-material="machined"] .annunciators span { filter: saturate(0.6); }
-body[data-material="machined"].playing .annunciators [data-a="onair"] { color: var(--vfdFg); filter: none; text-shadow: 0 0 6px var(--lcd-glow); }
-body[data-material="machined"].has-song .annunciators [data-a="icy"] { color: var(--vfdFg); filter: none; }
-body[data-material="machined"].sleep-on .annunciators [data-a="sleep"] { color: var(--vfdFg); filter: none; }
-body[data-material="machined"].pin-on .annunciators [data-a="pin"] { color: var(--vfdFg); filter: none; }
-body[data-material="machined"].lowbw .annunciators [data-a="lowbw"] { color: var(--vfdFg); filter: none; }
+body[data-material="machined"] .lcd-title-wrap,
+body[data-material="machined"] .lcd-song,
+body[data-material="machined"] #viz { grid-column: 1 / -1; min-width: 0; }
+body[data-material="machined"] .lcd-statusrow { grid-column: 1; min-width: 0; }
+body[data-material="machined"] .annunciators {
+  grid-column: 2; display: flex; gap: var(--s2); margin-top: var(--s1);
+  font-family: 'Press Start 2P', monospace; font-size: 8px; line-height: 12px;
+  color: var(--vfdFg); text-shadow: 0 0 6px var(--lcd-glow);
+}
+body[data-material="machined"] .annunciators span { display: none; white-space: nowrap; }
+body[data-material="machined"].has-song .annunciators [data-a="icy"],
+body[data-material="machined"].sleep-on .annunciators [data-a="sleep"],
+body[data-material="machined"].pin-on .annunciators [data-a="pin"],
+body[data-material="machined"].lowbw .annunciators [data-a="lowbw"] { display: inline; }
 
 /* machined preset keys + lit display-window active tab */
-body[data-material="machined"] .pkey {
+body[data-material="machined"] .pkey:not(.empty) {
   background: var(--mKey); color: var(--mText);
-  border: 2px solid var(--mEdge); border-radius: 2px;
-  box-shadow: 0 0 0 1px var(--mKeyHi), inset 0 1px 0 var(--mKeyHi);
+  border-radius: 2px;
+  box-shadow: inset 0 1px 0 var(--mKeyHi), 0 var(--drop) 0 var(--ink);
   text-shadow: 0 1px 0 var(--mEngrave);
 }
-body[data-material="machined"] .pkey.empty {
-  background: transparent; box-shadow: none;
-  border: 2px dashed var(--mKeyHi); text-shadow: none;
+body[data-material="machined"] .pkey.latched,
+body[data-material="machined"] .pkey:not(.empty):active {
+  box-shadow: inset 0 2px 0 var(--mEngrave);
 }
+/* key ink: a filled key's name AND tag use the key's own text colour (the
+   base .p-tag faint / .p-name text-strong / active-bar assume a panel-2
+   key and fell to 1.0–3.3:1 on mKey / pKey). Active = lamp (+ latch). */
+body[data-material="machined"] .pkey:not(.empty) .p-name,
+body[data-material="machined"] .pkey:not(.empty) .p-tag,
+body[data-material="piano"] .pkey:not(.empty) .p-name,
+body[data-material="piano"] .pkey:not(.empty) .p-tag { color: inherit; }
 body[data-material="machined"] .tab.active {
   background: var(--vfdA); color: var(--vfdFg);
-  box-shadow: inset 0 0 0 1px var(--vfdDim), 0 0 0 2px #000;
+  box-shadow: inset 0 0 0 1px var(--vfdDim);
   text-shadow: 0 0 6px var(--lcd-glow);
 }
 
 /* ---------- piano: cassette-deck keys + VU ladder + dot matrix ---------- */
 
-/* D10: piano costs +18px (faceplate +12, presets +6) — accepted */
+/* cassette keys: cream face, rounded front edge, a darker front lip drawn
+   INSIDE the outline; travel = the shared 2 px drop. D10: piano transport
+   keys stay taller (52 px; compact faceplate +12 px) — accepted */
 body[data-material="piano"] .key {
   height: 52px;
   background: var(--pKey); color: var(--pText);
-  border: 3px solid #000; border-radius: 3px 3px 9px 9px;
-  box-shadow: 0 7px 0 var(--mEdge), 0 7px 0 2px #000;
+  border-radius: 3px 3px 8px 8px;
+  box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.13), inset 0 2px 0 rgba(255, 255, 255, 0.5),
+              0 var(--drop) 0 var(--ink);
 }
 body[data-material="piano"] .key:hover:not(:disabled) { filter: brightness(1.05); }
-body[data-material="piano"] .key:active,
-body[data-material="piano"] .key.pressed {
-  transform: translateY(5px);
-  box-shadow: 0 2px 0 var(--mEdge), 0 2px 0 2px #000;
-}
 /* PLAY latches DOWN while on air (D6 piano) — the key IS the indicator */
+body[data-material="piano"] .key:active,
+body[data-material="piano"] .key.pressed,
 body[data-material="piano"] [data-state="onair"] .key-play {
-  transform: translateY(5px);
-  box-shadow: 0 2px 0 var(--mEdge), 0 2px 0 2px #000;
+  transform: translateY(var(--drop));
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.13);
 }
 body[data-material="piano"] #btnPlay.playing { background: var(--pKey); color: var(--pText); }
 body[data-material="piano"] .key:disabled {
   background: var(--panel-2); color: var(--faint);
-  box-shadow: 0 3px 0 var(--mEdge), 0 3px 0 2px #000;
+  box-shadow: none;
 }
-body[data-material="piano"] .pkey {
-  height: 46px;
+body[data-material="piano"] .pkey:not(.empty) {
   background: var(--pKey); color: var(--pText);
-  border: 3px solid #000; border-radius: 3px 3px 8px 8px;
-  box-shadow: 0 5px 0 var(--mEdge), 0 5px 0 2px #000;
+  border-radius: 3px 3px 6px 6px;
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.12), 0 var(--drop) 0 var(--ink);
 }
 body[data-material="piano"] .pkey.active,
-body[data-material="piano"] .pkey.latched {
-  transform: translateY(4px);
-  box-shadow: 0 1px 0 var(--mEdge), 0 1px 0 2px #000;
-}
-body[data-material="piano"] .pkey.empty {
-  background: transparent; box-shadow: none;
-  border: 2px dashed var(--field-edge);
+body[data-material="piano"] .pkey.latched,
+body[data-material="piano"] .pkey:not(.empty):active {
+  transform: translateY(var(--drop));
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12);
 }
 /* VU-ladder fader: colored zones revealed up to the level */
 body[data-material="piano"] .vol-track {
   background: linear-gradient(90deg,
     var(--meter) 0 60%, var(--lamp-amber) 60% 85%, var(--red) 85% 100%);
-  box-shadow: inset 0 0 0 2px #000, inset 0 0 0 3px var(--mEdge);
 }
 body[data-material="piano"] .vol-fill {
   /* inverted: dark cover hides the ladder above the current level */
-  left: var(--vol, 80%); right: 2px; width: auto;
+  left: var(--vol, 80%); right: 4px; width: auto;
   background: rgba(0, 0, 0, 0.62); box-shadow: none;
   background-image: repeating-linear-gradient(90deg, transparent 0 10px, rgba(255,255,255,0.05) 10px 12px);
 }
 body[data-material="piano"] .vol-slider input[type="range"]::-webkit-slider-thumb {
   width: 16px; border-radius: 3px;
   background: var(--pKey);
-  box-shadow: 0 0 0 3px #000, inset -2px -2px 0 rgba(0,0,0,0.3), inset 2px 2px 0 rgba(255,255,255,0.4);
+  box-shadow: inset -2px -2px 0 rgba(0,0,0,0.3), inset 2px 2px 0 rgba(255,255,255,0.4);
 }
-body[data-material="piano"] .vol-pct { color: var(--pText); }
-/* dot-matrix LCD with a 4px accent outline; title in Press Start (half size) */
+/* the readout sits on the faceplate (panel), not on a key: it keeps the
+   base var(--text) — pText (key ink) vanished on GAME KID's dark chassis */
+/* dot-matrix LCD: the accent paint is a 2 px bezel inside the one ink
+   outline; title in Press Start (half size) */
 body[data-material="piano"] .lcd {
-  border: 4px solid var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);
   background-image:
     radial-gradient(circle, rgba(0,0,0,0.14) 1px, transparent 1.3px),
     linear-gradient(180deg, var(--lcd-bg-a), var(--lcd-bg-b));
@@ -1216,18 +1352,38 @@ body[data-material="piano"] .lcd-title {
   text-shadow: none;
 }
 body[data-material="piano"] .lcd-song { color: var(--lcd-fg); }
-/* speaker-grille dot strip in the titlebar */
+/* a dot-matrix LCD has no CRT scanlines: keep only the glass highlight —
+   the 0.24 black lines under light-LCD text measured 1.5–3.7:1 */
+body[data-material="piano"] .lcd-sheen {
+  background: linear-gradient(115deg, rgba(255,255,255,0.055) 0%, rgba(255,255,255,0.0) 30%);
+}
+/* amber accent is chassis paint; on the light LCD the waiting words use the
+   LCD's own warning ink (accent measured 1.6–2.0:1 on BOOMBOX / GAME KID) */
+body[data-material="piano"] #lcdStatus.st-pause,
+body[data-material="piano"] #lcdStatus.st-buf { color: var(--lcd-err); }
+/* speaker-grille dot strip in the titlebar; the name sits on a plain
+   nameplate so no grille dot runs under its letters (measured 2.5:1) */
 body[data-material="piano"] .masthead {
   background-image:
     radial-gradient(circle, rgba(0,0,0,0.35) 1.5px, transparent 2px),
     linear-gradient(180deg, var(--head-a), var(--head-b));
   background-size: 8px 8px, 100% 100%;
 }
+body[data-material="piano"] .logo-text {
+  background: linear-gradient(180deg, var(--head-a), var(--head-b));
+  padding: 2px var(--s1);
+}
+/* the red accent tagline measured 3.5:1 on the yellow head: chassis ink */
+body[data-material="piano"] .logo-text p { color: var(--text); }
+/* a moulded-plastic deck is not a tube: the CRT vignette darkened the
+   light chassis' corners until status keys and LCD clock fell under
+   4.5:1 — piano keeps a faint one */
+body[data-material="piano"] #crt::after {
+  background: radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, 0.08) 100%);
+}
 
 @media (min-width: 800px) {
-  body[data-material="piano"] .key { height: 56px; }
-  body[data-material="piano"] .pkey { min-height: 50px; }
-  body[data-material="piano"] .lcd-title { font-size: 19px; line-height: 38px; }
+  body[data-material="piano"] .lcd-title { font-size: 17px; line-height: 34px; }
 }
-body.mini[data-material="piano"] .key { height: 30px; }
-body.mini[data-material="piano"] .lcd-title { font-size: 11px; line-height: 22px; }
+body.mini[data-material="piano"] .key { height: 32px; }
+body.mini[data-material="piano"] .lcd-title { font-size: 12px; line-height: 24px; }

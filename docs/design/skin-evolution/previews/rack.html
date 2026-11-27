@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RACK — Winamp-inspired modular player</title>
+<link rel="stylesheet" href="sim.css">
+<style>
+/* CONCEPT SIMULATION — original art in the spirit of late-90s skinned players.
+   Not a Winamp recreation: own layout, own sprites, no Nullsoft assets. */
+.rack { --g0:#1b1e24; --g1:#2a2e37; --g2:#3a3f4b; --g3:#555c6c; --hi:#8a93a8; --led:#b6ff3c; --led-dim:#4d6a1c; --amb:#ffb000; --red:#ff5a48;
+  width: 440px; display: flex; flex-direction: column; gap: 2px; font-family: 'VT323', monospace; color: var(--led); user-select: none; }
+.mod { background: linear-gradient(#333845, #23262e); border: 2px solid; border-color: var(--hi) #0b0c0f #0b0c0f var(--hi); box-shadow: inset 0 0 0 1px #14161b; }
+.tb { height: 22px; display: flex; align-items: center; gap: 6px; padding: 0 5px; background: linear-gradient(#454c5c, #2b2f39); border-bottom: 1px solid #0b0c0f; }
+.tb b { font: 8px 'Press Start 2P', monospace; color: #dfe4f0; letter-spacing: .06em; white-space: nowrap; }
+.grip { flex: 1; height: 8px; background: repeating-linear-gradient(#6d7588 0 1px, transparent 1px 3px); opacity: .8; }
+.wb { width: 14px; height: 12px; display: grid; place-items: center; font: 8px 'Press Start 2P'; color: #cfd5e4; background: var(--g2); border: 1px solid; border-color: var(--hi) #0b0c0f #0b0c0f var(--hi); font-style: normal; }
+
+/* ---- MAIN module ---- */
+.main .grid { display: grid; grid-template-columns: 150px 1fr; gap: 8px; padding: 8px 8px 6px; }
+.glass { background: #05070a; border: 2px solid; border-color: #0b0c0f var(--g3) var(--g3) #0b0c0f; position: relative; }
+.readout { height: 90px; padding: 5px 7px; }
+.readout .glyph { position: absolute; left: 7px; top: 8px; width: 14px; height: 14px; }
+.glyph::before { content: ''; position: absolute; inset: 0; background: var(--led-dim); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+body[data-state="onair"] .glyph::before { background: var(--led); filter: drop-shadow(0 0 3px var(--led)); }
+body[data-state="tuning"] .glyph::before { background: var(--amb); animation: blink .5s steps(2) infinite; }
+body[data-state="nosignal"] .glyph::before { background: var(--red); clip-path: polygon(0 0,100% 0,100% 100%,0 100%); }
+@keyframes blink { 50% { opacity: .2; } }
+.readout small { position: absolute; right: 7px; top: 4px; font: 8px 'Press Start 2P'; color: var(--led-dim); }
+.readout .time { position: absolute; right: 6px; top: 15px; font-size: 34px; line-height: 1; letter-spacing: 1px; text-shadow: 0 0 6px rgba(182,255,60,.6); }
+body:not([data-state="onair"]) .readout .time { color: var(--led-dim); text-shadow: none; }
+.readout canvas { position: absolute; left: 6px; right: 6px; bottom: 5px; width: calc(100% - 12px); height: 30px; --viz: #b6ff3c; --viz-dim: #4d6a1c; }
+.info { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.ticker { height: 24px; padding: 0 6px; font-size: 20px; line-height: 20px; white-space: nowrap; overflow: hidden; }
+.ticker span { display: inline-block; padding-left: 100%; animation: scroll 16s linear infinite; }
+@keyframes scroll { to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { .ticker span { padding-left: 0; } }
+.facts { display: flex; gap: 5px; align-items: center; font: 8px 'Press Start 2P'; color: #aab2c6; }
+.facts .glass { padding: 2px 4px; font: 16px/14px 'VT323'; color: var(--led); min-width: 30px; text-align: center; }
+.facts .st { margin-left: auto; padding: 3px 5px; background: #0b0c0f; color: var(--led-dim); }
+body[data-state="onair"] .facts .st { color: #0b0c0f; background: var(--led); }
+body[data-state="tuning"] .facts .st { color: #0b0c0f; background: var(--amb); }
+body[data-state="nosignal"] .facts .st { color: #fff; background: var(--red); }
+.sliders { display: flex; gap: 8px; align-items: center; font: 8px 'Press Start 2P'; color: #aab2c6; }
+.sl { flex: 1; height: 10px; background: linear-gradient(90deg, #2f6a12, #b6ff3c 60%, #ffb000 85%, #ff5a48); border: 1px solid #0b0c0f; position: relative; }
+.sl::after { content: ''; position: absolute; top: -3px; left: 62%; width: 12px; height: 14px; background: linear-gradient(#cfd5e4, #7d8598); border: 1px solid #0b0c0f; }
+.sl.cover::before { content: ''; position: absolute; inset: 0 0 0 62%; background: #14161b; }
+/* preset rail: sits where a seek bar would be — it selects P1–P8, it does not seek */
+.rail { margin: 0 8px; height: 22px; position: relative; background: #14161b; border: 2px solid; border-color: #0b0c0f var(--g3) var(--g3) #0b0c0f; display: grid; grid-template-columns: repeat(8, 1fr); }
+.rail i { font: 8px/18px 'Press Start 2P'; font-style: normal; text-align: center; color: #7d8598; border-left: 1px solid #2a2e37; }
+.rail i:first-child { border: 0; }
+.rail i.e { color: #3a3f4b; }
+.rail i.on { color: #0b0c0f; background: linear-gradient(#e8ecf5, #8a93a8); box-shadow: inset 0 0 0 1px #fff; }
+.keys { display: flex; gap: 3px; padding: 7px 8px 8px; align-items: center; }
+.k { height: 24px; min-width: 30px; padding: 0 6px; display: grid; place-items: center; font: 8px 'Press Start 2P'; color: #e3e7f1; background: linear-gradient(#5d6577, #3a3f4b); border: 2px solid; border-color: var(--hi) #0b0c0f #0b0c0f var(--hi); }
+.k.play { min-width: 40px; }
+body[data-state="onair"] .k.play { background: linear-gradient(#2f6a12, #1d430b); color: var(--led); border-color: #0b0c0f var(--hi) var(--hi) #0b0c0f; }
+.k.gap { margin-left: auto; }
+.k.fav { color: var(--red); }
+
+/* ---- STATIONS module (the "playlist" slot) ---- */
+.list .tabs { display: flex; gap: 2px; padding: 5px 6px 0; }
+.list .tabs span { font: 8px 'Press Start 2P'; padding: 5px 6px; color: #aab2c6; background: var(--g1); border: 1px solid #0b0c0f; border-bottom: 0; }
+.list .tabs span.on { background: #05070a; color: var(--led); }
+.rows { margin: 0 6px; background: #05070a; border: 2px solid; border-color: #0b0c0f var(--g3) var(--g3) #0b0c0f; height: 246px; overflow: hidden; font-size: 18px; line-height: 20px; }
+.row { display: grid; grid-template-columns: 26px 1fr auto 18px; gap: 6px; padding: 0 6px; color: #7fc92a; }
+.row .n { color: var(--led-dim); text-align: right; }
+.row .m { color: var(--led-dim); }
+.row .h { color: #5b2a26; }
+.row .h.f { color: var(--red); }
+.row.cur { background: #1c3a8a; color: #fff; }
+.row.act { color: #fff; }
+.row.act .n { color: var(--amb); }
+.foot { display: flex; gap: 4px; padding: 6px; align-items: center; }
+.foot .q { flex: 1; height: 22px; padding: 0 6px; font-size: 18px; line-height: 18px; color: var(--led-dim); }
+.foot .cnt { font: 8px 'Press Start 2P'; color: #aab2c6; margin-left: 4px; }
+
+/* ---- SHADE (mini) ---- */
+.shade { width: 440px; height: 28px; display: flex; align-items: center; gap: 5px; padding: 0 5px; }
+.shade .glass { height: 18px; }
+.shade .tk { flex: 1; font-size: 18px; line-height: 14px; padding: 0 5px; white-space: nowrap; overflow: hidden; }
+.shade canvas { width: 46px; height: 14px; display: block; margin: 0 3px; --viz: #b6ff3c; --viz-dim: #4d6a1c; }
+.shade .k { height: 18px; min-width: 22px; padding: 0 3px; font-size: 8px; border-width: 1px; }
+.shade .sl { flex: none; width: 44px; height: 6px; }
+.shade .sl::after { height: 10px; width: 6px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>RACK — Winamp-inspired modular player</h1>
+  <p class="lede">A stack of small snap-together modules in the spirit of late-90s skinned players: a readout module, a station-list module, and a one-line "shade" strip for mini. Original art and layout — it borrows the idea (dense, bevelled, pixel LED), not the Winamp bitmaps.</p>
+
+  <h2>Full — 440 × 596 (fixed width, list module resizes vertically)</h2>
+  <div class="stage">
+    <div class="dev"><p class="geom">main 440×214 · stations 440×380</p>
+      <div class="rack">
+        <div class="mod main">
+          <div class="tb"><span class="grip"></span><b>RADIO-TRON RACK</b><span class="grip"></span><i class="wb">_</i><i class="wb">&#9652;</i><i class="wb">x</i></div>
+          <div class="grid">
+            <div class="glass readout">
+              <span class="glyph"></span><small>ON AIR FOR</small>
+              <span class="time" data-b="elapsed">00:42:10</span>
+              <canvas data-viz="bars" data-col="3"></canvas>
+            </div>
+            <div class="info">
+              <div class="glass ticker"><span data-b="ticker"></span></div>
+              <div class="facts"><span class="glass">128</span>KBPS <span class="glass">AAC</span> <span class="glass">PT</span><span class="st" data-b="state"></span></div>
+              <div class="sliders">VOL <span class="sl cover"></span> 62</div>
+              <div class="sliders" style="color:#6d7588">STATION TIME <span class="glass" style="font:16px/14px VT323;color:var(--led);padding:2px 4px">06:12</span></div>
+            </div>
+          </div>
+          <div class="rail"><i>P1</i><i class="on">P2</i><i>P3</i><i>P4</i><i>P5</i><i>P6</i><i class="e">--</i><i>P8</i></div>
+          <div class="keys">
+            <span class="k">|&lt;</span><span class="k play">&gt;</span><span class="k">||</span><span class="k">[]</span><span class="k">&gt;|</span>
+            <span class="k gap">SCAN</span><span class="k fav">&hearts;</span><span class="k">MUTE</span><span class="k">ZZZ</span>
+          </div>
+        </div>
+        <div class="mod list">
+          <div class="tb"><span class="grip"></span><b>STATIONS</b><span class="grip"></span><i class="wb">&#9652;</i></div>
+          <div class="tabs"><span class="on">BROWSE</span><span>FAVES 14</span><span>HISTORY</span><span>LOG</span></div>
+          <div class="rows">
+            <div class="row"><span class="n">1.</span><span>RADIO LISBOA 91.6</span><span class="m">MP3 128 PT</span><span class="h f">&hearts;</span></div>
+            <div class="row act"><span class="n">&#9654;</span><span>KOSMOS FM</span><span class="m">AAC 128 PT</span><span class="h f">&hearts;</span></div>
+            <div class="row"><span class="n">3.</span><span>NIGHT TRAIN JAZZ</span><span class="m">MP3 192 US</span><span class="h">&hearts;</span></div>
+            <div class="row cur"><span class="n">4.</span><span>MANILA EASY 96.3</span><span class="m">AAC 64 PH</span><span class="h">&hearts;</span></div>
+            <div class="row"><span class="n">5.</span><span>NORDLYS KLASSISK</span><span class="m">MP3 320 NO</span><span class="h">&hearts;</span></div>
+            <div class="row"><span class="n">6.</span><span>DEEP DRIFT AMBIENT</span><span class="m">AAC 128 DE</span><span class="h f">&hearts;</span></div>
+            <div class="row"><span class="n">7.</span><span>TOKYO CITY POP</span><span class="m">MP3 128 JP</span><span class="h">&hearts;</span></div>
+            <div class="row"><span class="n">8.</span><span>RADIO SERTAO</span><span class="m">MP3 96 BR</span><span class="h">&hearts;</span></div>
+            <div class="row"><span class="n">9.</span><span>HIGHLIFE CLASSICS</span><span class="m">MP3 128 GH</span><span class="h">&hearts;</span></div>
+            <div class="row"><span class="n">10.</span><span>BALTIC NEWS RADIO</span><span class="m">AAC 96 LT</span><span class="h">&hearts;</span></div>
+            <div class="row"><span class="n">11.</span><span>CUMBIA SIN FIN</span><span class="m">MP3 128 CO</span><span class="h">&hearts;</span></div>
+            <div class="row"><span class="n">12.</span><span>ALPINE FOLK</span><span class="m">MP3 128 CH</span><span class="h">&hearts;</span></div>
+          </div>
+          <div class="foot"><span class="glass q">SEARCH...</span><span class="k">FILTER</span><span class="k">MORE</span><span class="cnt">60+</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h3>How it maps to the live radio</h3>
+      <ul>
+        <li><b>Big digits</b> = time on air this session, labelled "ON AIR FOR". <span class="tag new">new</span> Not a track timer — a stream has no duration. <span class="tag no">no track time</span></li>
+        <li><b>Rail under the readout</b> sits where a seek bar would be, but it is the <b>P1–P8 preset selector</b>. Click a cell to tune; right-click to store. <span class="tag real">rr.presets</span> <span class="tag no">no seeking</span></li>
+        <li><b>|&lt; and &gt;|</b> step presets, exactly what the media keys do today. <span class="tag real">stepPreset</span></li>
+        <li><b>Ticker</b>: station, then ♪ song once a title has been received; until then station + codec only. <span class="tag real">rr:meta</span></li>
+        <li><b>KBPS / codec / country</b> are the radio-browser fields the LCD shows now. No kHz or stereo lamp — the app does not know them. <span class="tag no">no fake kHz</span></li>
+        <li><b>Spectrum</b> is the existing analyser (flat in a plain browser, live under the Tauri proxy). <span class="tag real">visualizer.js</span></li>
+        <li><b>ZZZ</b> = sleep timer; <b>SCAN</b> = random station honouring filters. <span class="tag real">sleep.js / scan.js</span></li>
+      </ul>
+      <h3>Browsing</h3>
+      <ul>
+        <li>The STATIONS module is today's BROWSE / FAVES / HISTORY / LOG, drawn as a dense one-line list (12 rows in 246 px vs ~6 today).</li>
+        <li>♥ per row toggles favourite; blue bar is the keyboard cursor (↑/↓, Enter).</li>
+        <li>Either module collapses with its ▴ button; the main module alone is a 440×214 player.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Mini — "shade" strip, 440 × 28</h2>
+  <div class="stage">
+    <div class="dev"><p class="geom">always-on-top strip · replaces 400×250 for this skin only</p>
+      <div class="rack">
+        <div class="mod shade">
+          <span class="k">&gt;</span><span class="k">[]</span>
+          <span class="glass tk"><span data-b="ticker"></span></span>
+          <span class="glass"><canvas data-viz="bars" data-col="2"></canvas></span>
+          <span class="k">|&lt;</span><span class="k">&gt;|</span>
+          <span class="sl cover"></span>
+          <span class="k">&#9662;</span>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <ul>
+        <li>One row: play/stop, ticker, tiny spectrum, preset step, volume, restore.</li>
+        <li><b>Changes an earlier constraint:</b> Direction A fixed mini at 400×250 (decision 5/D5). A 28 px strip needs a per-skin mini size in Rust — see FEASIBILITY §6a.</li>
+        <li>Mouse wheel anywhere on the strip = volume. <span class="tag real">wheel volume</span></li>
+      </ul>
+    </div>
+  </div>
+</div>
+<script src="sim.js"></script>
+</body>
+</html>

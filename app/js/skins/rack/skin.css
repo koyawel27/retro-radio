@@ -1,0 +1,464 @@
+/* skins/rack/skin.css — RACK modular player as PIXEL ART (skin-evolution
+   T4.1, CONCEPTS §2; drawn in the DECK-PX technique).
+   Loaded by the skin host as <link data-skin-css="rack">; every rule is
+   scoped to .rk-host. Colours are the finish variables the host sets on that
+   root (skin.js FINISHES); the fallbacks below are GUNMETAL.
+   ART GRID: 1 art pixel = 2 CSS px. Every size, offset, border, bevel and
+   corner of a drawn part is a multiple of 2 px; corners are stepped with
+   clip-path polygons on that grid (no border-radius anywhere).
+   NO BLUR: no blurred box-shadow, no filter, no text-shadow, no radial
+   gradient. Shading = 4 flat tones per material (outline, light, base,
+   shadow) laid down as hard 2 px bands (the "px" recipe below); gradients
+   only as hard stops.
+   ICONS are box-shadow pixel art in currentColor (.rk-ic-*); the readout's
+   digits are 7-segment cells drawn the same way (4 px = 2 art px per cell)
+   with the unlit segments faintly visible.
+   FONTS: only 'Press Start 2P' (>= 8 px) and 'VT323' (>= 15 px). Text
+   colours keep >= 4.5:1 against the painted background (measured in
+   tests/rack.spec.mjs).
+   DISPLAYS get CLASSIC's LCD treatment: flat glass, 2/4 px scanlines and a
+   stepped sheen (.rk-sheen) over the text.
+   Layout budget (full): MAIN module 194 px fixed; STATIONS module takes the
+   rest of the window height; only its list grows.
+   MOTION is stepped and runs only under body:not(.rr-still): the marquee
+   moves one art pixel per step (steps(n)), the colon of the live timer and
+   the tuning glyph blink with steps(); the spectrum canvases are drawn by
+   frame() on whole LED cells and hidden under rr-still / off air (the unlit
+   cell grid behind them always shows). */
+
+.rk-host {
+  --rk-px: 'Press Start 2P', monospace;
+  --rk-vt: 'VT323', monospace;
+  --rk-amb: #ffb000;
+  --rk-red: #ff5a48;
+  /* stepped corners on the 2 px grid */
+  --rk-step: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px,
+    100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px),
+    calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px),
+    0 4px, 2px 4px, 2px 2px, 4px 2px);
+  --rk-notch: polygon(2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px), 0 2px, 2px 2px);
+  position: absolute; inset: 0; overflow: hidden;
+  background: var(--rk-out, #0b0c0f);
+  color: var(--rk-led-text, #8fd13a);
+  font: 18px/1 var(--rk-vt);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.rk-host *, .rk-host *::before, .rk-host *::after { box-sizing: border-box; }
+.rk-host [hidden] { display: none !important; }
+/* CLASSIC's #crt scanlines over the whole device: 2 px rows every 4 px */
+.rk-host::after {
+  content: ''; position: absolute; inset: 0; z-index: 20; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, 0.07) 2px 4px);
+}
+:where(.rk-host) button { font: inherit; color: inherit; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+:where(.rk-host) button:disabled { cursor: default; }
+/* focus ring INSIDE the part (stepped corners clip anything outside) */
+.rk-host :focus-visible { outline: 2px solid var(--rk-led, #b6ff3c); outline-offset: -4px; }
+.rk-host .rk-vol:focus-visible { outline-offset: 2px; }
+
+/* ---------- the "px" recipe: outline, corner pixels, hard bevel bands ----------
+   --o outline · --dot inner corner pixel · --hi/--lo bevel · --b base
+   · --fill extra pattern layer · --bw bevel width · --clip corner */
+.rk-mod, .rk-shade, .rk-glass, .rk-brand, .rk-tb-b, .rk-wb, .rk-rail, .rk-tab, .rk-sel, .rk-status, .rk-listwell {
+  --o: var(--rk-out, #0b0c0f); --dot: var(--o);
+  --hi: var(--rk-mod-hi, #5c6476); --lo: var(--rk-mod-lo, #262a33); --b: var(--rk-mod, #3a3f4b);
+  --fill: none; --bw: 2px; --clip: var(--rk-step);
+  border: 2px solid var(--o);
+  background:
+    linear-gradient(var(--dot), var(--dot)) left top / 2px 2px no-repeat,
+    linear-gradient(var(--dot), var(--dot)) right top / 2px 2px no-repeat,
+    linear-gradient(var(--dot), var(--dot)) left bottom / 2px 2px no-repeat,
+    linear-gradient(var(--dot), var(--dot)) right bottom / 2px 2px no-repeat,
+    linear-gradient(var(--hi), var(--hi)) left top / 100% var(--bw) no-repeat,
+    linear-gradient(var(--hi), var(--hi)) left top / var(--bw) 100% no-repeat,
+    linear-gradient(var(--lo), var(--lo)) left bottom / 100% var(--bw) no-repeat,
+    linear-gradient(var(--lo), var(--lo)) right top / var(--bw) 100% no-repeat,
+    var(--fill);
+  background-color: var(--b);
+  clip-path: var(--clip);
+}
+/* recessed glass: dark bevel top-left, light bottom-right */
+.rk-glass, .rk-listwell, .rk-rail {
+  --b: var(--rk-glass, #05070a); --hi: #000; --lo: var(--rk-glass-hi, #2a2e37); --dot: transparent; --clip: var(--rk-notch);
+}
+/* CLASSIC .lcd-sheen on the 2 px grid: scanlines + two stepped highlight blocks */
+.rk-sheen {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, 0.26) 2px 4px),
+    linear-gradient(rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.05)) 0 0 / 56px 22px no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.04)) 0 0 / 24px 100% no-repeat;
+}
+
+/* ---------- keys: face + hard side block; pressed = face drops 2 px ---------- */
+.rk-k {
+  --o: var(--rk-out, #0b0c0f); --b: var(--rk-key, #4b5161); --hi: var(--rk-key-hi, #737b8f); --lo: var(--rk-key-lo, #30343e);
+  --side: var(--rk-key-side, #16181d); --sh: 2px;
+  height: 24px; min-width: 30px; padding: 0 6px var(--sh);
+  display: inline-grid; place-items: center; white-space: nowrap; flex: none;
+  border: 2px solid var(--o);
+  font: 8px/8px var(--rk-px); color: var(--rk-ink, #e3e7f1);
+  background:
+    linear-gradient(var(--hi), var(--hi)) left top / 100% 2px no-repeat,
+    linear-gradient(var(--hi), var(--hi)) left top / 2px calc(100% - var(--sh)) no-repeat,
+    linear-gradient(var(--lo), var(--lo)) left 0 bottom var(--sh) / 100% 2px no-repeat,
+    linear-gradient(var(--lo), var(--lo)) right top / 2px calc(100% - var(--sh)) no-repeat,
+    linear-gradient(var(--side), var(--side)) left bottom / 100% var(--sh) no-repeat;
+  background-color: var(--b);
+  clip-path: var(--rk-notch);
+}
+.rk-k:active, .rk-k[aria-pressed="true"] { --sh: 0px; --hi: var(--rk-key-lo, #30343e); --lo: var(--rk-key-hi, #737b8f); padding-top: 2px; }
+.rk-k:disabled { --b: var(--rk-key-lo, #30343e); --hi: var(--rk-key-lo, #30343e); --lo: var(--rk-key-side, #16181d); color: var(--rk-key-hi, #737b8f); }
+.rk-ik { width: 30px; padding-left: 0; padding-right: 0; }
+.rk-play { width: 38px; }
+.rk-play[aria-pressed="true"] { --b: var(--rk-led-off, #33461a); --hi: var(--rk-out, #0b0c0f); --lo: var(--rk-led-dim, #76a034); color: var(--rk-led, #b6ff3c); }
+.rk-fav { color: #ff9c8c; }
+.rk-fav[aria-pressed="true"] { --b: #b8261a; --hi: #6a120a; --lo: #ff6a52; color: #fff; }
+.rk-sleep { display: inline-flex; align-items: center; }
+.rk-sleep[aria-pressed="true"], .rk-k[data-rr="mute"][aria-pressed="true"] { --b: #3a3324; --hi: #1a160e; --lo: #6a5a30; color: var(--rk-amb); }
+.rk-fbtn[aria-pressed="true"] { color: var(--rk-led, #b6ff3c); }
+
+/* ---------- pixel icons: one 2×2 cell + box-shadows in currentColor ---------- */
+.rk-ic { position: relative; display: block; flex: none; }
+.rk-ic::before { content: ''; position: absolute; left: -2px; top: -2px; width: 2px; height: 2px; }
+.rk-ic-play { width: 10px; height: 14px; }
+.rk-ic-play::before { box-shadow: 4px 2px, 4px 4px, 6px 4px, 4px 6px, 6px 6px, 8px 6px, 4px 8px, 6px 8px, 8px 8px, 10px 8px, 4px 10px, 6px 10px, 8px 10px, 4px 12px, 6px 12px, 4px 14px; }
+.rk-ic-pause { width: 10px; height: 14px; }
+.rk-ic-pause::before { box-shadow: 2px 2px, 4px 2px, 8px 2px, 10px 2px, 2px 4px, 4px 4px, 8px 4px, 10px 4px, 2px 6px, 4px 6px, 8px 6px, 10px 6px, 2px 8px, 4px 8px, 8px 8px, 10px 8px, 2px 10px, 4px 10px, 8px 10px, 10px 10px, 2px 12px, 4px 12px, 8px 12px, 10px 12px, 2px 14px, 4px 14px, 8px 14px, 10px 14px; }
+.rk-ic-stop { width: 10px; height: 10px; }
+.rk-ic-stop::before { box-shadow: 2px 2px, 4px 2px, 6px 2px, 8px 2px, 10px 2px, 2px 4px, 4px 4px, 6px 4px, 8px 4px, 10px 4px, 2px 6px, 4px 6px, 6px 6px, 8px 6px, 10px 6px, 2px 8px, 4px 8px, 6px 8px, 8px 8px, 10px 8px, 2px 10px, 4px 10px, 6px 10px, 8px 10px, 10px 10px; }
+.rk-ic-prev { width: 10px; height: 14px; }
+.rk-ic-prev::before { box-shadow: 2px 2px, 10px 2px, 2px 4px, 8px 4px, 10px 4px, 2px 6px, 6px 6px, 8px 6px, 10px 6px, 2px 8px, 4px 8px, 6px 8px, 8px 8px, 10px 8px, 2px 10px, 6px 10px, 8px 10px, 10px 10px, 2px 12px, 8px 12px, 10px 12px, 2px 14px, 10px 14px; }
+.rk-ic-next { width: 10px; height: 14px; }
+.rk-ic-next::before { box-shadow: 2px 2px, 10px 2px, 2px 4px, 4px 4px, 10px 4px, 2px 6px, 4px 6px, 6px 6px, 10px 6px, 2px 8px, 4px 8px, 6px 8px, 8px 8px, 10px 8px, 2px 10px, 4px 10px, 6px 10px, 10px 10px, 2px 12px, 4px 12px, 10px 12px, 2px 14px, 10px 14px; }
+.rk-ic-heart { width: 14px; height: 14px; }
+.rk-ic-heart::before { box-shadow: 4px 2px, 6px 2px, 10px 2px, 12px 2px, 2px 4px, 4px 4px, 6px 4px, 8px 4px, 10px 4px, 12px 4px, 14px 4px, 2px 6px, 4px 6px, 6px 6px, 8px 6px, 10px 6px, 12px 6px, 14px 6px, 2px 8px, 4px 8px, 6px 8px, 8px 8px, 10px 8px, 12px 8px, 14px 8px, 4px 10px, 6px 10px, 8px 10px, 10px 10px, 12px 10px, 6px 12px, 8px 12px, 10px 12px, 8px 14px; }
+.rk-ic-lheart { width: 14px; height: 12px; }
+.rk-ic-lheart::before { box-shadow: 4px 2px, 6px 2px, 10px 2px, 12px 2px, 2px 4px, 4px 4px, 6px 4px, 8px 4px, 10px 4px, 12px 4px, 14px 4px, 2px 6px, 4px 6px, 6px 6px, 8px 6px, 10px 6px, 12px 6px, 14px 6px, 4px 8px, 6px 8px, 8px 8px, 10px 8px, 12px 8px, 6px 10px, 8px 10px, 10px 10px, 8px 12px; }
+.rk-ic-lhearto { width: 14px; height: 12px; }
+.rk-ic-lhearto::before { box-shadow: 4px 2px, 6px 2px, 10px 2px, 12px 2px, 2px 4px, 8px 4px, 14px 4px, 2px 6px, 14px 6px, 4px 8px, 12px 8px, 6px 10px, 10px 10px, 8px 12px; }
+.rk-ic-pin { width: 10px; height: 10px; }
+.rk-ic-pin::before { box-shadow: 4px 2px, 6px 2px, 8px 2px, 4px 4px, 6px 4px, 8px 4px, 2px 6px, 4px 6px, 6px 6px, 8px 6px, 10px 6px, 6px 8px, 6px 10px; }
+.rk-ic-shade { width: 10px; height: 10px; }
+.rk-ic-shade::before { box-shadow: 2px 2px, 4px 2px, 6px 2px, 8px 2px, 10px 2px, 6px 6px, 4px 8px, 6px 8px, 8px 8px, 2px 10px, 4px 10px, 6px 10px, 8px 10px, 10px 10px; }
+.rk-ic-svc { width: 10px; height: 10px; }
+.rk-ic-svc::before { box-shadow: 4px 2px, 2px 4px, 4px 4px, 6px 4px, 8px 4px, 10px 4px, 8px 8px, 2px 10px, 4px 10px, 6px 10px, 8px 10px, 10px 10px; }
+.rk-ic-skin { width: 10px; height: 10px; }
+.rk-ic-skin::before { box-shadow: 2px 2px, 4px 2px, 8px 2px, 10px 2px, 2px 4px, 4px 4px, 8px 4px, 10px 4px, 2px 8px, 4px 8px, 8px 8px, 10px 8px, 2px 10px, 4px 10px, 8px 10px, 10px 10px; }
+.rk-ic-min { width: 10px; height: 10px; }
+.rk-ic-min::before { box-shadow: 2px 10px, 4px 10px, 6px 10px, 8px 10px, 10px 10px; }
+.rk-ic-max { width: 10px; height: 10px; }
+.rk-ic-max::before { box-shadow: 2px 2px, 4px 2px, 6px 2px, 8px 2px, 10px 2px, 2px 4px, 4px 4px, 6px 4px, 8px 4px, 10px 4px, 2px 6px, 10px 6px, 2px 8px, 10px 8px, 2px 10px, 4px 10px, 6px 10px, 8px 10px, 10px 10px; }
+.rk-ic-x { width: 10px; height: 10px; }
+.rk-ic-x::before { box-shadow: 2px 2px, 10px 2px, 4px 4px, 8px 4px, 6px 6px, 4px 8px, 8px 8px, 2px 10px, 10px 10px; }
+.rk-ic-unroll { width: 10px; height: 10px; }
+.rk-ic-unroll::before { box-shadow: 2px 2px, 4px 2px, 6px 2px, 8px 2px, 10px 2px, 2px 6px, 4px 6px, 6px 6px, 8px 6px, 10px 6px, 4px 8px, 6px 8px, 8px 8px, 6px 10px; }
+
+/* ---------- frame ---------- */
+
+.rk-full { position: absolute; inset: 0; }
+.rk-col { width: 440px; height: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 2px; }
+.rk-main { flex: none; height: 194px; display: flex; flex-direction: column; }
+.rk-stations { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+
+/* title bars (the main one is the drag region): light band, face, dark seam */
+.rk-tb {
+  flex: none; height: 22px; display: flex; align-items: flex-start; gap: 4px; padding: 2px 4px 0;
+  background: linear-gradient(var(--rk-bar-hi, #6c7488) 0 2px, var(--rk-bar, #4a5162) 2px 18px, var(--rk-bar-lo, #30343f) 18px 20px, var(--rk-out, #0b0c0f) 20px);
+  cursor: default;
+}
+/* grips: raised pixel ridges */
+.rk-grip {
+  flex: 1 1 0; min-width: 8px; height: 10px; margin-top: 4px;
+  background: repeating-linear-gradient(var(--rk-bar-hi, #6c7488) 0 2px, var(--rk-out, #0b0c0f) 2px 4px);
+}
+.rk-grip-s { flex: none; width: 12px; }
+.rk-brand {
+  --b: var(--rk-out, #0b0c0f); --hi: #000; --lo: var(--rk-bar-lo, #30343f); --dot: transparent; --clip: var(--rk-notch);
+  flex: none; height: 18px; display: flex; align-items: center; gap: 8px; padding: 0 6px; pointer-events: none;
+}
+.rk-brand-a, .rk-brand-b { font: 8px/14px var(--rk-px); letter-spacing: 0; white-space: nowrap; }
+.rk-brand-a { color: var(--rk-ink, #e3e7f1); }
+.rk-brand-b { color: var(--rk-led, #b6ff3c); }
+.rk-title { flex: none; font: 8px/18px var(--rk-px); color: var(--rk-ink, #e3e7f1); letter-spacing: 0; white-space: nowrap; pointer-events: none; }
+/* utility keys: icon-only, one cluster */
+.rk-utils { flex: none; display: flex; gap: 2px; }
+.rk-tb-b, .rk-wb {
+  --b: var(--rk-key, #4b5161); --hi: var(--rk-key-hi, #737b8f); --lo: var(--rk-key-lo, #30343e); --dot: transparent; --clip: var(--rk-notch);
+  flex: none; width: 18px; height: 18px; display: grid; place-items: center; color: var(--rk-ink, #e3e7f1);
+}
+.rk-tb-b:active, .rk-wb:active { --hi: var(--rk-key-lo, #30343e); --lo: var(--rk-key-hi, #737b8f); }
+.rk-tb-b[aria-pressed="true"] { --b: var(--rk-led, #b6ff3c); --hi: var(--rk-led-dim, #76a034); --lo: var(--rk-led-dim, #76a034); color: var(--rk-out, #0b0c0f); }
+.rk-wins { display: none; gap: 2px; flex: none; margin-left: 2px; }
+body.tauri .rk-host .rk-wins { display: inline-flex; }
+
+/* ---------- MAIN module ---------- */
+
+.rk-mainbody { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.rk-grid { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 8px; padding: 6px 8px 0; height: 104px; }
+
+/* LED readout */
+.rk-readout { position: relative; height: 98px; overflow: hidden; }
+/* state glyph: ▶ dim (standby) / lit (on air), ❚❚ amber (paused),
+   ▶ amber blinking (tuning), ■ red (no signal) */
+.rk-glyph { position: absolute; left: 6px; top: 6px; width: 10px; height: 14px; color: var(--rk-led-off, #33461a); }
+.rk-glyph::before { content: ''; position: absolute; left: -2px; top: -2px; width: 2px; height: 2px;
+  box-shadow: 4px 2px, 4px 4px, 6px 4px, 4px 6px, 6px 6px, 8px 6px, 4px 8px, 6px 8px, 8px 8px, 10px 8px, 4px 10px, 6px 10px, 8px 10px, 4px 12px, 6px 12px, 4px 14px; }
+.rk-full[data-kind="onair"] .rk-glyph { color: var(--rk-led, #b6ff3c); }
+.rk-full[data-kind="tuning"] .rk-glyph { color: var(--rk-amb); }
+.rk-full[data-kind="pause"] .rk-glyph { color: var(--rk-amb); }
+.rk-full[data-kind="pause"] .rk-glyph::before { box-shadow: 2px 2px, 4px 2px, 8px 2px, 10px 2px, 2px 4px, 4px 4px, 8px 4px, 10px 4px, 2px 6px, 4px 6px, 8px 6px, 10px 6px, 2px 8px, 4px 8px, 8px 8px, 10px 8px, 2px 10px, 4px 10px, 8px 10px, 10px 10px, 2px 12px, 4px 12px, 8px 12px, 10px 12px, 2px 14px, 4px 14px, 8px 14px, 10px 14px; }
+.rk-full[data-kind="nosignal"] .rk-glyph { color: var(--rk-red); }
+.rk-full[data-kind="nosignal"] .rk-glyph::before { box-shadow: 2px 4px, 4px 4px, 6px 4px, 8px 4px, 10px 4px, 2px 6px, 4px 6px, 6px 6px, 8px 6px, 10px 6px, 2px 8px, 4px 8px, 6px 8px, 8px 8px, 10px 8px, 2px 10px, 4px 10px, 6px 10px, 8px 10px, 10px 10px, 2px 12px, 4px 12px, 6px 12px, 8px 12px, 10px 12px; }
+body:not(.rr-still) .rk-full[data-kind="tuning"] .rk-glyph { animation: rk-blink .5s steps(1) infinite; }
+@keyframes rk-blink { 50% { color: var(--rk-led-off, #33461a); } }
+.rk-cap { position: absolute; right: 6px; top: 8px; font: 8px/8px var(--rk-px); color: var(--rk-led-dim, #76a034); white-space: nowrap; }
+.rk-full[data-kind="onair"] .rk-cap { color: var(--rk-led-text, #8fd13a); }
+
+/* the session timer: 7-segment pixel digits. Each .rk-d holds its character
+   as (hidden) text; ::before draws all 7 segments in the ghost tone, ::after
+   the lit ones. 4 px cells (2 art px), 4 cols × 7 rows = 16 × 28 px. */
+.rk-time { position: absolute; left: 6px; top: 24px; height: 28px; display: flex; gap: 4px; }
+.rk-d {
+  position: relative; flex: none; width: 16px; height: 28px; overflow: hidden;
+  visibility: hidden; font: 16px/28px var(--rk-vt);
+}
+.rk-d::before, .rk-d::after { content: ''; position: absolute; left: -4px; top: -4px; width: 4px; height: 4px; visibility: visible; }
+.rk-d::before { color: var(--rk-led-ghost, #18240c); box-shadow: 8px 4px, 12px 4px, 16px 8px, 16px 12px, 16px 20px, 16px 24px, 8px 28px, 12px 28px, 4px 20px, 4px 24px, 4px 8px, 4px 12px, 8px 16px, 12px 16px; }
+.rk-d::after { color: var(--rk-led-dim, #76a034); }
+.rk-time.rk-live .rk-d::after { color: var(--rk-led, #b6ff3c); }
+.rk-d[data-d="0"]::after { box-shadow: 8px 4px, 12px 4px, 16px 8px, 16px 12px, 16px 20px, 16px 24px, 8px 28px, 12px 28px, 4px 20px, 4px 24px, 4px 8px, 4px 12px; }
+.rk-d[data-d="1"]::after { box-shadow: 16px 8px, 16px 12px, 16px 20px, 16px 24px; }
+.rk-d[data-d="2"]::after { box-shadow: 8px 4px, 12px 4px, 16px 8px, 16px 12px, 8px 16px, 12px 16px, 4px 20px, 4px 24px, 8px 28px, 12px 28px; }
+.rk-d[data-d="3"]::after { box-shadow: 8px 4px, 12px 4px, 16px 8px, 16px 12px, 8px 16px, 12px 16px, 16px 20px, 16px 24px, 8px 28px, 12px 28px; }
+.rk-d[data-d="4"]::after { box-shadow: 4px 8px, 4px 12px, 8px 16px, 12px 16px, 16px 8px, 16px 12px, 16px 20px, 16px 24px; }
+.rk-d[data-d="5"]::after { box-shadow: 8px 4px, 12px 4px, 4px 8px, 4px 12px, 8px 16px, 12px 16px, 16px 20px, 16px 24px, 8px 28px, 12px 28px; }
+.rk-d[data-d="6"]::after { box-shadow: 8px 4px, 12px 4px, 4px 8px, 4px 12px, 8px 16px, 12px 16px, 4px 20px, 4px 24px, 8px 28px, 12px 28px, 16px 20px, 16px 24px; }
+.rk-d[data-d="7"]::after { box-shadow: 8px 4px, 12px 4px, 16px 8px, 16px 12px, 16px 20px, 16px 24px; }
+.rk-d[data-d="8"]::after { box-shadow: 8px 4px, 12px 4px, 16px 8px, 16px 12px, 16px 20px, 16px 24px, 8px 28px, 12px 28px, 4px 20px, 4px 24px, 4px 8px, 4px 12px, 8px 16px, 12px 16px; }
+.rk-d[data-d="9"]::after { box-shadow: 8px 4px, 12px 4px, 16px 8px, 16px 12px, 16px 20px, 16px 24px, 8px 28px, 12px 28px, 4px 8px, 4px 12px, 8px 16px, 12px 16px; }
+.rk-d[data-d="-"]::after { box-shadow: 8px 16px, 12px 16px; }
+/* the colon: one cell wide, two dots; it blinks once a second while live */
+.rk-d[data-d=":"] { width: 4px; }
+.rk-d[data-d=":"]::before, .rk-d[data-d=":"]::after { box-shadow: 4px 12px, 4px 20px; }
+body:not(.rr-still) .rk-time.rk-live .rk-d[data-d=":"]::after { animation: rk-colon 1s steps(1) infinite; }
+@keyframes rk-colon { 50% { color: var(--rk-led-ghost, #18240c); } }
+
+/* the spectrum: LED cells (6 px column = 3 lit + 1 dark art px; 4 px row =
+   1 lit + 1 dark). The unlit grid + a dim baseline row always show; the
+   canvas lights cells over it on air. */
+.rk-specwell {
+  position: absolute; left: 4px; top: 60px; width: 136px; height: 28px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 6px, var(--rk-glass, #05070a) 6px 8px),
+    repeating-linear-gradient(var(--rk-glass, #05070a) 0 2px, transparent 2px 4px),
+    linear-gradient(var(--rk-led-off, #33461a), var(--rk-led-off, #33461a)) left bottom / 100% 2px no-repeat,
+    var(--rk-led-ghost, #18240c);
+}
+.rk-spec { display: block; width: 136px; height: 28px; image-rendering: pixelated; }
+.rk-full:not([data-transport="onair"]) .rk-spec, body.rr-still .rk-host .rk-spec, body.rr-still .rk-host .rk-sspec { visibility: hidden; }
+
+/* info column */
+.rk-info { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; height: 98px; }
+.rk-ticker { position: relative; height: 44px; padding: 0 6px; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+.rk-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.rk-l1 { height: 22px; font: 22px/22px var(--rk-vt); color: var(--rk-led, #b6ff3c); }
+.rk-l2 { height: 18px; font: 17px/18px var(--rk-vt); color: var(--rk-led-text, #8fd13a); }
+.rk-tx { display: inline; }
+/* ♪ before the song: a pixel note (the pseudo is the 2×2 cell) */
+.rk-l2 .rk-tx:not(:empty)::before, .rk-sl2 .rk-tx:not(:empty)::before {
+  content: ''; display: inline-block; vertical-align: top; width: 2px; height: 2px; margin: 0 14px 0 0;
+  box-shadow: 6px 2px, 8px 2px, 6px 4px, 10px 4px, 6px 6px, 6px 8px, 2px 10px, 4px 10px, 6px 10px, 2px 12px, 4px 12px, 6px 12px, 4px 14px;
+}
+.rk-sl2 .rk-tx:not(:empty)::before { margin-top: -2px; }
+.rk-l2 .rk-tx.rk-nosong, .rk-sl2 .rk-tx.rk-nosong { color: var(--rk-led-dim, #76a034); }
+body:not(.rr-still) .rk-host .rk-marq { text-overflow: clip; }
+/* stepped: one art pixel (2 px) per step, never a sub-pixel slide */
+body:not(.rr-still) .rk-host .rk-marq .rk-tx {
+  display: inline-block;
+  animation: rk-marq var(--rk-marq-t, 8s) steps(var(--rk-marq-n, 1)) infinite alternate;
+}
+@keyframes rk-marq { 0%, 12% { transform: translateX(0); } 88%, 100% { transform: translateX(var(--rk-marq-d, 0)); } }
+
+.rk-facts { display: flex; align-items: center; gap: 4px; height: 20px; min-width: 0; }
+.rk-meta { display: inline-flex; gap: 4px; min-width: 24px; min-height: 20px; align-items: center; }
+.rk-chip { padding: 0 4px; height: 20px; font: 8px/16px var(--rk-px); color: var(--rk-led-text, #8fd13a); white-space: nowrap; text-align: center; }
+.rk-status {
+  --b: var(--rk-out, #0b0c0f); --hi: var(--rk-out, #0b0c0f); --lo: var(--rk-out, #0b0c0f); --dot: transparent; --clip: var(--rk-notch);
+  margin-left: auto; flex: none; height: 20px; padding: 0 4px; white-space: nowrap;
+  font: 8px/16px var(--rk-px); color: var(--rk-led-dim, #76a034);
+}
+.rk-status[data-kind="onair"] { --b: var(--rk-led, #b6ff3c); --hi: var(--rk-led, #b6ff3c); --lo: var(--rk-led-dim, #76a034); color: var(--rk-out, #0b0c0f); }
+.rk-status[data-kind="tuning"] { --b: var(--rk-amb); --hi: var(--rk-amb); --lo: #b87a00; color: #0b0c0f; }
+.rk-status[data-kind="nosignal"] { --b: var(--rk-red); --hi: var(--rk-red); --lo: #b8301f; color: #0b0c0f; }
+.rk-status[data-kind="pause"] { color: var(--rk-amb); }
+
+.rk-row2 { display: flex; align-items: center; gap: 6px; height: 16px; min-width: 0; }
+.rk-lbl { flex: none; font: 8px/8px var(--rk-px); color: var(--rk-ink-soft, #b3bbcd); white-space: nowrap; }
+.rk-volval { flex: none; width: 44px; text-align: right; font: 16px/16px var(--rk-vt); color: var(--rk-ink-soft, #b3bbcd); white-space: nowrap; }
+.rk-row3 { height: 18px; }
+.rk-ltrow { display: inline-flex; align-items: center; gap: 6px; }
+.rk-lt { width: 52px; height: 18px; font: 8px/14px var(--rk-px); }
+.rk-msg { flex: 1; min-width: 0; font: 16px/18px var(--rk-vt); color: var(--rk-amb); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* the volume: an LED segment bar (role=slider). --rk-seg px per segment,
+   2 px dark between; skin.js lights a whole number (--rk-vn) of them */
+.rk-vol {
+  --rk-v: .5; --rk-vn: 15; --rk-seg: 6px;
+  flex: 1; position: relative; height: 12px; min-width: 40px; cursor: ew-resize; touch-action: none;
+  border: 2px solid var(--rk-out, #0b0c0f);
+  background: repeating-linear-gradient(90deg, var(--rk-led-ghost, #18240c) 0 calc(var(--rk-seg) - 2px), var(--rk-glass, #05070a) calc(var(--rk-seg) - 2px) var(--rk-seg));
+}
+.rk-vfill {
+  position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--rk-vn) * var(--rk-seg));
+  background: repeating-linear-gradient(90deg, var(--rk-led, #b6ff3c) 0 calc(var(--rk-seg) - 2px), transparent calc(var(--rk-seg) - 2px) var(--rk-seg));
+}
+.rk-vol.is-muted .rk-vfill { background: repeating-linear-gradient(90deg, var(--rk-led-off, #33461a) 0 calc(var(--rk-seg) - 2px), transparent calc(var(--rk-seg) - 2px) var(--rk-seg)); }
+.rk-vthumb {
+  position: absolute; top: -4px; width: 8px; height: 16px; left: calc(var(--rk-vn) * var(--rk-seg) - 4px);
+  border: 2px solid var(--rk-out, #0b0c0f);
+  background: linear-gradient(var(--rk-ink, #e3e7f1) 0 2px, var(--rk-ink-soft, #b3bbcd) 2px 10px, var(--rk-key-hi, #737b8f) 10px);
+}
+
+/* the preset rail: where a position bar would sit, it selects P1–P8.
+   Each cell carries a status LED: ghost = empty, lit = stored. */
+.rk-rail { flex: none; margin: 6px 8px 0; height: 22px; display: grid; grid-template-columns: repeat(8, 52px); }
+.rk-pre {
+  --dotc: var(--rk-led-ghost, #18240c);
+  height: 18px; font: 8px/18px var(--rk-px); color: var(--rk-led-dim, #76a034); text-align: center;
+  background:
+    linear-gradient(var(--dotc), var(--dotc)) left 6px top 6px / 4px 4px no-repeat,
+    linear-gradient(var(--rk-out, #0b0c0f), var(--rk-out, #0b0c0f)) left top / 2px 100% no-repeat,
+    linear-gradient(#000, #000) left top / 100% 2px no-repeat,
+    var(--rk-well, #14161b);
+}
+.rk-pre:first-child { background:
+    linear-gradient(var(--dotc), var(--dotc)) left 6px top 6px / 4px 4px no-repeat,
+    linear-gradient(#000, #000) left top / 100% 2px no-repeat,
+    var(--rk-well, #14161b); }
+.rk-pre.filled { --dotc: var(--rk-led, #b6ff3c); color: var(--rk-ink-soft, #b3bbcd); }
+.rk-pre.on {
+  --dotc: var(--rk-out, #0b0c0f); color: var(--rk-out, #0b0c0f);
+  background:
+    linear-gradient(var(--dotc), var(--dotc)) left 6px top 6px / 4px 4px no-repeat,
+    linear-gradient(var(--rk-out, #0b0c0f), var(--rk-out, #0b0c0f)) left top / 2px 100% no-repeat,
+    linear-gradient(var(--rk-led-dim, #76a034), var(--rk-led-dim, #76a034)) left bottom / 100% 2px no-repeat,
+    var(--rk-led, #b6ff3c);
+}
+
+/* key row */
+.rk-keys { flex: none; display: flex; gap: 4px; padding: 6px 8px; height: 36px; align-items: center; }
+.rk-gap { margin-left: auto; }
+
+/* ---------- STATIONS module ---------- */
+
+.rk-tb2 { gap: 6px; }
+.rk-tabs { flex: none; display: flex; gap: 2px; height: 18px; }
+.rk-tab {
+  --b: var(--rk-key-lo, #30343e); --hi: var(--rk-key, #4b5161); --lo: var(--rk-key-side, #16181d); --dot: transparent; --clip: var(--rk-notch);
+  height: 18px; padding: 0 4px; display: inline-flex; align-items: center; white-space: nowrap;
+  font: 8px/14px var(--rk-px); color: var(--rk-ink-soft, #b3bbcd);
+}
+.rk-tab[aria-selected="true"] { --b: var(--rk-glass, #05070a); --hi: #000; --lo: var(--rk-glass-hi, #2a2e37); color: var(--rk-led, #b6ff3c); }
+.rk-tabn:not(:empty) { margin-left: 8px; }
+
+.rk-listwell { position: relative; flex: 1 1 auto; min-height: 0; margin: 4px 8px 0; padding: 2px; display: flex; }
+.rk-list { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.rk-list::-webkit-scrollbar { width: 8px; }
+.rk-list::-webkit-scrollbar-track { background: var(--rk-well, #14161b); }
+.rk-list::-webkit-scrollbar-thumb { background: var(--rk-key, #4b5161); box-shadow: inset 2px 2px 0 var(--rk-key-hi, #737b8f), inset -2px -2px 0 var(--rk-key-lo, #30343e); }
+.rk-list::-webkit-scrollbar-button { display: none; }
+.rk-list:focus { outline: none; }
+.rk-list:focus-visible { outline: 2px solid var(--rk-led, #b6ff3c); outline-offset: -2px; }
+.rk-r {
+  display: grid; grid-template-columns: 30px minmax(0, 1fr) auto 18px; gap: 6px; align-items: center;
+  height: 20px; padding: 0 4px 0 2px; font: 18px/20px var(--rk-vt); color: var(--rk-led-text, #8fd13a); cursor: pointer;
+}
+.rk-logr { grid-template-columns: 44px minmax(0, 1fr) minmax(0, 40%); }
+.rk-n { position: relative; height: 20px; text-align: right; color: var(--rk-led-dim, #76a034); white-space: nowrap; }
+.rk-nm { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk-mt { color: var(--rk-led-dim, #76a034); white-space: nowrap; font-size: 16px; }
+.rk-mt-s { min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+.rk-heart { width: 18px; height: 20px; display: grid; place-items: center; color: #c0605a; }
+.rk-heart.on { color: var(--rk-red); }
+.rk-r:hover { background: var(--rk-well, #14161b); }
+.rk-r.active { color: #fff; }
+.rk-r.active .rk-nn { display: none; }
+/* ▶ the playing row: a pixel arrow (the pseudo is the 2×2 cell) */
+.rk-r.active .rk-n::before {
+  content: ''; position: absolute; left: 16px; top: 2px; width: 2px; height: 2px; color: var(--rk-amb);
+  box-shadow: 2px 2px, 2px 4px, 4px 4px, 2px 6px, 4px 6px, 6px 6px, 2px 8px, 4px 8px, 6px 8px, 2px 10px, 4px 10px, 2px 12px;
+}
+.rk-r.selected { background: var(--rk-cur, #1c3a8a); color: #fff; }
+.rk-r.selected .rk-n, .rk-r.selected .rk-mt { color: #dfe6ff; }
+.rk-r.selected .rk-heart { color: #ffd0ca; }
+.rk-r.selected .rk-heart.on { color: #ffb0a6; }
+.rk-empty { padding: 8px 10px; font: 18px/20px var(--rk-vt); color: var(--rk-led-dim, #76a034); white-space: normal; }
+
+.rk-filters { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px 8px 0; height: 26px; }
+.rk-sel {
+  --b: var(--rk-glass, #05070a); --hi: #000; --lo: var(--rk-glass-hi, #2a2e37); --dot: transparent; --clip: var(--rk-notch);
+  /* a pixel caret (3 stepped rows) instead of the native arrow */
+  --fill:
+    linear-gradient(var(--rk-led-dim, #76a034), var(--rk-led-dim, #76a034)) right 4px top 6px / 10px 2px no-repeat,
+    linear-gradient(var(--rk-led-dim, #76a034), var(--rk-led-dim, #76a034)) right 6px top 8px / 6px 2px no-repeat,
+    linear-gradient(var(--rk-led-dim, #76a034), var(--rk-led-dim, #76a034)) right 8px top 10px / 2px 2px no-repeat;
+  min-width: 0; height: 22px; padding: 0 18px 0 4px; appearance: none; -webkit-appearance: none; border-radius: 0;
+  font: 16px/18px var(--rk-vt); color: var(--rk-led-text, #8fd13a); cursor: pointer;
+}
+.rk-sel option { color: #e3e7f1; background: #14161b; }
+
+.rk-foot { flex: none; display: flex; align-items: center; gap: 4px; padding: 4px 8px; height: 30px; }
+.rk-q {
+  position: relative; flex: 1 1 auto; min-width: 60px; height: 22px; padding: 0 6px; border-radius: 0;
+  appearance: none; -webkit-appearance: none;
+  font: 18px/18px var(--rk-vt); color: var(--rk-led, #b6ff3c); caret-color: var(--rk-led, #b6ff3c); outline: none;
+}
+.rk-q::-webkit-search-cancel-button, .rk-q::-webkit-search-decoration { -webkit-appearance: none; display: none; }
+.rk-q::placeholder { color: var(--rk-led-dim, #76a034); }
+.rk-q:focus-visible { outline: 2px solid var(--rk-led, #b6ff3c); outline-offset: -4px; }
+.rk-foot .rk-k { height: 22px; }
+.rk-cnt { flex: none; margin-left: 2px; font: 8px/8px var(--rk-px); color: var(--rk-ink-soft, #b3bbcd); white-space: nowrap; }
+
+/* ---------- the shade (mini 440×28) ---------- */
+
+.rk-shade {
+  position: absolute; inset: 0; height: 28px; display: flex; align-items: center; gap: 4px; padding: 0 2px;
+  cursor: default;
+}
+.rk-shade .rk-sk, .rk-shade .rk-wb {
+  --o: var(--rk-out, #0b0c0f); --b: var(--rk-key, #4b5161); --hi: var(--rk-key-hi, #737b8f); --lo: var(--rk-key-lo, #30343e);
+  --side: var(--rk-key-side, #16181d); --sh: 2px;
+  width: 22px; min-width: 22px; height: 20px; padding: 0 0 var(--sh);
+  display: inline-grid; place-items: center; border: 2px solid var(--o);
+  background:
+    linear-gradient(var(--hi), var(--hi)) left top / 100% 2px no-repeat,
+    linear-gradient(var(--hi), var(--hi)) left top / 2px calc(100% - var(--sh)) no-repeat,
+    linear-gradient(var(--lo), var(--lo)) left 0 bottom var(--sh) / 100% 2px no-repeat,
+    linear-gradient(var(--lo), var(--lo)) right top / 2px calc(100% - var(--sh)) no-repeat,
+    linear-gradient(var(--side), var(--side)) left bottom / 100% var(--sh) no-repeat;
+  background-color: var(--b);
+  clip-path: var(--rk-notch);
+}
+.rk-shade .rk-wb:active { --sh: 0px; padding-top: 2px; }
+.rk-stk {
+  position: relative; flex: 1 1 auto; min-width: 0; height: 20px; padding: 0 4px;
+  display: flex; align-items: center; gap: 6px; overflow: hidden;
+}
+.rk-sl1 { flex: 0 1 auto; max-width: 60%; min-width: 12px; height: 16px; font: 17px/16px var(--rk-vt); color: var(--rk-led, #b6ff3c); }
+.rk-sl2 { flex: 1 1 0; height: 16px; font: 16px/16px var(--rk-vt); color: var(--rk-led-text, #8fd13a); }
+.rk-sspecwell { position: relative; flex: none; width: 52px; height: 20px; overflow: hidden; }
+.rk-sspec { position: relative; display: block; width: 48px; height: 16px; image-rendering: pixelated; }
+.rk-sspecwell::before {
+  content: ''; position: absolute; inset: 0;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 6px, var(--rk-glass, #05070a) 6px 8px),
+    repeating-linear-gradient(var(--rk-glass, #05070a) 0 2px, transparent 2px 4px),
+    linear-gradient(var(--rk-led-off, #33461a), var(--rk-led-off, #33461a)) left bottom / 100% 2px no-repeat,
+    var(--rk-led-ghost, #18240c);
+}
+.rk-shade:not([data-transport="onair"]) .rk-sspec { visibility: hidden; }
+.rk-svol { --rk-seg: 4px; flex: none; width: 44px; min-width: 44px; height: 12px; }
+.rk-shade .rk-wins { margin-left: 0; }

@@ -1,0 +1,411 @@
+/* skins/flip/skin.css — FLIP desk flip-clock radio as PIXEL ART (the DECK-PX
+   technique; behaviour, roles, zones and geometry as before).
+   Loaded by the skin host as <link data-skin-css="flip">; every rule is
+   scoped to .fl-host (the root FLIP mounts into). Case, keys and drum
+   colours come from the finish variables the host sets on that root
+   (skin.js FINISHES: 4 flat tones per material + outline); fallbacks below
+   are the CREAM finish. The clock face, the amber window and the drawer are
+   the same in every finish.
+   ART GRID: 1 art pixel = 2 CSS px. Every size, offset, border, bevel and
+   corner is a multiple of 2 px; corners are stepped with clip-path polygons
+   on that grid (the case and the clock face get a 4-art-px stepped round
+   corner drawn as outline + inner layer, small parts DECK-PX's 1-2 px steps).
+   NO BLUR: no blurred shadow, no filter, no text-shadow, no border-radius;
+   shading is flat tones as hard 2 px bands (the "px" recipe), dithered with
+   a 2 px checker where two tones meet.
+   FONTS: only 'Press Start 2P' (>= 8 px) and 'VT323' (>= 15 px). The flip
+   digits are Press Start 2P 32 px scaled 2x vertically: each font pixel is
+   4x8 CSS px (2x4 art px), so the digits sit on the grid.
+   MOTION: the only animation is the card flip, 4 stepped frames (step-end
+   keyframes: the digit unfolds from the hinge 1/4, 2/4, 3/4, full while the
+   old flap drops 3 steps), gated on body:not(.rr-still) (skin.js also never
+   adds the class while rr-still). */
+
+.fl-host {
+  --fl-px: 'Press Start 2P', monospace;
+  --fl-vt: 'VT323', monospace;
+  --fl-amber: #ffb648;
+  --fl-red: #ff6a58;
+  --fl-face: #17181b;
+  --fl-glass: #0d0a05;
+  /* stepped corners on the 2 px grid (DECK-PX) */
+  --fl-step: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px,
+    100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px),
+    calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px),
+    0 4px, 2px 4px, 2px 2px, 4px 2px);
+  --fl-notch: polygon(2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px), 0 2px, 2px 2px);
+  /* the round case corner: outer staircase (4 art px) and the matching
+     inner fill (inset 2 px) — together a continuous 1-art-px outline */
+  --fl-r8: polygon(8px 0, calc(100% - 8px) 0, calc(100% - 8px) 2px, calc(100% - 4px) 2px, calc(100% - 4px) 4px, calc(100% - 2px) 4px,
+    calc(100% - 2px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 2px) calc(100% - 8px), calc(100% - 2px) calc(100% - 4px),
+    calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) calc(100% - 2px), calc(100% - 8px) calc(100% - 2px), calc(100% - 8px) 100%,
+    8px 100%, 8px calc(100% - 2px), 4px calc(100% - 2px), 4px calc(100% - 4px), 2px calc(100% - 4px), 2px calc(100% - 8px),
+    0 calc(100% - 8px), 0 8px, 2px 8px, 2px 4px, 4px 4px, 4px 2px, 8px 2px);
+  --fl-r6i: polygon(6px 0, calc(100% - 6px) 0, calc(100% - 6px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 6px, 100% 6px,
+    100% calc(100% - 6px), calc(100% - 2px) calc(100% - 6px), calc(100% - 2px) calc(100% - 2px), calc(100% - 6px) calc(100% - 2px),
+    calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 6px), 0 calc(100% - 6px),
+    0 6px, 2px 6px, 2px 2px, 6px 2px);
+  position: absolute; inset: 0; overflow: hidden;
+  background: #0c0c0e;
+  color: var(--fl-case-ink, #2a2618);
+  font: 18px/1 var(--fl-vt);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.fl-host *, .fl-host *::before, .fl-host *::after { box-sizing: border-box; }
+/* CLASSIC's #crt scanlines over the whole device: 2 px rows every 4 px */
+.fl-host::after {
+  content: ''; position: absolute; inset: 0; z-index: 20; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, 0.07) 2px 4px);
+}
+:where(.fl-host) button { font: inherit; color: inherit; margin: 0; padding: 0; cursor: pointer; }
+:where(.fl-host) button:disabled { cursor: default; }
+/* focus ring INSIDE the part (stepped corners clip anything outside) */
+.fl-host :focus-visible { outline: 2px solid var(--fl-amber); outline-offset: -6px; }
+.fl-host .rr-knob:focus-visible { outline: 2px solid var(--fl-amber); outline-offset: -6px; }
+
+/* ---------- the "px" recipe: outline, corner pixels, hard bevel bands ----------
+   --o outline · --dot inner corner pixel · --hi/--lo bevel · --b base
+   · --fill extra pattern layer · --bw bevel width · --clip corner */
+.fl-clock, .fl-card, .fl-win, .fl-drum, .fl-chip, .fl-brand, .fl-wheel,
+.fl-drawer, .fl-tab, .fl-search, .fl-filter, .fl-row {
+  --o: var(--fl-out, #1e1a10); --dot: var(--o);
+  --hi: var(--fl-key-hi, #fff); --lo: var(--fl-key-lo, #c8c0aa); --b: var(--fl-key, #ece6d6);
+  --fill: none; --bw: 2px; --clip: var(--fl-step);
+  border: 2px solid var(--o);
+  background:
+    linear-gradient(var(--dot), var(--dot)) left top / 2px 2px no-repeat,
+    linear-gradient(var(--dot), var(--dot)) right top / 2px 2px no-repeat,
+    linear-gradient(var(--dot), var(--dot)) left bottom / 2px 2px no-repeat,
+    linear-gradient(var(--dot), var(--dot)) right bottom / 2px 2px no-repeat,
+    linear-gradient(var(--hi), var(--hi)) left top / 100% var(--bw) no-repeat,
+    linear-gradient(var(--hi), var(--hi)) left top / var(--bw) 100% no-repeat,
+    linear-gradient(var(--lo), var(--lo)) left bottom / 100% var(--bw) no-repeat,
+    linear-gradient(var(--lo), var(--lo)) right top / var(--bw) 100% no-repeat,
+    var(--fill);
+  background-color: var(--b);
+  clip-path: var(--clip);
+}
+
+/* ---------- pixel icons: one 2x2 cell + box-shadows in currentColor ---------- */
+.fl-ic { position: relative; display: block; flex: none; }
+.fl-ic::before { content: ''; position: absolute; left: -2px; top: -2px; width: 2px; height: 2px; }
+.fl-ic-playpause { width: 10px; height: 14px; }
+.fl-ic-playpause::before { box-shadow: 2px 2px, 2px 4px, 4px 4px, 2px 6px, 4px 6px, 6px 6px, 2px 8px, 4px 8px, 6px 8px, 8px 8px, 2px 10px, 4px 10px, 6px 10px, 2px 12px, 4px 12px, 2px 14px; }
+.fl-go[aria-pressed="true"] .fl-ic-playpause::before { box-shadow: 2px 2px, 4px 2px, 8px 2px, 10px 2px, 2px 4px, 4px 4px, 8px 4px, 10px 4px, 2px 6px, 4px 6px, 8px 6px, 10px 6px, 2px 8px, 4px 8px, 8px 8px, 10px 8px, 2px 10px, 4px 10px, 8px 10px, 10px 10px, 2px 12px, 4px 12px, 8px 12px, 10px 12px, 2px 14px, 4px 14px, 8px 14px, 10px 14px; }
+.fl-ic-stop { width: 10px; height: 10px; }
+.fl-ic-stop::before { box-shadow: 2px 2px, 4px 2px, 6px 2px, 8px 2px, 10px 2px, 2px 4px, 4px 4px, 6px 4px, 8px 4px, 10px 4px, 2px 6px, 4px 6px, 6px 6px, 8px 6px, 10px 6px, 2px 8px, 4px 8px, 6px 8px, 8px 8px, 10px 8px, 2px 10px, 4px 10px, 6px 10px, 8px 10px, 10px 10px; }
+.fl-ic-mute { width: 16px; height: 14px; }
+.fl-ic-mute::before { box-shadow: 8px 2px, 6px 4px, 8px 4px, 2px 6px, 4px 6px, 6px 6px, 8px 6px, 12px 6px, 16px 6px, 2px 8px, 4px 8px, 6px 8px, 8px 8px, 14px 8px, 2px 10px, 4px 10px, 6px 10px, 8px 10px, 12px 10px, 16px 10px, 6px 12px, 8px 12px, 8px 14px; }
+.fl-ic-moon { width: 14px; height: 14px; }
+.fl-ic-moon::before { box-shadow: 6px 2px, 8px 2px, 10px 2px, 4px 4px, 6px 4px, 8px 4px, 2px 6px, 4px 6px, 6px 6px, 2px 8px, 4px 8px, 6px 8px, 2px 10px, 4px 10px, 6px 10px, 14px 10px, 4px 12px, 6px 12px, 8px 12px, 10px 12px, 12px 12px, 14px 12px, 6px 14px, 8px 14px, 10px 14px, 12px 14px; }
+.fl-ic-list { width: 12px; height: 10px; }
+.fl-ic-list::before { box-shadow: 2px 2px, 6px 2px, 8px 2px, 10px 2px, 12px 2px, 2px 6px, 6px 6px, 8px 6px, 10px 6px, 12px 6px, 2px 10px, 6px 10px, 8px 10px, 10px 10px, 12px 10px; }
+.fl-ic-heart { width: 14px; height: 12px; }
+.fl-ic-heart::before { box-shadow: 4px 2px, 6px 2px, 10px 2px, 12px 2px, 2px 4px, 4px 4px, 6px 4px, 8px 4px, 10px 4px, 12px 4px, 14px 4px, 2px 6px, 4px 6px, 6px 6px, 8px 6px, 10px 6px, 12px 6px, 14px 6px, 4px 8px, 6px 8px, 8px 8px, 10px 8px, 12px 8px, 6px 10px, 8px 10px, 10px 10px, 8px 12px; }
+.fl-ic-min { width: 10px; height: 8px; }
+.fl-ic-min::before { box-shadow: 2px 8px, 4px 8px, 6px 8px, 8px 8px, 10px 8px; }
+.fl-ic-x { width: 10px; height: 10px; }
+.fl-ic-x::before { box-shadow: 2px 2px, 10px 2px, 4px 4px, 8px 4px, 6px 6px, 4px 8px, 8px 8px, 2px 10px, 10px 10px; }
+
+.fl { width: 560px; display: flex; flex-direction: column; }
+
+/* ---------- the device (280x105 art px) ---------- */
+
+/* outline layer (the device) + case layer (::before, inset 2 px): stepped
+   round corners with a continuous 2 px outline */
+.fl-device {
+  position: relative; isolation: isolate;
+  width: 560px; height: 210px; flex: none;
+  display: grid; grid-template-rows: 26px 1fr; padding: 0 12px 12px;
+  background: var(--fl-out, #1e1a10);
+  clip-path: var(--fl-r8);
+}
+.fl-device::before {
+  content: ''; position: absolute; inset: 2px; z-index: -1;
+  clip-path: var(--fl-r6i);
+  background:
+    /* top and left highlight, bottom and right shade (hard 2 px bands) */
+    linear-gradient(var(--fl-case-hi, #f6f1e2), var(--fl-case-hi, #f6f1e2)) left top / 100% 2px no-repeat,
+    linear-gradient(var(--fl-case-hi, #f6f1e2), var(--fl-case-hi, #f6f1e2)) left top / 2px 100% no-repeat,
+    linear-gradient(var(--fl-case-dk, #a39a7e), var(--fl-case-dk, #a39a7e)) left bottom / 100% 2px no-repeat,
+    linear-gradient(var(--fl-case-dk, #a39a7e), var(--fl-case-dk, #a39a7e)) right top / 2px 100% no-repeat,
+    /* the groove under the top edge (one art px, dark under light) */
+    linear-gradient(var(--fl-case-dk, #a39a7e), var(--fl-case-dk, #a39a7e)) left 0 top 22px / 100% 2px no-repeat,
+    linear-gradient(var(--fl-case-hi, #f6f1e2), var(--fl-case-hi, #f6f1e2)) left 0 top 24px / 100% 2px no-repeat,
+    /* the foot: lower 8 px one tone darker, joined by a 2-row dither seam */
+    linear-gradient(var(--fl-case-lo, #c8bea2), var(--fl-case-lo, #c8bea2)) left 0 bottom 0 / 100% 8px no-repeat,
+    repeating-conic-gradient(var(--fl-case-lo, #c8bea2) 0 25%, transparent 0 50%) left 0 bottom 8px / 4px 4px repeat-x,
+    var(--fl-case, #e6dec8);
+}
+
+/* top edge: drag region + utility chips */
+.fl-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-width: 0; cursor: default; padding-top: 4px; }
+.fl-brand {
+  --b: #17181b; --hi: #2c2e34; --lo: #0a0a0c; --o: #0a0a0c; --clip: var(--fl-notch); --dot: transparent;
+  display: flex; align-items: center; gap: 8px; height: 20px; padding: 0 6px; pointer-events: none; white-space: nowrap; flex: none;
+}
+.fl-brand-a { font: 8px/1 var(--fl-px); color: #f6f1e2; }
+.fl-brand-b { font: 8px/1 var(--fl-px); color: var(--fl-amber); }
+.fl-chips { display: flex; align-items: center; gap: 4px; flex: none; }
+.fl-wins { display: none; gap: 4px; }
+body.tauri .fl-wins { display: inline-flex; }
+
+/* chips: small hard-bevelled keys */
+.fl-chip {
+  --b: var(--fl-key, #ece6d6); --hi: var(--fl-key-hi, #fff); --lo: var(--fl-key-lo, #c8c0aa);
+  --clip: var(--fl-notch); --dot: transparent;
+  height: 20px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font: 8px/1 var(--fl-px) !important; white-space: nowrap;
+  color: var(--fl-key-ink, #22231f) !important;
+}
+.fl-chip:active, .fl-chip[aria-pressed="true"] { --hi: var(--fl-key-lo, #c8c0aa); --lo: var(--fl-key-hi, #fff); padding-top: 2px; }
+.fl-chip[aria-pressed="true"] { --b: var(--fl-acc, #f0782a); --hi: var(--fl-acc-lo, #c25a16); --lo: var(--fl-acc-hi, #ffb27a); color: var(--fl-acc-ink, #17181b) !important; }
+.fl-chip:disabled { --b: var(--fl-key-lo, #c8c0aa); --hi: var(--fl-key-lo, #c8c0aa); --lo: var(--fl-key-lo, #c8c0aa); color: #3e3a30 !important; padding-top: 0; }
+.fl-fav[aria-pressed="true"] .fl-ic-heart { color: #8a1008; }
+.fl-winbtn { width: 20px; padding: 0; }
+
+.fl-body { display: grid; grid-template-columns: 206px minmax(0, 1fr); gap: 12px; min-height: 0; }
+
+/* ---------- the clock ---------- */
+
+/* the clock plus the live sleep caption over its corner (the caption is kept
+   outside the role=img clock); the clock fills the box */
+.fl-clockbox { position: relative; display: grid; min-width: 0; min-height: 0; }
+.fl-clock {
+  position: relative;
+  /* recessed: dark rim top-left, lit rim bottom-right, one inner ring */
+  --o: #0a0a0c; --b: var(--fl-face); --hi: #000; --lo: #3a3c42; --dot: transparent;
+  --fill: linear-gradient(#26272c, #26272c) left 2px top 2px / calc(100% - 4px) 2px no-repeat;
+  display: flex; align-items: center; justify-content: center; padding-bottom: 16px;
+}
+.fl-cards { display: flex; align-items: center; gap: 4px; }
+/* a flip card: two flat halves (upper lighter), a 1-art-px split line, the
+   side notches where the hinge pins sit */
+.fl-card {
+  position: relative; width: 40px; height: 88px; flex: none;
+  --o: #0a0a0c; --dot: transparent; --hi: #4a4d55; --lo: #202126; --b: #2c2d33;
+  --fill: linear-gradient(#3a3c42, #3a3c42) left 0 top 0 / 100% 42px no-repeat;
+  --clip: polygon(2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% 40px, calc(100% - 2px) 40px, calc(100% - 2px) 48px,
+    100% 48px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px),
+    0 calc(100% - 2px), 0 48px, 2px 48px, 2px 40px, 0 40px, 0 2px, 2px 2px);
+}
+.fl-digit {
+  display: block; height: 84px; padding: 2px 0 0 4px; text-align: left; color: #f6f1e2;
+  font: 32px/84px var(--fl-px);
+  transform: scaleY(2); transform-origin: 50% 42px;
+}
+.fl-hinge { position: absolute; left: 0; right: 0; top: 42px; height: 2px; background: #0a0a0c; pointer-events: none; }
+/* the colon: two 3x3 art-px dots */
+.fl-colon {
+  display: block; flex: none; width: 14px; height: 40px;
+  background:
+    linear-gradient(#c9c4b4, #c9c4b4) left 4px top 8px / 6px 6px no-repeat,
+    linear-gradient(#c9c4b4, #c9c4b4) left 4px bottom 8px / 6px 6px no-repeat;
+}
+.fl-cap {
+  position: absolute; left: 14px; bottom: 9px;
+  font: 8px/1 var(--fl-px); color: #a4a8b0; white-space: nowrap;
+}
+.fl-cap-sleep { left: auto; right: 14px; color: #f0904a; }
+
+/* the flip, 4 stepped frames (80 ms each): the new digit unfolds from the
+   hinge (font pixel 1, 2, 3, 4 art px tall) while the old flap above the
+   hinge drops in 3 steps; only when the digit changed */
+.fl-card::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 42px; height: 0; pointer-events: none;
+  background: linear-gradient(#5a5d66, #5a5d66) left top / 100% 2px no-repeat, #44474e;
+}
+body:not(.rr-still) .fl-card.fl-flip .fl-digit { animation: fl-flip .32s step-end 1; }
+body:not(.rr-still) .fl-card.fl-flip::after { animation: fl-flap .32s step-end 1; }
+@keyframes fl-flip {
+  0%   { transform: scaleY(.5); }
+  25%  { transform: scaleY(1); }
+  50%  { transform: scaleY(1.5); }
+  75%  { transform: scaleY(2); }
+  100% { transform: scaleY(2); }
+}
+@keyframes fl-flap {
+  0%   { height: 42px; }
+  25%  { height: 28px; }
+  50%  { height: 14px; }
+  75%  { height: 0; }
+  100% { height: 0; }
+}
+
+/* ---------- right side ---------- */
+
+.fl-right { display: grid; grid-template-rows: 64px minmax(0, 1fr); gap: 8px; min-width: 0; min-height: 0; }
+
+/* amber window: CLASSIC's LCD glass (flat, scanlines, stepped sheen) */
+.fl-win {
+  position: relative; overflow: hidden; min-width: 0;
+  --o: #0a0a0c; --b: var(--fl-glass); --hi: #000; --lo: #2e2412; --clip: var(--fl-notch); --dot: transparent;
+  padding: 4px 8px 2px 10px; color: var(--fl-amber);
+}
+.fl-sheen {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, 0.26) 2px 4px),
+    linear-gradient(rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.05)) 0 0 / 36% 46% no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.04)) 0 0 / 16% 100% no-repeat;
+}
+.fl-l1 { display: flex; align-items: center; gap: 8px; min-width: 0; height: 20px; }
+.fl-station {
+  flex: 1 1 auto; min-width: 0; font: 22px/20px var(--fl-vt); color: var(--fl-amber);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; text-align: start;
+}
+.fl-status { flex: none; font: 8px/20px var(--fl-px); white-space: nowrap; }
+.fl[data-transport="nosignal"] .fl-status:not([data-kind="notice"]) { color: var(--fl-red); }
+.fl-song {
+  font: 18px/18px var(--fl-vt); height: 18px; color: #f2c27a;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; text-align: start;
+}
+.fl-song.fl-nosong { color: #e0a24a; }
+.fl-meta { font: 16px/16px var(--fl-vt); height: 16px; color: #e8ad5a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.fl-lower { display: grid; grid-template-columns: minmax(0, 1fr) 36px; gap: 8px; min-height: 0; }
+.fl-ctl { display: grid; grid-template-rows: minmax(0, 1fr) 40px; gap: 8px; min-width: 0; min-height: 0; }
+
+/* the preset drum: eight detents (32 px) between 1-art-px dark ridges; the
+   drum is shaded as a cylinder in hard bands (lo / mid / hi / mid / lo) */
+.fl-drum {
+  --o: var(--fl-out, #1e1a10); --b: var(--fl-out, #1e1a10); --hi: var(--fl-out, #1e1a10); --lo: var(--fl-out, #1e1a10); --bw: 0px; --dot: transparent;
+  --clip: var(--fl-notch);
+  display: grid; grid-template-columns: repeat(8, 32px); gap: 2px; justify-content: center;
+}
+.fl-det {
+  --c-lo: var(--fl-drum-lo, #9c9278); --c-mid: var(--fl-drum-mid, #d6ccb2); --c-hi: var(--fl-drum-hi, #f6f1e2);
+  position: relative; border: 0; padding: 0;
+  background: linear-gradient(var(--c-lo) 0 4px, var(--c-mid) 4px 10px, var(--c-hi) 10px 38px, var(--c-mid) 38px 44px, var(--c-lo) 44px);
+  display: grid; place-items: center; align-content: center; gap: 2px;
+  color: var(--fl-drum-dim, #5f5844) !important;
+}
+.fl-det-n { display: block; font: 8px/8px var(--fl-px); }
+.fl-det-band { display: block; width: 20px; height: 6px; background: transparent; box-shadow: inset 0 0 0 2px var(--fl-out, #1e1a10); }
+.fl-det:not(.filled) .fl-det-band { box-shadow: inset 0 0 0 2px currentColor; }
+.fl-det.filled { color: var(--fl-drum-ink, #3d382b) !important; }
+.fl-det.on {
+  --c-lo: var(--fl-acc-edge, #7a3608); --c-mid: var(--fl-acc-lo, #c25a16); --c-hi: var(--fl-acc, #f0782a);
+  color: var(--fl-acc-ink, #17181b) !important;
+}
+
+/* keys: face + hard side block; pressed = face drops 4 px (DECK-PX piano key) */
+.fl-keys { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.fl-key {
+  --o: var(--fl-out, #1e1a10); --b: var(--fl-key, #ece6d6); --hi: var(--fl-key-hi, #fff); --lo: var(--fl-key-lo, #c8c0aa);
+  --side: var(--fl-key-edge, #7d755f); --sh: 6px;
+  align-self: stretch; margin-top: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  padding: 0 0 var(--sh); border: 2px solid var(--o);
+  font: 8px/1 var(--fl-px) !important; white-space: nowrap;
+  color: var(--fl-key-ink, #22231f) !important;
+  background:
+    linear-gradient(var(--hi), var(--hi)) left top / 100% 2px no-repeat,
+    linear-gradient(var(--hi), var(--hi)) left top / 2px calc(100% - var(--sh)) no-repeat,
+    linear-gradient(var(--lo), var(--lo)) left 0 bottom var(--sh) / 100% 2px no-repeat,
+    linear-gradient(var(--lo), var(--lo)) right top / 2px calc(100% - var(--sh)) no-repeat,
+    linear-gradient(var(--o), var(--o)) left 0 bottom calc(var(--sh) - 2px) / 100% 2px no-repeat,
+    linear-gradient(var(--side), var(--side)) left bottom / 100% var(--sh) no-repeat;
+  background-color: var(--b);
+  clip-path: polygon(2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px),
+    calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px),
+    2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px), 0 2px, 2px 2px);
+}
+.fl-key .fl-lbl { display: block; }
+.fl-key:active, .fl-key[aria-pressed="true"] { margin-top: 4px; --sh: 2px; }
+.fl-go { --b: var(--fl-acc, #f0782a); --hi: var(--fl-acc-hi, #ffb27a); --lo: var(--fl-acc-lo, #c25a16); --side: var(--fl-acc-edge, #7a3608); color: var(--fl-acc-ink, #17181b) !important; }
+.fl-key[data-rr="mute"][aria-pressed="true"] { --b: #ff9c8c; --hi: #ffd0c8; --lo: #d8604c; --side: #6a1a10; color: #17181b !important; }
+.fl-key[data-rr="sleep"][aria-pressed="true"] { --b: #ffd25a; --hi: #ffeaa6; --lo: #d0a020; --side: #6a4a04; color: #17181b !important; }
+.fl-key:disabled { margin-top: 0; --sh: 6px; --b: var(--fl-key-lo, #c8c0aa); --hi: var(--fl-key-lo, #c8c0aa); color: #3e3a30 !important; }
+
+/* the ridged volume thumbwheel: a dark slot, pixel ridges that move in 2 px
+   steps with the volume (period 6 px), and a stepped level ladder */
+.fl-wheel {
+  position: relative; cursor: ns-resize; touch-action: none; overflow: hidden;
+  --o: #0a0a0c; --b: #0e0f11; --hi: #000; --lo: #3a3c42; --clip: var(--fl-notch); --dot: transparent;
+  /* the unlit ladder */
+  --fill: repeating-linear-gradient(0deg, #3a2a10 0 2px, transparent 2px 4px) right 2px bottom 4px / 6px 88px no-repeat;
+}
+.fl-ridges {
+  position: absolute; left: 2px; top: 2px; bottom: 2px; width: 18px;
+  background:
+    /* the wheel's ends turn away: two hard shade steps top and bottom */
+    linear-gradient(rgba(0, 0, 0, .6) 0 4px, rgba(0, 0, 0, .3) 4px 12px, transparent 12px calc(100% - 12px),
+      rgba(0, 0, 0, .3) calc(100% - 12px) calc(100% - 4px), rgba(0, 0, 0, .6) calc(100% - 4px)),
+    linear-gradient(90deg, rgba(255, 255, 255, .12) 0 2px, transparent 2px calc(100% - 2px), rgba(0, 0, 0, .35) calc(100% - 2px)),
+    repeating-linear-gradient(0deg, #1e1f23 0 2px, #5a5d66 2px 4px, #8a8e98 4px 6px);
+  background-position: 0 0, 0 0, 0 calc(var(--fl-vstep, 11) * -2px);
+}
+.fl-vbar {
+  position: absolute; right: 2px; bottom: 4px; width: 6px;
+  height: calc(var(--fl-vstep, 11) * 4px);
+  background: repeating-linear-gradient(0deg, var(--fl-amber) 0 2px, transparent 2px 4px);
+}
+.fl-wheel.muted .fl-vbar { background: repeating-linear-gradient(0deg, #7a6a58 0 2px, transparent 2px 4px); }
+
+/* ---------- the LIST drawer (a walnut shelf) ---------- */
+
+.fl-drawer {
+  width: 560px; height: 320px; flex: none; padding: 8px 10px 10px;
+  display: grid; grid-template-rows: 24px 24px minmax(0, 1fr); gap: 6px;
+  --o: #1a0e06; --b: #3a2414; --hi: #5a3a20; --lo: #24140a; --bw: 4px;
+  --fill: repeating-linear-gradient(transparent 0 14px, #331f10 14px 16px, transparent 16px 30px, #44291a 30px 32px);
+  color: #f0dcb8;
+}
+.fl-drawer[hidden] { display: none; }
+.fl-bar { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.fl-bar2 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.fl-tabs { display: flex; gap: 4px; flex: none; }
+.fl-tab {
+  --o: #1a0e06; --b: #5a3a20; --hi: #74502e; --lo: #3a2414; --clip: var(--fl-notch); --dot: transparent;
+  height: 24px; padding: 0 6px; display: inline-flex; align-items: center;
+  font: 8px/1 var(--fl-px) !important; color: #f6e6c8 !important;
+}
+.fl-tab[aria-selected="true"] { --b: var(--fl-amber); --hi: #ffe0a8; --lo: #c8862a; color: #17181b !important; }
+.fl-tabcount { margin-left: 6px; }
+.fl-panel { display: contents; }
+.fl-search {
+  flex: 1 1 auto; min-width: 80px; height: 24px; padding: 0 8px; outline-offset: -4px;
+  --o: #1a0e06; --b: var(--fl-glass); --hi: #000; --lo: #3a2414; --clip: var(--fl-notch); --dot: transparent;
+  color: var(--fl-amber); font: 20px/20px var(--fl-vt);
+}
+.fl-search::placeholder { color: #c08a48; }
+.fl-filter {
+  min-width: 0; height: 24px; padding: 0 22px 0 6px; appearance: none; -webkit-appearance: none; cursor: pointer;
+  --o: #1a0e06; --b: #5a3a20; --hi: #74502e; --lo: #3a2414; --clip: var(--fl-notch); --dot: transparent;
+  /* a pixel caret (3 stepped rows) instead of the native arrow */
+  --fill:
+    linear-gradient(#f6e6c8, #f6e6c8) right 6px top 6px / 10px 2px no-repeat,
+    linear-gradient(#f6e6c8, #f6e6c8) right 8px top 8px / 6px 2px no-repeat,
+    linear-gradient(#f6e6c8, #f6e6c8) right 10px top 10px / 2px 2px no-repeat;
+  color: #f6e6c8; font: 18px/20px var(--fl-vt);
+}
+.fl-filter option { background: #3a2414; color: #f6e6c8; }
+.fl-count { flex: none; font: 8px/1 var(--fl-px); color: #f0dcb8; white-space: nowrap; }
+.fl-more { flex: none; height: 24px; }
+.fl-more[hidden] { display: none; }
+
+.fl-list {
+  display: flex; flex-direction: column; gap: 4px;
+  overflow-y: auto; min-height: 0; padding: 0 4px 0 0;
+  scrollbar-color: #8a6a44 #241408;
+}
+.fl-row {
+  flex: none; height: 28px; overflow: hidden; cursor: pointer;
+  --o: #2a1808; --b: #f6ecd2; --hi: #fffaf0; --lo: #dccca4; --clip: var(--fl-notch); --dot: transparent;
+  display: grid; grid-template-columns: 32px minmax(0, 1fr) auto 22px; gap: 8px; align-items: center;
+  color: #3a1e0a;
+}
+.fl-logrow { grid-template-columns: 50px minmax(0, 1fr) minmax(0, 34%); }
+.fl-band { align-self: stretch; display: grid; place-items: center; font: 8px/1 var(--fl-px); overflow: hidden; }
+.fl-r-name { font: 20px/24px var(--fl-vt); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; text-align: start; }
+.fl-r-meta { font: 16px/1 var(--fl-vt); color: #66461c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; padding-right: 2px; }
+.fl-logrow .fl-r-meta { max-width: none; }
+.fl-heart { width: 22px; height: 22px; border: 0; padding: 0; background: none; display: grid; place-items: center; color: #7a6a4e !important; }
+.fl-heart.on { color: #a3160c !important; }
+.fl-row.active { --o: #c04a0c; --b: #fff2c8; }
+.fl-row.playing .fl-r-name { color: #8a1408; }
+.fl-row.selected { --o: #1c2a6a; --hi: #1c2a6a; }
+.fl-empty { padding: 18px 8px; text-align: center; font: 20px/1.2 var(--fl-vt); color: #f0dcb8; }

@@ -1,10 +1,9 @@
-# AGENTS.md — RADIO-TRON 3000
-
-> **Direction A redesign in progress.** Before any work, read
-> `docs/design/direction-a/README.md`. Every implementation phase MUST follow
-> `docs/design/direction-a/PHASE-RULES.md` (scope lock, approval per phase,
-> tests, report format, stop after each phase). No phase starts without the
-> user's explicit approval.
+> **Skin evolution (v3 work, uncommitted).** The frontend is now an engine
+> plus skins: CLASSIC (the original radio, six themes, unchanged and default)
+> and five device skins (DECK, PLATTER, RACK, FLIP, TIMBER). Before any work
+> read `docs/design/skin-evolution/README.md`, then `STATUS.md` (current
+> state + handoff), `SKIN-CONTRACT.md` and `ENGINE-CONVENTIONS.md`.
+> Direction A (`docs/design/direction-a/`) is complete history.
 
 Guide for AI agents (and humans) editing this codebase. Read this before
 changing anything under `app/`. The app is a Tauri 2 desktop radio with a
@@ -50,7 +49,7 @@ app/
                   MB estimate, clipboard M3U/JSON backup (v2 incl. presets)
                   + import, ADD STATION custom favorites (D9), shortcuts
     tz.js         countrycode → primary IANA zone (station local time, C7)
-    themes.js     ALL skin palettes AND materials as data (moulded/machined/
+    themes.js     ALL CLASSIC theme palettes (the six F2 themes) AND materials as data (moulded/machined/
                   piano per skin); generates the CSS variables at boot;
                   GAME KID (gg) locked behind the Konami code (C10)
     bridge.js     Tauri IPC only (tray events, mini mode); no-op in plain browser
@@ -69,6 +68,46 @@ service → {dom, state, render, themes}   sfx → {dom, state}   tz → ∅
 bridge → {dom, audio}        visualizer → {dom}   proxy → ∅
 sleep → {dom, audio}         scan → {api, state}  api → ∅   state → ∅
 ```
+
+## Engine + skins (skin evolution)
+
+```
+app/js/
+  engine/       logic + state, NO DOM: snapshot.js (getState/publish/subscribe,
+                'rr:state'), player.js (the one <audio>), analyser.js, search.js,
+                presets.js, sleep.js, library.js (settings/backup/add station),
+                window.js (Tauri IPC, polls, window profiles), keys.js (one key
+                map), dial.js (TIMBER's debounced dial tuning)
+  skins/
+    classic/    CLASSIC's DOM painters (lcd, bars, rows, searchbar, sleep,
+                service, chrome) — CLASSIC markup stays static in index.html
+    registry.js the device skins list (one line per skin)
+    deck/ platter/ rack/ flip/ timber/   skin.js (contract object) + skin.css
+  ui/           shared widgets: stationlist.js, panels.js, knob.js, color.js
+  skinhost.js   mounts one device skin into #skinRoot; switch transaction,
+                failure fallback to CLASSIC, boot marker, rAF loop, rr-still
+  audio.js render.js search.js sleep.js service.js bridge.js visualizer.js
+                old paths kept as SHIMS with their original exports (tests and
+                main.js import them)
+app/ui.css      shared widget CSS, scoped to device skins only
+```
+
+- **Engine purity:** nothing under `app/js/engine/` imports `dom.js`, `ui/`,
+  `skins/` or touches the DOM (`tests/engine-graph.spec.mjs` enforces it).
+- **Skins** follow `docs/design/skin-evolution/SKIN-CONTRACT.md`: everything
+  inside their root, `data-rr` role markers on controls, listeners on
+  `ctx.signal`, animation gated on `body:not(.rr-still)`, measured text
+  contrast ≥ 4.5:1, honest controls (no seek/rewind/track time/frequency/
+  album art/alarm on a live radio).
+- **Adding a skin:** build `app/js/skins/<id>/`, pass `tests/skin-kit`
+  (parity, honest controls, continuity, recovery, content × 4 scales,
+  geometry, motion, measured contrast, baselines), then add one line to
+  `skins/registry.js` and regenerate only the six
+  `service-panel-device-row-*` CLASSIC images (they list the skins).
+- **Tests:** `tests/baseline/` = deterministic CLASSIC pixel baselines (zero
+  tolerance; regenerate only from untouched source — see its MANIFEST.md);
+  `tests/skin-kit/` = the shared per-skin suite; `tests/<skin>.spec.mjs` per
+  skin; `tests/engine-*.spec.mjs` for the engine.
 
 ## Hard invariants (breaking these caused past bugs)
 
@@ -99,7 +138,8 @@ sleep → {dom, audio}         scan → {api, state}  api → ∅   state → �
    accept a brief flash). To add a skin: append ONE entry to `THEMES`
    (palette + material). Nothing else.
 
-5. **DOM ids are the JS↔HTML contract.** Every id in `dom.js` `el{}` must
+5. **DOM ids are the JS↔HTML contract (CLASSIC).** Device skins own their
+   own DOM inside `#skinRoot`; engine modules never import `dom.js`. Every id in `dom.js` `el{}` must
    exist in `index.html`. Renaming an id = edit both files in the same
    commit. `dom.js` is the only module allowed to call `getElementById`.
 
@@ -108,7 +148,8 @@ sleep → {dom, audio}         scan → {api, state}  api → ∅   state → �
    AbortController timeout (a hung mirror must never freeze the UI). MORE
    paging is the only serialized request (`search.loading`).
 
-7. **`body.mini` couples CSS and Rust.** `main.rs` shrinks the window to
+7. **`body.mini` couples CSS and Rust.** Mini size now comes from the active
+   skin's window profile (`set_window_profile`); CLASSIC's stays 400×250. `main.rs` shrinks the window to
    400×250 (the frameless mini keeps its compact titlebar strip: CSS hides
    `logo-mark`, tagline and skins) and `style.css` (`body.mini …`) hides the
    screen + preset strip and shows the seek row (`◀ Pn · NAME ▶`) plus 28 px
@@ -192,5 +233,6 @@ Rust changed? Also:
 cd src-tauri && cargo clippy && cargo build
 ```
 
-Manual pass for UI-affecting changes: `npm run dev` — play/pause/stop, all
-five skins (F2), mini mode + RESTORE, tray menu, close-to-tray.
+Manual pass for UI-affecting changes: `npm run dev` — play/pause/stop, the
+six CLASSIC themes (F2), the five device skins (SERVICE → DEVICE; F2 cycles
+each skin's finishes), mini mode + RESTORE, tray menu, close-to-tray.

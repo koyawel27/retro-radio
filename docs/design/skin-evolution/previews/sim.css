@@ -1,0 +1,51 @@
+/* sim.css — page chrome shared by every concept preview.
+   CONCEPT SIMULATION ONLY. Nothing in docs/design/skin-evolution/previews is
+   production code, and none of it is loaded by app/. */
+@font-face { font-family: 'Press Start 2P'; src: url('../../direction-a/designs/fonts/press-start-2p.woff2') format('woff2'); }
+@font-face { font-family: 'VT323'; src: url('../../direction-a/designs/fonts/vt323.woff2') format('woff2'); }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: #14151a; color: #cfd2da;
+  font: 14px/1.5 'Segoe UI', system-ui, sans-serif;
+  padding: 0 0 80px;
+}
+a { color: #8fc7ff; }
+
+.simbar {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+  padding: 8px 16px; background: #23252d; border-bottom: 2px solid #ffb000;
+  font-size: 12px;
+}
+.simbar strong { color: #ffb000; letter-spacing: .08em; }
+.simbar .grp { display: flex; gap: 4px; align-items: center; }
+.simbar button {
+  font: inherit; color: #cfd2da; background: #33363f; border: 1px solid #4b4f5c;
+  padding: 3px 9px; border-radius: 3px; cursor: pointer;
+}
+.simbar button.on { background: #ffb000; color: #1a1300; border-color: #ffb000; }
+.simbar .sp { flex: 1; }
+
+.page { max-width: 1240px; margin: 0 auto; padding: 0 16px; }
+.page h1 { font-size: 22px; margin: 26px 0 2px; color: #fff; }
+.page .lede { margin: 0 0 6px; color: #a4a8b4; max-width: 80ch; }
+.page h2 {
+  font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #8b90a0;
+  margin: 34px 0 10px; border-top: 1px solid #2c2f38; padding-top: 14px;
+}
+.stage { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.stage .dev { flex: none; max-width: 100%; overflow-x: auto; padding: 4px 4px 14px; }
+.geom { font: 11px/1 Consolas, monospace; color: #7b8091; margin: 0 0 8px; }
+.notes { flex: 1 1 300px; min-width: 260px; max-width: 460px; font-size: 13px; }
+.notes h3 { margin: 0 0 6px; font-size: 13px; color: #fff; }
+.notes ul { margin: 0 0 14px; padding-left: 18px; }
+.notes li { margin: 3px 0; }
+.notes b { color: #e8eaf0; }
+.tag { display: inline-block; font: 10px/1 Consolas, monospace; padding: 2px 5px; border-radius: 2px; vertical-align: 1px; }
+.tag.real { background: #17402a; color: #7ff0a8; }     /* backed by a capability the app has today */
+.tag.new  { background: #40340f; color: #ffd26a; }     /* needs new code, feasible */
+.tag.no   { background: #47201c; color: #ff9c8f; }     /* deliberately absent: live radio cannot do it */
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }

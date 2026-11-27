@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RADIO-TRON skin evolution — concept gallery</title>
+<link rel="stylesheet" href="sim.css">
+<style>
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; margin-top: 18px; }
+.c { display: block; text-decoration: none; color: inherit; background: #1d1f26; border: 1px solid #2c2f38; border-radius: 6px; overflow: hidden; }
+.c:hover { border-color: #ffb000; }
+.c img { display: block; width: 100%; height: 210px; object-fit: contain; background: #14151a; }
+.c div { padding: 12px 14px 14px; }
+.c b { color: #fff; font-size: 15px; }
+.c p { margin: 4px 0 0; font-size: 13px; color: #a4a8b4; }
+.c small { font: 11px Consolas, monospace; color: #7b8091; }
+.warn { margin-top: 14px; padding: 10px 14px; border-left: 3px solid #ffb000; background: #23252d; font-size: 13px; max-width: 90ch; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>RADIO-TRON 3000 — skin evolution concepts</h1>
+  <p class="lede">Five device concepts for the next major version. Each page shows the full device, how you browse in it, and its mini mode, with a state switcher (standby / tuning / on air / no signal) and a "song title received" toggle.</p>
+  <p class="warn"><b>Concept simulations.</b> These pages are static HTML/CSS with canned data. They play no audio and share no code with <code>app/</code>. Nothing here has been verified in the Tauri window. Text sizes and fit are measured: <a href="png/TEXT-AUDIT.md">png/TEXT-AUDIT.md</a>. See <a href="../README.md">../README.md</a> for the specs and the plan.</p>
+  <div class="grid">
+    <a class="c" href="rack.html"><img src="png/rack.png" alt=""><div><b>RACK</b> <small>440×596 · mini 440×28</small><p>Winamp-inspired modular player: readout module, dense station list, one-line shade strip.</p></div></a>
+    <a class="c" href="platter.html"><img src="png/platter.png" alt=""><div><b>PLATTER</b> <small>720×470 · mini 250×250</small><p>Turntable: the record is the station, the tonearm is the transport state, the crate is the browser.</p></div></a>
+    <a class="c" href="timber.html"><img src="png/timber.png" alt=""><div><b>TIMBER</b> <small>900×400 · mini 400×120</small><p>Wooden receiver: slide-rule dial you tune through, magic-eye indicator, ivory band keys.</p></div></a>
+    <a class="c" href="deck.html"><img src="png/deck.png" alt=""><div><b>DECK</b> <small>880×420 · mini 400×110</small><p>Cassette boombox: labelled tape in the door, VU needles, tape shelf of favourites.</p></div></a>
+    <a class="c" href="flip.html"><img src="png/flip.png" alt=""><div><b>FLIP</b> <small>560×210</small><p>Desk flip-clock radio: tiny always-on companion with a preset drum.</p></div></a>
+  </div>
+  <p class="lede" style="margin-top:22px">The existing full-width radio (Direction A, six colour skins) stays as the default "CLASSIC" presentation and is not redrawn here.</p>
+</div>
+</body>
+</html>

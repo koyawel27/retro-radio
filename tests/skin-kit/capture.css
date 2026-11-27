@@ -1,0 +1,12 @@
+/* CAPTURE-ONLY stylesheet for the device-skin pixel baselines (skin kit 8).
+   Injected by baselines.spec.mjs after load; never part of app/. Freezes
+   every CSS-time-driven paint (marquees, blinking lamps, warm-ups) at its
+   un-animated style. frame()-driven motion is frozen separately: the spec
+   replaces the skin's frame() with a no-op BEFORE mounting, so reels,
+   platters and needles stay at their mount position. */
+*, *::before, *::after {
+  animation: none !important;
+  transition: none !important;
+  caret-color: transparent !important;
+  scroll-behavior: auto !important;
+}
