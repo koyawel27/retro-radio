@@ -60,7 +60,7 @@ const INDICATOR_PAIRS = [
   ['active-bar', 'row-active-bg'], ['active-bar', 'panel'],
 ];
 
-test('all six skin palettes pass the contrast pairs', async ({ page }) => {
+test('every skin palette passes the contrast pairs', async ({ page }) => {
   await boot(page);
   const failures = await page.evaluate(async ([TEXT, MATERIAL, IND]) => {
     const { THEMES } = await import('/js/themes.js');
@@ -124,7 +124,7 @@ test('every theme declares a valid material and all palette keys; validation thr
 
 /* ---- 1c. per-skin parity (Phase 2 acceptance) ---- */
 
-test('parity: play/pause/stop/mute/slots work in all six skins', async ({ page }) => {
+test('parity: play/pause/stop/mute/slots work in every skin', async ({ page }) => {
   await page.route(API, route => {
     const path = new URL(route.request().url()).pathname;
     if (path.includes('/stations/search')) {
@@ -141,7 +141,7 @@ test('parity: play/pause/stop/mute/slots work in all six skins', async ({ page }
     const s = await import('/js/state.js');
     s.store.konami = true;             // unlock GAME KID for the pass
   });
-  for (const id of ['crt', 'walnut', 'field', 'sunset', 'boombox', 'gg']) {
+  for (const id of ['crt', 'walnut', 'field', 'sunset', 'boombox', 'amber', 'silver', 'mint', 'neon', 'slate', 'gg']) {
     await page.evaluate(async id => { const m = await import('/js/themes.js'); m.applyTheme(id); }, id);
     await expect(page.locator('body')).toHaveAttribute('data-theme', id);
     await page.locator('#list .row').first().click();

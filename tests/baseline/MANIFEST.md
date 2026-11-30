@@ -133,3 +133,16 @@ source after orchestrator review. Before/after sheets for every theme × size:
 .checkpoints/CLASSIC-POLISH/compare-<theme>-<size>.png. From now on the rule
 "regenerate only from untouched source" means: from the reviewed, accepted
 CLASSIC source — never to absorb an unreviewed difference.
+
+
+## Intentional change (2026-11-28) — five new CLASSIC themes
+
+User asked for more CLASSIC themes. Added AMBER (moulded), SILVER (piano),
+MINT (piano), NEON (piano), SLATE (machined) to `themes.js` and to
+`helpers.mjs THEMES` (now 11). New: 14 images + `service-panel-device-row-*`
+per new theme. Changed: only the 12 `<old theme>-main-1280x720-*` images —
+the wide header shows one swatch per theme (6 → 11); the diff of every one
+was confined to the swatch row (checked). All other 72 + 6 images of the
+original six themes matched with zero difference before regeneration.
+Originals: .checkpoints/classic-themes-11/before-wide/. The header still
+fits at 800 px (swatch row ends at x=772, no horizontal scroll).

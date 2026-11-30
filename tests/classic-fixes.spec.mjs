@@ -1,4 +1,4 @@
-/* T8.1 — CLASSIC bug fixes (one test per bug, all six themes where the bug
+/* T8.1 — CLASSIC bug fixes (one test per bug, every theme where the bug
    is theme-dependent). Boots through the pinned baseline fixture
    (tests/baseline/helpers.mjs: fixed clock, mocked network, seeded storage,
    capture.css freezing animations) so every measurement is deterministic.
@@ -145,7 +145,7 @@ for (const theme of ['crt', 'boombox']) {
 }
 
 /* ---------------------------------------------------------------------------
-   2. measured contrast of the CLASSIC readouts, all six themes
+   2. measured contrast of the CLASSIC readouts, every theme
    The tests/skin-kit/kit.mjs contrastAudit method, scoped to CLASSIC: text
    colour from computed style (alpha × opacity composited over the sample),
    background from ONE screenshot taken with every glyph transparent (so
@@ -237,7 +237,7 @@ async function measureContrast(page, selectors) {
 const lowOnes = (theme, state, res) => res.filter(r => r.ratio < 4.5)
   .map(r => `${theme} ${state}: ${r.where} ${r.ratio.toFixed(2)}:1 (${r.fg} on ${r.bg})`);
 
-test('2 · measured contrast: preset names/tags, LCD status + meta, volume readout ≥ 4.5:1 in all six themes', async ({ page }) => {
+test('2 · measured contrast: preset names/tags, LCD status + meta, volume readout ≥ 4.5:1 in every theme', async ({ page }) => {
   test.setTimeout(120000);
   const low = [];
   const covered = new Set();
@@ -264,7 +264,7 @@ test('2 · measured contrast: preset names/tags, LCD status + meta, volume reado
 
 /* ---------------------------------------------------------------------------
    3. mini BOOMBOX (piano): MUTE label clear of its lamp/icon, seek glyphs
-   fully inside their keys — checked in all six themes
+   fully inside their keys — checked in every theme
    --------------------------------------------------------------------------- */
 
 test('3 · mini 400x250: MUTE label/icon/lamp do not overlap; seek glyphs sit inside their keys', async ({ page }) => {
@@ -309,7 +309,7 @@ test('3 · mini 400x250: MUTE label/icon/lamp do not overlap; seek glyphs sit in
    4. compact 430x660: the browse list never shows a half row
    --------------------------------------------------------------------------- */
 
-test('4 · compact 430x660: the browse list viewport ends on a whole row in all six themes', async ({ page }) => {
+test('4 · compact 430x660: the browse list viewport ends on a whole row in every theme', async ({ page }) => {
   test.setTimeout(90000);
   const bad = [];
   for (const theme of THEMES) {
@@ -339,7 +339,7 @@ test('4 · compact 430x660: the browse list viewport ends on a whole row in all 
    5. wide 1280x720: two-line preset names fit inside their keys
    --------------------------------------------------------------------------- */
 
-test('5 · wide 1280x720: preset names (two lines) sit inside their keys in all six themes', async ({ page }) => {
+test('5 · wide 1280x720: preset names (two lines) sit inside their keys in every theme', async ({ page }) => {
   test.setTimeout(90000);
   const bad = [];
   for (const theme of THEMES) {

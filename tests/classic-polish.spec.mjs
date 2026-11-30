@@ -411,8 +411,8 @@ async function contrast(page) {
 /* ---- the tests ----------------------------------------------------------- */
 
 for (const size of SIZES) {
-  test(`A/B · ${size}: one 2 px outline, no blurred or deep shadows, equal gaps, even presets — all six themes`, async ({ page }) => {
-    test.setTimeout(120000);
+  test(`A/B · ${size}: one 2 px outline, no blurred or deep shadows, equal gaps, even presets — every theme`, async ({ page }) => {
+    test.setTimeout(300000);
     const bad = [];
     for (const theme of THEMES) {
       await bootSize(page, theme, size);
@@ -428,8 +428,8 @@ for (const size of SIZES) {
   });
 }
 
-test('E · compact 430x660 (and 360x520): preset names show two VT323 lines, unclipped, in all six themes', async ({ page }) => {
-  test.setTimeout(120000);
+test('E · compact 430x660 (and 360x520): preset names show two VT323 lines, unclipped, in every theme', async ({ page }) => {
+  test.setTimeout(300000);
   const bad = [];
   for (const theme of THEMES) {
     await bootSize(page, theme, 'compact');
@@ -508,7 +508,7 @@ test('G · mini 400x250: PIN / SLEEP / RESTORE one height, seek keys proportiona
   expect(bad, bad.join('\n')).toEqual([]);
 });
 
-test('C · empty preset slots: one recessed style ("--", theme field colours, no drop) in all six themes', async ({ page }) => {
+test('C · empty preset slots: one recessed style ("--", theme field colours, no drop) in every theme', async ({ page }) => {
   test.setTimeout(60000);
   const seen = new Set();
   const bad = [];
@@ -560,7 +560,7 @@ test('D · machined (WALNUT, SUNSET): only lit annunciators show, inside the sta
 });
 
 for (const size of SIZES) {
-  test(`fit + contrast · ${size}: no text leaves its control; all CLASSIC text ≥ 4.5:1 — all six themes, standby + on air`, async ({ page }) => {
+  test(`fit + contrast · ${size}: no text leaves its control; all CLASSIC text ≥ 4.5:1 — every theme, standby + on air`, async ({ page }) => {
     test.setTimeout(180000);
     const bad = [];
     for (const theme of THEMES) {

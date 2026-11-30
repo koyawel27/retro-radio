@@ -1,5 +1,5 @@
 > **Skin evolution (v3 work, uncommitted).** The frontend is now an engine
-> plus skins: CLASSIC (the original radio, six themes, unchanged and default)
+> plus skins: CLASSIC (the original radio, eleven themes, default)
 > and five device skins (DECK, PLATTER, RACK, FLIP, TIMBER). Before any work
 > read `docs/design/skin-evolution/README.md`, then `STATUS.md` (current
 > state + handoff), `SKIN-CONTRACT.md` and `ENGINE-CONVENTIONS.md`.
@@ -49,7 +49,7 @@ app/
                   MB estimate, clipboard M3U/JSON backup (v2 incl. presets)
                   + import, ADD STATION custom favorites (D9), shortcuts
     tz.js         countrycode → primary IANA zone (station local time, C7)
-    themes.js     ALL CLASSIC theme palettes (the six F2 themes) AND materials as data (moulded/machined/
+    themes.js     ALL CLASSIC theme palettes (the eleven F2 themes) AND materials as data (moulded/machined/
                   piano per skin); generates the CSS variables at boot;
                   GAME KID (gg) locked behind the Konami code (C10)
     bridge.js     Tauri IPC only (tray events, mini mode); no-op in plain browser
@@ -125,18 +125,22 @@ app/ui.css      shared widget CSS, scoped to device skins only
    listens and owns everything about the audio element. Never import
    `audio.js` from `render.js` (cycle), never create a second `Audio()`.
 
-4. **Themes are data, not CSS.** All six palettes live in `themes.js`
+4. **Themes are data, not CSS.** All eleven palettes live in `themes.js`
    (`THEMES` + `PALETTE_KEYS`), each entry also carrying a `material`
-   (`moulded|machined|piano` — D1: CRT/FIELD moulded, WALNUT/SUNSET
-   machined, BOOMBOX/GAME KID piano). `injectThemeStyles()` generates the
+   (`moulded|machined|piano` — D1: CRT/FIELD/AMBER moulded,
+   WALNUT/SUNSET/SLATE machined, BOOMBOX/SILVER/MINT/NEON/GAME KID piano;
+   machined darkens its display glass, so a light LCD needs piano). `injectThemeStyles()` generates the
    `body[data-theme="…"]` rules and throws if a theme is missing a key or
    has an invalid material; `applyTheme()` also sets `body[data-material]`,
    which drives the per-material CSS blocks in `style.css` and the
    visualizer's bar fill mode (solid/segmented/dotted). `style.css` keeps
    **only the CRT values** in `:root` as a first-paint fallback — if you
    change a CRT color in themes.js, mirror it in style.css `:root` (or
-   accept a brief flash). To add a skin: append ONE entry to `THEMES`
-   (palette + material). Nothing else.
+   accept a brief flash). To add a theme: append ONE entry to `THEMES`
+   (palette + material, before GAME KID), add its id to
+   `tests/baseline/helpers.mjs THEMES` (all CLASSIC contrast/fit tests loop
+   over it) and `tests/quality.spec.mjs`, then capture its baselines; the
+   wide 1280×720 images of every theme change too (one more header swatch).
 
 5. **DOM ids are the JS↔HTML contract (CLASSIC).** Device skins own their
    own DOM inside `#skinRoot`; engine modules never import `dom.js`. Every id in `dom.js` `el{}` must
@@ -234,5 +238,5 @@ cd src-tauri && cargo clippy && cargo build
 ```
 
 Manual pass for UI-affecting changes: `npm run dev` — play/pause/stop, the
-six CLASSIC themes (F2), the five device skins (SERVICE → DEVICE; F2 cycles
+eleven CLASSIC themes (F2), the five device skins (SERVICE → DEVICE; F2 cycles
 each skin's finishes), mini mode + RESTORE, tray menu, close-to-tray.

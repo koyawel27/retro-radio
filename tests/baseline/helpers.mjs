@@ -12,7 +12,7 @@ export const PAGE = 'http://127.0.0.1:8931';
 const API = /api\.radio-browser\.info\/json\//;
 const CAPTURE_CSS = fileURLToPath(new URL('./capture.css', import.meta.url));
 
-export const THEMES = ['crt', 'walnut', 'field', 'sunset', 'boombox', 'gg'];
+export const THEMES = ['crt', 'walnut', 'field', 'sunset', 'boombox', 'amber', 'silver', 'mint', 'neon', 'slate', 'gg'];
 export const COMPACT = { width: 430, height: 660 };
 export const WIDE = { width: 1280, height: 720 };
 export const MINI = { width: 400, height: 250 };

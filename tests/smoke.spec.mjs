@@ -619,11 +619,11 @@ test('boombox skin spins the cassette reels while playing', async ({ page }) => 
 
 test('Konami code unlocks the secret GAME KID skin', async ({ page }) => {
   await boot(page);
-  await expect(page.locator('.skin')).toHaveCount(5);
+  await expect(page.locator('.skin')).toHaveCount(10);
   for (const key of ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']) {
     await page.keyboard.press(key);
   }
-  await expect(page.locator('.skin')).toHaveCount(6);
+  await expect(page.locator('.skin')).toHaveCount(11);
   await expect(page.locator('body[data-theme="gg"]')).toBeAttached();
   expect(await page.evaluate(() => localStorage.getItem('rr.konami'))).toBe('true');
 });

@@ -177,3 +177,30 @@ User reviewed the pixel-art build ("looks way better") and asked to polish CLASS
 | CLASSIC-CSS leak fix | DONE (orchestrator) | Cause: the polish restyled the GLOBAL text-input/select rule (and scrollbar), which device skins' drawer filters/search inherit (DECK drawer diff = the 4 selects). Fix: original v2.0.0 global input/select + scrollbar rules restored for device skins; polished rules scoped to CLASSIC with zero-specificity `:where(:not(#skinRoot):not(#skinRoot *))` (no comma, so the classic-fixes style probe still parses it). Device-skin baselines pass UNCHANGED (none re-captured); CLASSIC baselines + polish + fixes still green. |
 
 **Gate (2026-11-27, after leak fix): 576 passed, 0 failed, 8 skipped (optional screenshot helpers); cargo test 22; clippy 0.** Checkpoint `.checkpoints/classic-polish-final`. Exe not yet rebuilt with the CLASSIC polish. Open user choices (unanswered, left as is): compact preset names mid-word vs whole-word "…"; red-heart contrast.
+
+## Session 7 (2026-11-28) — five new CLASSIC themes
+
+Base: commit `dc693bf` (rev 3 checkpoint, committed by the user). User asked
+for more CLASSIC themes; all five proposed were approved.
+
+| Theme | Finish | Look |
+|---|---|---|
+| AMBER | moulded | amber-phosphor terminal |
+| SILVER | piano | aluminium 80s cassette deck, pale-blue backlit LCD (machined darkens the glass, so a light LCD needs piano) |
+| MINT | piano | 50s mint/cream kitchen radio, cherry accent |
+| NEON | piano | synthwave purple/magenta, cyan display |
+| SLATE | machined | low-glare graphite night mode |
+
+- Data only: five `THEMES` entries in `app/js/themes.js` (before GAME KID,
+  which stays Konami-locked). No CSS or engine change.
+- Tests: `tests/baseline/helpers.mjs THEMES` → 11, so classic-polish /
+  classic-fixes contrast + fit + outline checks cover the new themes;
+  `quality.spec.mjs` palette pairs + parity list; smoke Konami count 5→10 / 6→11.
+  SILVER and SLATE were retuned until every measured text ≥ 4.5:1.
+- Baselines: +75 new images; the 12 wide images of the old six themes
+  changed only in the header swatch row (6 → 11 swatches; diffs checked);
+  originals in `.checkpoints/classic-themes-11/before-wide/`. Header fits at
+  800 px. MANIFEST.md records it. Three consecutive compare runs: 44/44.
+- Gate: full suite 594 passed + 2 failed → Konami count (expected, fixed,
+  passes) and TIMBER stepped-motion (load timing; passes 3/3 alone).
+  No Rust change (cargo not re-run). Nothing committed.
